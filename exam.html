@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mock exam — CSIT 6th Sem</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#8a93a8; --dim:#5d6579;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --code:#0d1015; --r:13px;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#fff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#59657a; --dim:#8a93a1;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#fff; --code:#eef1ea;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:26px 18px 90px}
+  .wrap{max-width:900px;margin:0 auto}
+  a{color:var(--acc)}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
+  h1{margin:0;font-size:29px;letter-spacing:-.02em;font-weight:650}
+  h1 span{color:var(--acc)}
+  .head-links{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:10px;
+    padding:9px 13px;font:500 13px/1 inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--dim)}
+  .btn.act{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+  .btn.act:hover{filter:brightness(1.05)}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .card + .card{margin-top:14px}
+  h2{font-size:16px;margin:0 0 4px;letter-spacing:-.01em}
+  h3{font-size:14px;margin:0}
+  .sub{color:var(--mut);font-size:13px;line-height:1.6;margin:6px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--mut);border-radius:999px;
+    padding:8px 13px;font:500 12.5px/1 inherit;cursor:pointer}
+  .chip:hover{color:var(--txt)}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--mut);padding:9px 13px;font:500 12.5px/1 inherit;cursor:pointer}
+  .seg button.on{background:var(--panel2);color:var(--txt);font-weight:600}
+  .meta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+
+  /* sticky exam bar */
+  .bar{position:sticky;top:0;z-index:40;margin:-26px -18px 18px;padding:12px 18px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+  .bar .left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .clock{font:600 19px/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .clock.warn{color:var(--warn)}
+  .clock.bad{color:var(--bad)}
+  .prog{width:150px;height:6px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+  .bar .right{display:flex;gap:8px;align-items:center}
+
+  /* questions */
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+  .qhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .qno{font:600 12px/1 ui-monospace,monospace;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:7px;padding:6px 8px;white-space:nowrap}
+  .qtext{font-size:14.5px;line-height:1.55;margin:10px 0 0;color:var(--txt);font-weight:450}
+  .qsrc{font-size:11.5px;color:var(--dim);margin:6px 0 0;font-variant-numeric:tabular-nums}
+  textarea{width:100%;margin-top:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    padding:11px 12px;color:var(--txt);font:inherit;font-size:13.5px;line-height:1.55;resize:vertical;outline:none;min-height:110px}
+  textarea:focus{border-color:var(--acc)}
+  textarea:disabled{opacity:.75}
+  .hintline{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:11.5px;color:var(--dim)}
+  .hintline .ok{color:var(--acc)}
+
+  /* result */
+  .score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .score .big{font-size:40px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .score .of{color:var(--mut);font-size:16px}
+  .score .grade{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;color:var(--mut)}
+  .ans{border-left:2px solid var(--acc);padding:2px 0 2px 12px;margin:12px 0 0;font-size:13.5px;line-height:1.7;color:var(--txt);white-space:pre-wrap}
+  .mine{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:12px 0 0;
+    font-size:13px;line-height:1.6;color:var(--mut);white-space:pre-wrap}
+  .mine.empty{font-style:italic;color:var(--dim)}
+  .skel{margin:10px 0 0;padding-left:20px;font-size:13px;line-height:1.65;color:var(--mut)}
+  .skel li{margin:3px 0}
+  .selfmark{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .selfmark input{width:56px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:8px;color:var(--txt);font:600 14px/1 ui-monospace,monospace;text-align:center;outline:none}
+  .selfmark input:focus{border-color:var(--acc)}
+  .stepper{display:flex;gap:4px}
+  .stepper button{width:30px;height:32px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);
+    border-radius:7px;cursor:pointer;font-size:15px;line-height:1}
+  .stepper button:hover{border-color:var(--dim)}
+  .totalbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-top:16px;position:sticky;bottom:14px}
+  .totalbar b{font-size:20px;font-variant-numeric:tabular-nums}
+  details.model{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+  details.model > summary{cursor:pointer;padding:10px 13px;font-size:12.5px;color:var(--mut);font-weight:500;list-style:none}
+  details.model > summary::-webkit-details-marker{display:none}
+  details.model > summary:before{content:"▸ ";color:var(--acc)}
+  details.model[open] > summary:before{content:"▾ "}
+  details.model .inner{padding:0 14px 14px}
+  table.hist{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.hist th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.hist td{padding:9px 6px;border-bottom:1px dashed var(--line);color:var(--mut);font-variant-numeric:tabular-nums}
+  table.hist td.s{color:var(--txt);font-weight:600}
+  .empty-state{color:var(--dim);font-size:13px;padding:14px 0}
+  .warnbox{border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 8%,transparent);
+    color:var(--txt);border-radius:10px;padding:11px 13px;font-size:13px;margin-top:14px}
+  .kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--mut)}
+  @media(max-width:620px){
+    body{padding:18px 12px 80px}
+    .bar{margin:-18px -12px 14px;padding:10px 12px}
+    h1{font-size:24px}
+    .clock{font-size:17px}
+    .prog{width:90px}
+    .q{padding:14px}
+  }
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .bar,.head-links,.chips,.seg,.btn,.selfmark,.totalbar,.noprint{display:none !important}
+    .q{break-inside:avoid;border:1px solid #bbb}
+    .card{border:0;padding:0}
+    textarea{border:1px solid #bbb;min-height:140px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">B.Sc. CSIT · Semester VI</p>
+      <h1>Mock <span>exam</span></h1>
+    </div>
+    <div class="head-links">
+      <a class="btn ghost" href="index.html">← Dashboard</a>
+      <a class="btn ghost" href="learn.html">Learn</a>
+    </div>
+  </header>
+  <div id="app"></div>
+</div>
+
+<script src="data/qbank.js"></script>
+<script src="data/answers.js"></script>
+<script src="data/sure.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const QB = window.QBANK || [];
+  const ANS = window.ANSWERS || {};
+  const SURE = (window.SURE || {}).subjects || {};
+  const KEY = "csit6.exam.v1";
+  const HIST = "csit6.exam.history";
+
+  const SUBJ = {
+    se: "Software Engineering",
+    cdc: "Compiler Design & Construction",
+    egov: "E-Governance",
+    ncc: "NET Centric Computing",
+    tw: "Technical Writing",
+    ecom: "E-Commerce"
+  };
+  const ORDER = ["se", "cdc", "egov", "ncc", "tw", "ecom"];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const app = document.getElementById("app");
+
+  /* ---------- storage ---------- */
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  /* ---------- paper generation ----------
+     The real paper is 60 marks in 3 hours: two long answers (10 each) and
+     eight short ones (5 each). Sampling keeps the same shape, spreads the
+     paper across units, and can lean towards the units that actually repeat. */
+  function unitOf(q) { const a = ANS[q.id]; return a ? Number(a.u) : null; }
+
+  function shareOf(sub) {
+    const map = {};
+    ((SURE[sub] || {}).units || []).forEach((u) => { map[Number(u.n)] = Number(u.share) || 0; });
+    return map;
+  }
+
+  function shuffle(a) {
+    const x = a.slice();
+    for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
+    return x;
+  }
+
+  function pickQuestions(sub, bias) {
+    const pool = QB.filter((q) => q.s === sub);
+    const longs = pool.filter((q) => Number(q.marks) >= 10);
+    const shorts = pool.filter((q) => Number(q.marks) < 10);
+    const share = shareOf(sub);
+    const used = {};            // unit -> count
+    const yearUsed = {};        // paper year -> count
+    const chosen = [];
+
+    const take = (arr, want) => {
+      let tries = 0;
+      while (chosen.length < want && tries < 400) {
+        tries++;
+        const cands = arr.filter((q) => !chosen.includes(q));
+        if (!cands.length) break;
+        /* weight: repeating unit, unseen year, small penalty for a third from one unit */
+        const scored = cands.map((q) => {
+          const u = unitOf(q);
+          const unitCount = u == null ? 0 : (used[u] || 0);
+          if (unitCount >= 2) return { q, w: 0 };
+          let w = 1;
+          if (bias && u != null) w += (share[u] || 0) / 8;
+          if (!yearUsed[q.y]) w += 0.6;
+          if (unitCount === 1) w *= 0.55;
+          return { q, w };
+        }).filter((x) => x.w > 0);
+        if (!scored.length) break;
+        const total = scored.reduce((s, x) => s + x.w, 0);
+        let r = Math.random() * total;
+        let hit = scored[scored.length - 1].q;
+        for (const x of scored) { r -= x.w; if (r <= 0) { hit = x.q; break; } }
+        chosen.push(hit);
+        const u = unitOf(hit);
+        if (u != null) used[u] = (used[u] || 0) + 1;
+        yearUsed[hit.y] = (yearUsed[hit.y] || 0) + 1;
+      }
+    };
+
+    const longsFirst = shuffle(longs).slice(0, 2);
+    longsFirst.forEach((q) => {
+      chosen.push(q);
+      const u = unitOf(q); if (u != null) used[u] = (used[u] || 0) + 1;
+      yearUsed[q.y] = (yearUsed[q.y] || 0) + 1;
+    });
+    take(shuffle(shorts), 10);
+    if (chosen.length < 10) take(shuffle(longs), 10);
+    return chosen.slice(0, 10);
+  }
+
+  /* ---------- state ---------- */
+  let state = load(KEY, null);
+  if (state && !state.qs) state = null;
+  let tick = null;
+  let startSub = state ? state.sub : "se";
+  let startMin = state ? state.minutes : 180;
+  let bias = true;
+
+  const fmt = (ms) => {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+  };
+  const totalMarks = (qs) => qs.reduce((a, q) => a + (Number(q.marks) || 5), 0);
+
+  /* ---------- start screen ---------- */
+  function startView() {
+    if (tick) { clearInterval(tick); tick = null; }
+    const hist = load(HIST, []);
+    const counts = {};
+    QB.forEach((q) => { counts[q.s] = (counts[q.s] || 0) + 1; });
+    app.innerHTML = `
+      ${state ? `<div class="warnbox noprint"><b>An exam is still open.</b> It was started ${new Date(state.startedAt).toLocaleString()} and has ${fmt(state.endsAt - Date.now())} left.
+        <div class="row" style="margin-top:10px"><button class="btn act" id="resume">Resume it</button><button class="btn ghost" id="abandon">Discard and start over</button></div></div>` : ""}
+      <div class="card">
+        <h2>Build a paper</h2>
+        <p class="sub">The real paper is <b>60 marks in 3 hours</b>: two long answers at 10 marks and eight short ones at 5. This draws the same shape from the 517 past questions — a different paper every time, so you cannot memorise the mock instead of the subject.</p>
+        <div class="label" style="margin-top:16px">Paper</div>
+        <div class="chips" id="subs">${ORDER.map((s) => `<button class="chip ${s === startSub ? "on" : ""}" data-sub="${s}">${SUBJ[s]} <span style="opacity:.6">${counts[s] || 0}</span></button>`).join("")}</div>
+        <div class="row" style="margin-top:16px;gap:18px">
+          <div>
+            <div class="label">Time</div>
+            <div class="seg" id="times" style="margin-top:6px">
+              ${[180, 120, 90, 45].map((m) => `<button data-min="${m}" class="${m === startMin ? "on" : ""}">${m === 180 ? "3 h" : m + " min"}</button>`).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="label">Draw</div>
+            <div class="seg" style="margin-top:6px">
+              <button data-bias="1" class="${bias ? "on" : ""}">Likely questions</button>
+              <button data-bias="0" class="${!bias ? "on" : ""}">Uniform</button>
+            </div>
+          </div>
+        </div>
+        <p class="sub" style="margin-top:14px">“Likely” leans towards units that carry more past marks; “uniform” treats every question the same. Neither shows you the answers early.</p>
+        <div class="row" style="margin-top:18px">
+          <button class="btn act" id="begin">Begin · ${startMin} min</button>
+          <button class="btn ghost" id="print">Print a blank paper</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Your attempts</h2>
+        ${hist.length ? `<table class="hist"><thead><tr><th>When</th><th>Paper</th><th>Score</th><th>Used</th><th></th></tr></thead><tbody>
+          ${hist.slice(0, 12).map((h, i) => `<tr><td>${new Date(h.at).toLocaleDateString()}</td><td>${SUBJ[h.sub] || h.sub}</td>
+            <td class="s">${h.score}/${h.total}</td><td>${h.used} min</td><td><button class="btn ghost" data-del="${i}" style="padding:5px 9px;font-size:11.5px">Delete</button></td></tr>`).join("")}
+        </tbody></table>` : `<p class="empty-state">No attempts yet. Your first score is the honest one — take it cold.</p>`}
+      </div>`;
+
+    app.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => { startSub = b.dataset.sub; startView(); }));
+    app.querySelectorAll("[data-min]").forEach((b) => b.addEventListener("click", () => { startMin = Number(b.dataset.min); startView(); }));
+    app.querySelectorAll("[data-bias]").forEach((b) => b.addEventListener("click", () => { bias = b.dataset.bias === "1"; startView(); }));
+    const begin = document.getElementById("begin");
+    if (begin) begin.addEventListener("click", () => beginExam());
+    const pr = document.getElementById("print");
+    if (pr) pr.addEventListener("click", () => { beginExam(true); });
+    const res = document.getElementById("resume");
+    if (res) res.addEventListener("click", () => examView());
+    const ab = document.getElementById("abandon");
+    if (ab) ab.addEventListener("click", () => { state = null; save(KEY, null); startView(); });
+    app.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+      const h = load(HIST, []); h.splice(Number(b.dataset.del), 1); save(HIST, h); startView();
+    }));
+  }
+
+  function beginExam(printOnly) {
+    const qs = pickQuestions(startSub, bias).map((q) => ({
+      id: q.id, q: q.q, marks: Number(q.marks) || 5, y: q.y, sec: q.sec
+    }));
+    if (!qs.length) return;
+    const now = Date.now();
+    state = {
+      sub: startSub, minutes: startMin, startedAt: now, endsAt: now + startMin * 60000,
+      qs, answers: {}, done: false, marks: {}, print: !!printOnly
+    };
+    save(KEY, state);
+    if (printOnly) { window.print(); return; }
+    examView();
+  }
+
+  /* ---------- exam ---------- */
+  function answeredCount() {
+    return state.qs.filter((q) => (state.answers[q.id] || "").trim().length > 20).length;
+  }
+
+  function examView() {
+    if (tick) clearInterval(tick);
+    const total = totalMarks(state.qs);
+    app.innerHTML = `
+      <div class="bar">
+        <div class="left">
+          <div class="clock" id="clock">--:--</div>
+          <div>
+            <div class="meta" id="progTxt">0 of ${state.qs.length} answered</div>
+            <div class="prog" style="margin-top:5px"><i id="progBar"></i></div>
+          </div>
+        </div>
+        <div class="right">
+          <span class="meta">${SUBJ[state.sub]} · ${total} marks</span>
+          <button class="btn act" id="submit">Submit</button>
+        </div>
+      </div>
+      <div id="paper"></div>
+      <div class="row noprint" style="margin-top:6px;justify-content:space-between">
+        <span class="meta">Answers save as you type. <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> submits.</span>
+        <button class="btn ghost" id="abandon2">Abandon</button>
+      </div>`;
+
+    const paper = document.getElementById("paper");
+    paper.innerHTML = state.qs.map((q, i) => `
+      <div class="q" data-q="${q.id}">
+        <div class="qhead"><span class="qno">Q${i + 1} · ${q.marks} marks</span>
+          <span class="meta">${esc(String(q.sec || "").replace(/^Section\s*-?\s*/i, "Sec "))}</span></div>
+        <p class="qtext">${esc(q.q)}</p>
+        <p class="qsrc">${esc(q.y || "")}</p>
+        <textarea data-ans="${q.id}" placeholder="Write the answer you would hand in: the claim, the mechanism, the consequence.">${esc(state.answers[q.id] || "")}</textarea>
+        <div class="hintline"><span data-words="${q.id}">0 words</span><span data-need="${q.id}">about ${q.marks * 12} words for full marks</span></div>
+      </div>`).join("");
+
+    const countWords = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+    const paint = () => {
+      const n = answeredCount();
+      const t = document.getElementById("progTxt");
+      if (t) t.textContent = n + " of " + state.qs.length + " answered";
+      const b = document.getElementById("progBar");
+      if (b) b.style.width = Math.round((n / state.qs.length) * 100) + "%";
+    };
+    paper.querySelectorAll("[data-ans]").forEach((ta) => {
+      const id = ta.dataset.ans;
+      const q = state.qs.find((x) => x.id === id);
+      const wEl = paper.querySelector(`[data-words="${id}"]`);
+      const need = paper.querySelector(`[data-need="${id}"]`);
+      const upd = () => {
+        const w = countWords(ta.value);
+        state.answers[id] = ta.value;
+        save(KEY, state);
+        if (wEl) { wEl.textContent = w + " words"; wEl.className = w >= q.marks * 10 ? "ok" : ""; }
+        if (need) need.textContent = w >= q.marks * 10 ? "enough for the marks" : "about " + q.marks * 12 + " words for full marks";
+        paint();
+      };
+      ta.addEventListener("input", upd);
+      upd();
+    });
+    paint();
+
+    const clock = document.getElementById("clock");
+    const loop = () => {
+      const left = state.endsAt - Date.now();
+      clock.textContent = fmt(left);
+      clock.className = "clock" + (left < 300000 ? " bad" : left < 900000 ? " warn" : "");
+      if (left <= 0) { clearInterval(tick); submit(true); }
+    };
+    loop();
+    tick = setInterval(loop, 1000);
+
+    document.getElementById("submit").addEventListener("click", () => submit(false));
+    document.getElementById("abandon2").addEventListener("click", () => {
+      if (!confirm("Discard this attempt? The answers will be lost.")) return;
+      state = null; save(KEY, null); startView();
+    });
+    document.addEventListener("keydown", function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); submit(false); }
+    }, { once: true });
+  }
+
+  /* ---------- result ---------- */
+  function submit(auto) {
+    if (!state || state.done) return;
+    if (!auto) {
+      const left = state.qs.filter((q) => !(state.answers[q.id] || "").trim()).length;
+      if (left && !confirm(left + " question" + (left === 1 ? " is" : "s are") + " still blank. Submit anyway?")) return;
+    }
+    if (tick) { clearInterval(tick); tick = null; }
+    state.done = true;
+    state.submittedAt = Date.now();
+    save(KEY, state);
+    resultView();
+  }
+
+  function resultView() {
+    const total = totalMarks(state.qs);
+    const used = Math.min(state.minutes, Math.round((state.submittedAt - state.startedAt) / 60000));
+    app.innerHTML = `
+      <div class="card">
+        <div class="score"><span class="big" id="scoreBig">0</span><span class="of">/ ${total}</span><span class="grade" id="grade">mark it honestly</span></div>
+        <p class="sub">Time used: <b>${used} min</b> of ${state.minutes}. Read the model answer, then score yourself against the marking points — the number only helps if it is honest.</p>
+        <div class="row noprint" style="margin-top:14px">
+          <button class="btn act" id="saveAttempt">Save this attempt</button>
+          <button class="btn ghost" id="again">New paper</button>
+          <button class="btn ghost" id="reopen">Keep editing</button>
+        </div>
+      </div>
+      <div id="review"></div>
+      <div class="totalbar noprint"><span class="meta">Self-marked total</span><b><span id="totalNow">0</span> / ${total}</b></div>`;
+
+    const review = document.getElementById("review");
+    review.innerHTML = state.qs.map((q, i) => {
+      const a = ANS[q.id] || {};
+      const mine = (state.answers[q.id] || "").trim();
+      const skel = Array.isArray(a.skel) ? a.skel : [];
+      return `<div class="q" data-r="${q.id}">
+        <div class="qhead"><span class="qno">Q${i + 1} · ${q.marks} marks</span><span class="meta">${esc(q.y || "")}</span></div>
+        <p class="qtext">${esc(q.q)}</p>
+        <div class="mine ${mine ? "" : "empty"}">${mine ? esc(mine) : "Left blank."}</div>
+        <details class="model" ${i === 0 ? "open" : ""}><summary>Model answer and marking points</summary><div class="inner">
+          <div class="ans">${esc(a.ans || "No written answer in the bank for this question.")}</div>
+          ${skel.length ? `<ol class="skel">${skel.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+          ${a.logic ? `<p class="sub"><b>What it tests.</b> ${esc(a.logic)}</p>` : ""}
+        </div></details>
+        <div class="selfmark noprint">
+          <span class="label">My marks</span>
+          <div class="stepper"><button data-dec="${q.id}">−</button><input type="number" min="0" max="${q.marks}" step="1" data-m="${q.id}" value="${state.marks[q.id] || 0}"><button data-inc="${q.id}">+</button></div>
+          <span class="meta">of ${q.marks}</span>
+        </div>
+      </div>`;
+    }).join("");
+
+    const paintTotal = () => {
+      const sum = state.qs.reduce((a, q) => a + (Number(state.marks[q.id]) || 0), 0);
+      document.getElementById("scoreBig").textContent = sum;
+      document.getElementById("totalNow").textContent = sum;
+      const pct = Math.round((sum / total) * 100);
+      document.getElementById("grade").textContent = pct >= 80 ? "distinction pace" : pct >= 60 ? "comfortable pass" : pct >= 40 ? "pass, with room" : pct > 0 ? "below the pass line" : "mark it honestly";
+    };
+    review.querySelectorAll("[data-m]").forEach((inp) => {
+      const id = inp.dataset.m;
+      const q = state.qs.find((x) => x.id === id);
+      const set = (v) => {
+        const n = Math.max(0, Math.min(q.marks, Math.round(Number(v) || 0)));
+        inp.value = n;
+        state.marks[id] = n;
+        save(KEY, state);
+        paintTotal();
+      };
+      inp.addEventListener("change", () => set(inp.value));
+      review.querySelector(`[data-inc="${id}"]`).addEventListener("click", () => set((Number(inp.value) || 0) + 1));
+      review.querySelector(`[data-dec="${id}"]`).addEventListener("click", () => set((Number(inp.value) || 0) - 1));
+    });
+    paintTotal();
+
+    document.getElementById("saveAttempt").addEventListener("click", () => {
+      const sum = state.qs.reduce((a, q) => a + (Number(state.marks[q.id]) || 0), 0);
+      const hist = load(HIST, []);
+      hist.unshift({ at: Date.now(), sub: state.sub, score: sum, total, used, minutes: state.minutes });
+      save(HIST, hist.slice(0, 40));
+      state = null; save(KEY, null);
+      startView();
+    });
+    document.getElementById("again").addEventListener("click", () => { state = null; save(KEY, null); startView(); });
+    document.getElementById("reopen").addEventListener("click", () => { state.done = false; save(KEY, state); examView(); });
+  }
+
+  /* ---------- boot ---------- */
+  if (state && state.done && state.submittedAt) resultView();
+  else if (state) startView();
+  else startView();
+
+  /* registered here too, so the exam page installs and works offline */
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

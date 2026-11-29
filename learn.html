@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- installable / offline -->
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>CSIT 6 · Learn</title>
 <script>
   try { var t = localStorage.getItem("csit6.theme");
@@ -304,6 +312,20 @@
     padding:1px 6px;margin:3px 4px 0 0;font:11px ui-monospace,monospace;color:var(--dim)}
   .gatebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .gatebtns .act:disabled{opacity:.42;cursor:not-allowed}
+  /* The mechanism, embedded in the gate: a failed check can open the unit's
+     visual right here, so the repair is seen rather than re-read. */
+  .gateviz{margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+  .gateviz .panel:first-child{margin-top:0}
+  .gateviz .vizlog{max-height:120px;overflow:auto}
+  .gatevizrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+  .gatevizrow .hint{font-size:11.5px;color:var(--dim)}
+  .gatevizrow .act{animation:gatevizpulse 1.6s ease-in-out 2}
+  @keyframes gatevizpulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}}
+  @media (prefers-reduced-motion:reduce){.gatevizrow .act{animation:none}}
+  .vizasked{margin:0 0 14px;font-size:13px;color:var(--mut);line-height:1.6}
+  .vizasked b{color:var(--txt)}
+  .vizasked a{color:var(--acc);text-decoration:none;margin-left:6px}
+  .vizasked a:hover{text-decoration:underline}
   .rowlist{margin:0;padding:0;list-style:none}
   .rowlist li{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
   .rowlist li:last-child{border-bottom:0}
@@ -2713,6 +2735,8 @@ function shotCard(x, pos) {
           <span class="hint" data-wing>Ctrl+Enter</span>
         </div>
         <div class="gateres" data-res hidden></div>
+        ${window.VIZ_FOR && window.VIZ_FOR[x.key] ? `<div class="gatevizrow"><button class="ghost" data-showviz>Show me the mechanism ▶</button><span class="hint">${esc(window.VIZ_FOR[x.key].title)} — watch it once, then write</span></div>
+        <div class="gateviz" data-gateviz hidden></div>` : ""}
         <button class="ghost" data-ga style="margin-top:10px" disabled>Write your answer to unlock the marked one</button>
         <p class="gatea" hidden>${esc(x.gate ? x.gate.a : "")}</p>
         <div class="ticks">
@@ -3025,6 +3049,24 @@ function shotView() {
     const oneTick = card.querySelector('[data-tick="one"]');
     const target = card.querySelector(".gatea")?.textContent || "";
 
+    /* The unit's visual, embedded in the gate: on request, and opened once
+       automatically when a check fails, so the repair is watched, not re-read. */
+    const vizBtn = card.querySelector("[data-showviz]");
+    const vizHost = card.querySelector("[data-gateviz]");
+    const vizId = (window.VIZ_FOR && window.VIZ_FOR[key] || {}).id;
+    const showViz = () => {
+      if (!vizId || !vizHost) return;
+      if (vizHost.hidden) {
+        vizHost.hidden = false;
+        if (!vizHost.dataset.done) { vizHost.dataset.done = "1"; window.vizInline(vizId, vizHost); }
+        if (vizBtn) vizBtn.textContent = "Hide the mechanism";
+      } else {
+        vizHost.hidden = true;
+        if (vizBtn) vizBtn.textContent = "Show me the mechanism \u25b6";
+      }
+    };
+    if (vizBtn) vizBtn.addEventListener("click", showViz);
+
     const runCheck = () => {
       const said = say.value.trim();
       const words = said.split(/\s+/).filter(Boolean).length;
@@ -3096,6 +3138,12 @@ function shotView() {
         res.innerHTML = `<b>${c.hit.length} of ${c.total}</b> marked ideas \u2014 ${need} needed. Still missing: ${missChips}${c.miss.length > 6 ? " \u2026" : ""}`
           + (repair.length ? `<br>Re-read only: <b>${repair.map(esc).join(", ")}</b>.` : "")
           + `<br>Say the whole answer out loud once, then write it again. Do not copy the marked answer.`;
+        /* First miss on this card: put the mechanism on screen under the result. */
+        if (vizHost && !card.dataset.vizauto) {
+          card.dataset.vizauto = "1";
+          showViz();
+          if (vizBtn) { vizBtn.classList.remove("ghost"); vizBtn.classList.add("act"); }
+        }
       }
     };
     if (checkBtn) checkBtn.addEventListener("click", runCheck);
@@ -3276,6 +3324,8 @@ function sureView() {
             <button class="ghost" data-reveal="${key}">Show the full answer</button>
           </div>
           <div class="${SURE_LAST[key] ? SURE_LAST[key].cls : "gateres"}" data-res="${key}" ${SURE_LAST[key] ? "" : "hidden"}>${SURE_LAST[key] ? SURE_LAST[key].html : ""}</div>
+          ${window.VIZ_FOR && window.VIZ_FOR[key] ? `<div class="gatevizrow"><button class="ghost" data-viz="${key}">Show me the mechanism ▶</button><span class="hint">${esc(window.VIZ_FOR[key].title)}</span></div>
+          <div class="gateviz" data-vizhost="${key}" hidden></div>` : ""}
           <div class="ansblock" data-ans="${key}">${esc(u.top.ans)}</div>` : ""}
         <div class="sureacts">
           <button class="mem ${mem ? "on" : ""}" data-mem="${key}">${mem ? "✓ Memorised" : "Mark memorised"}</button>
@@ -3412,6 +3462,22 @@ function sureView() {
     } else {
       const res = view.querySelector(`[data-res="${k}"]`);
       if (res) { res.hidden = false; res.className = r.cls; res.innerHTML = r.html; }
+      /* First miss: open the unit's mechanism under the result. */
+      const vb = view.querySelector(`[data-viz="${k}"]`);
+      if (vb && !vb.dataset.auto) { vb.dataset.auto = "1"; vb.click(); }
+    }
+  }));
+  view.querySelectorAll("[data-viz]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.viz;
+    const host = view.querySelector(`[data-vizhost="${k}"]`);
+    if (!host) return;
+    if (host.hidden) {
+      host.hidden = false;
+      if (!host.dataset.done) { host.dataset.done = "1"; window.vizInline(window.VIZ_FOR[k].id, host); }
+      b.textContent = "Hide the mechanism";
+    } else {
+      host.hidden = true;
+      b.textContent = "Show me the mechanism ▶";
     }
   }));
   view.querySelectorAll("[data-mem]").forEach((b) => b.addEventListener("click", () => {
@@ -3532,6 +3598,17 @@ function routeHash(raw) {
 routeHash(location.hash);
 /* back/forward and any in-page hash link must re-route too; go() uses replaceState, so this cannot loop */
 window.addEventListener("hashchange", () => routeHash(location.hash));
+</script>
+
+<script>
+  /* Offline copy. Registered only over http(s): from file:// the pages already
+     work directly, and a service worker is not allowed there. */
+  (function () {
+    if (!("serviceWorker" in navigator) || location.protocol.indexOf("http") !== 0) return;
+    addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  })();
 </script>
 </body>
 </html>

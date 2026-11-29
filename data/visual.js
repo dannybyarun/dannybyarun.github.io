@@ -1082,7 +1082,246 @@
         { name: "Purchase", value: 380, desc: "63% of checkouts complete. Overall conversion 3.8%." }
       ],
       note: "Digital marketing fills the top; UX and trust fix the middle; payment and delivery fix the bottom. Optimising the wrong stage spends money to widen a leak. Measure each step, not just the total."
-    }) }
+    }) },
+    /* ---- the twenty units that had no visual: full coverage, 54/54 ---- */
+    { id: "se-layers", sub: "se", n: 1, tag: "SE U1", title: "Software engineering as layers", desc: "Four layers hold the discipline up: quality focus, process, methods, tools.", render: () => vLayers({
+      layers: [
+        { name: "Quality focus", desc: "The culture: reviews, measurement, standards. Every layer below exists to make quality affordable rather than heroic." },
+        { name: "Process", desc: "The project's backbone: which activities happen, in what order, with what milestones and deliverables." },
+        { name: "Methods", desc: "How each activity is done: elicitation, modelling, design notation, test technique. The unit-level techniques live here." },
+        { name: "Tools", desc: "CASE, compilers, CI, issue trackers. A tool automates a method; it cannot supply the process." }
+      ],
+      note: "The exam answer is the four layers with one concrete example each. Say why tools sit at the bottom: a tool that automates nothing anyone decided is just expense."
+    }) },
+    { id: "se-design-flow", sub: "se", n: 7, tag: "SE U7", title: "Requirements to working code", desc: "Five design decisions and an implementation pass, in the order the marks come.", render: () => vFlow({
+      stages: [
+        { name: "Architectural design", desc: "Identify subsystems and the interfaces between them; choose a style (layered, client-server, pipe-and-filter)." },
+        { name: "Component design", desc: "Give each component one responsibility, a clear contract and the data it owns." },
+        { name: "Interface design", desc: "Specify what callers and users see: signatures, screens, error behaviour." },
+        { name: "Data design", desc: "Schemas, file formats and in-memory structures; the part most expensive to change later." },
+        { name: "Implementation", desc: "Write the components, reusing patterns and libraries where they fit rather than inventing." },
+        { name: "Integrate and review", desc: "Build, test, refactor. Cohesion high inside, coupling low across, information hidden behind interfaces." }
+      ],
+      note: "Cohesion and coupling are the measurable signature of a good decomposition: a component should do one thing and know as little as possible about its neighbours."
+    }) },
+    { id: "se-evolution", sub: "se", n: 9, tag: "SE U9", title: "The change that never ends", desc: "One change request, six steps, and why the cost curve never flattens.", render: () => vFlow({
+      stages: [
+        { name: "Change request", desc: "A fault, a new platform, a new requirement or a future-proofing proposal arrives." },
+        { name: "Impact analysis", desc: "Which components, tests and data are touched; what the change costs against what it buys." },
+        { name: "Release planning", desc: "Bundle changes into a release with a date, a scope and a rollback plan." },
+        { name: "Change implementation", desc: "Modify code and design, keeping the architecture from drifting." },
+        { name: "Regression testing", desc: "Prove the unchanged behaviour survived; this is the step that makes change safe." },
+        { name: "Release and record", desc: "Deploy, document, and feed what was learned into the next request." }
+      ],
+      note: "The four maintenance names are four reasons, not four activities: corrective (a fault), adaptive (a new environment), perfective (a new wish), preventive (future cost). Old systems collect all four at once."
+    }) },
+    { id: "se-risk", sub: "se", n: 10, tag: "SE U10", title: "Risk exposure grid", desc: "Probability against impact, and the tactic each square earns.", render: () => vMatrix({
+      x: ["High probability", "Medium", "Low probability"],
+      y: ["Catastrophic", "Major", "Moderate", "Minor"],
+      xLabel: "Probability",
+      yLabel: "Impact",
+      cells: [
+        [{ t: "Avoid", d: "Redesign now" },
+         { t: "Mitigate hard", d: "Prototype + fallback" },
+         { t: "Plan", d: "Contingency + trigger" }],
+        [{ t: "Mitigate", d: "Reviews, early integration" },
+         { t: "Mitigate", d: "Prototype the risky part" },
+         { t: "Accept + watch", d: "Monitor" }],
+        [{ t: "Transfer", d: "Contract or insure" },
+         { t: "Accept", d: "Register + owner" },
+         { t: "Ignore", d: "Record the decision" }],
+        [{ t: "Accept", d: "Schedule reserve" },
+         { t: "Accept", d: "Absorb in normal work" },
+         { t: "Ignore", d: "No action" }]
+      ],
+      note: "Exposure = probability × impact. A risk register records, per risk: description, probability, impact, exposure, owner, trigger, mitigation and contingency. Name the owner or it is not managed."
+    }) },
+    { id: "cdc-lowering", sub: "cdc", n: 7, tag: "CDC U7", title: "Tree to three-address code", desc: "How an annotated parse tree becomes one-operator instructions, and how jumps get their targets.", render: () => vFlow({
+      stages: [
+        { name: "Annotated AST", desc: "Types, scopes and addresses are already attached by semantic analysis." },
+        { name: "Choose the IR level", desc: "High-level (close to source), medium (three-address), or low (machine-like). The paper usually wants three-address code." },
+        { name: "One operator per instruction", desc: "Walk the tree; each node becomes t = a op b, with temporaries for intermediate values." },
+        { name: "Pick a representation", desc: "Quadruple (op, arg1, arg2, result), triple (no result field; position is the name), or indirect triple." },
+        { name: "Add labels and jumps", desc: "Control flow becomes conditional and unconditional jumps to named labels." },
+        { name: "Backpatch", desc: "A forward jump's target is unknown while emitting, so leave a hole and fill it when the label appears." }
+      ],
+      note: "b*c + d becomes t1 = b * c; t2 = t1 + d. A quadruple stores the result name; a triple does not, which saves space and makes code motion harder."
+    }) },
+    { id: "cdc-stages", sub: "cdc", n: 10, tag: "CDC U10", title: "Six phases, three stages", desc: "How GCC and Clang regroup the pipeline, and why C++ is expensive at the front.", render: () => vLayers({
+      layers: [
+        { name: "Front end", desc: "Lexing, parsing, semantic analysis, lowering to IR. Language-specific: C++ templates, overload resolution and name mangling all live here." },
+        { name: "IR", desc: "The contract between stages: GENERIC then GIMPLE in GCC, LLVM IR in Clang. One form every language and every target agrees on." },
+        { name: "Middle end", desc: "Optimisation passes over IR — constant folding, dead code, inlining, loop work — written once for all languages and targets." },
+        { name: "Back end", desc: "Instruction selection, register allocation, scheduling, RTL or machine code. Retargeting means writing a new back end, not a new compiler." }
+      ],
+      note: "The exam point: a new language costs a front end, a new CPU costs a back end. JIT compilers (LLVM, JVM) reuse the same split at run time."
+    }) },
+    { id: "egov-cases", sub: "egov", n: 6, tag: "EGOV U6", title: "Case studies as evidence", desc: "Five deployments, each proving a model and stalling for a reason.", render: () => vTable({
+      cols: ["Where", "What it proves", "Why it stalls"],
+      rows: [
+        { h: "Bhoomi", cells: [{ t: "Karnataka", d: "Land records" }, { t: "G2C at the counter", d: "Digitising a record removes the official's discretion to delay it." }, { t: "Middlemen resist", d: "The rent being cut is somebody's income; data correction is the hard part." }] },
+        { h: "e-Seva", cells: [{ t: "Andhra Pradesh", d: "One counter, many departments" }, { t: "G2C aggregation", d: "The citizen sees one window; the state integrates behind it." }, { t: "Integration cost", d: "The portal is cheap; agreeing data formats and ownership is not." }] },
+        { h: "Smart Nagarpalika", cells: [{ t: "Nepal", d: "Municipal services" }, { t: "G2C at local level", d: "Tax, records and requests digitised inside one municipality." }, { t: "Capacity", d: "Connectivity, staffing and maintenance decide adoption, not the software." }] },
+        { h: "Nagarik App", cells: [{ t: "Nepal", d: "National wallet" }, { t: "G2C single sign-on", d: "One identity, many services, documents held by the citizen." }, { t: "Trust and sharing", d: "Identity assurance and inter-agency data sharing are the blockers." }] },
+        { h: "NIC / NICNET", cells: [{ t: "India", d: "Shared infrastructure" }, { t: "G2G backbone", d: "Common network and standards let departments connect at all." }, { t: "Procurement", d: "Standards and contracts, not code, decide whether it scales." }] }
+      ],
+      note: "Answer a case study as evidence, not history: name the model or maturity level it demonstrates, the benefit, and the specific stall. One line of numbers beats a paragraph of dates."
+    }) },
+    { id: "ncc-pipeline", sub: "ncc", n: 3, tag: "NCC U3", title: "One request through ASP.NET Core", desc: "From the browser's bytes to the response, in pipeline order.", render: () => vFlow({
+      stages: [
+        { name: "Browser", desc: "Writes the request line, headers and body; the method decides what may happen." },
+        { name: "Kestrel", desc: "The cross-platform server parses HTTP into a feature set the framework can read." },
+        { name: "Middleware", desc: "Runs in registration order; each may short-circuit. Exception handler, HSTS, HTTPS redirect, static files, routing, auth." },
+        { name: "Routing", desc: "Matches the URL to an endpoint and attaches route values." },
+        { name: "Binding and validation", desc: "Model binder fills action parameters from route, query, form and body; validation runs." },
+        { name: "Action", desc: "The controller method runs the use case and returns a result." },
+        { name: "Response", desc: "A view is rendered or an object serialised; the result travels back out through the same middleware." }
+      ],
+      note: "The marks are in the order: exception → HSTS → redirect → static files → routing → authentication → authorisation → endpoints. Put authorisation after authentication, always."
+    }) },
+    { id: "ncc-clientside", sub: "ncc", n: 7, tag: "NCC U7", title: "Where the work happens", desc: "Three ways to divide rendering and validation between browser and server.", render: () => vCompare({
+      items: [
+        { title: "Server-rendered", tag: "classic MVC", points: ["Every action is a round trip; the page is rebuilt", "Validation is server-side and authoritative", "Simplest to secure; least responsive", "Best when the page is mostly content"] },
+        { title: "AJAX-enhanced", tag: "progressive", points: ["Partial updates without a full reload", "Unobtrusive validation plus jQuery for the fetch", "The server stays the source of truth", "Best default for a line-of-business app"] },
+        { title: "SPA", tag: "client runtime", points: ["Routing and rendering move into the browser", "The server becomes a JSON API", "More state to manage, larger bundle", "Authorisation must still be enforced server-side"] }
+      ],
+      note: "The exam distinction: client-side validation is a courtesy to the user, never a security control. Any rule that protects data has to be re-checked on the server."
+    }) },
+    { id: "ncc-deploy", sub: "ncc", n: 9, tag: "NCC U9", title: "Publish to a running request", desc: "What actually happens between dotnet publish and a served page.", render: () => vFlow({
+      stages: [
+        { name: "dotnet publish", desc: "Compiles and copies the app, its dependencies and configuration into a folder." },
+        { name: "Artefact", desc: "DLLs, appsettings, static files. The same artefact should run everywhere." },
+        { name: "Kestrel", desc: "The app's own server; it is what actually listens, even behind a proxy." },
+        { name: "Front end", desc: "IIS with ANCM (in-process or out-of-process) on Windows; Nginx as a reverse proxy on Linux." },
+        { name: "Container", desc: "Docker fixes the runtime and environment, so the artefact behaves identically." },
+        { name: "Orchestrator", desc: "Replicas, health checks, rolling updates and restarts." },
+        { name: "Observe", desc: "Logs, metrics and alerts: a deploy is not finished until you can see it working." }
+      ],
+      note: "In-process hosting runs the app inside the IIS worker process (faster); out-of-process forwards to a separate Kestrel over a port. Nginx terminates TLS and buffers slow clients."
+    }) },
+    { id: "tw-three-kinds", sub: "tw", n: 1, tag: "TW U1", title: "Three kinds of writing", desc: "Same words, different job: act, believe, or feel.", render: () => vCompare({
+      items: [
+        { title: "Technical", tag: "the reader must act", points: ["Purpose: let a stranger do the task correctly", "Values: accuracy, clarity, concision, audience awareness", "Forms: instructions, reports, memos, proposals", "Test: did they complete the task without asking?"] },
+        { title: "Academic", tag: "the reader must be convinced", points: ["Purpose: contribute a defensible claim to a field", "Values: argument, evidence, citation, method", "Forms: essay, paper, thesis, literature review", "Test: would a sceptical peer accept the reasoning?"] },
+        { title: "Creative", tag: "the reader must feel", points: ["Purpose: experience, image, voice", "Values: originality, ambiguity, rhythm", "Forms: story, poem, script", "Test: does it move or surprise the reader?"] }
+      ],
+      note: "Technical writing is defined by the reader's task, not by vocabulary or length. A one-line notice and a 200-page manual are both technical if someone has to act on them."
+    }) },
+    { id: "tw-correspondence", sub: "tw", n: 4, tag: "TW U4", title: "Which brief document", desc: "Memo, email, letter or notice — the format signals the audience before a word is read.", render: () => vTable({
+      cols: ["Audience", "Header", "Best for"],
+      rows: [
+        { h: "Memo", cells: [{ t: "Internal", d: "Same organisation, on record" }, { t: "To / From / Date / Subject", d: "No salutation, no sign-off" }, { t: "Decisions, policy, a record of what was agreed" }] },
+        { h: "Email", cells: [{ t: "Internal or external", d: "Fast, informal register" }, { t: "Subject line, greeting, sign-off", d: "Subject must state the action, not the topic" }, { t: "Coordination, confirmations, short requests" }] },
+        { h: "Business letter", cells: [{ t: "External", d: "Formal and permanent" }, { t: "Letterhead, date, inside address, salutation", d: "Full block or modified block" }, { t: "Offers, claims, official requests, anything that may be evidence" }] },
+        { h: "Notice", cells: [{ t: "Many readers", d: "One message, no reply" }, { t: "Title, date, issuer", d: "Who is telling whom, and from when" }, { t: "Announcements and instructions that apply to everyone" }] }
+      ],
+      note: "Plan first: direct order (purpose, then detail) for neutral or good news; indirect order (context, then the news, then the way forward) when the reader will be upset."
+    }) },
+    { id: "tw-report", sub: "tw", n: 7, tag: "TW U7", title: "Anatomy of an information report", desc: "Six parts, in the order a busy reader actually reads them.", render: () => vFlow({
+      stages: [
+        { name: "Title and transmittal", desc: "What the report covers, for whom, from whom, on what date." },
+        { name: "Summary or abstract", desc: "The findings in miniature. Informative = the results; descriptive = only what the report is about." },
+        { name: "Introduction", desc: "Scope, background, method and limits: what was asked and what was not." },
+        { name: "Findings", desc: "Ordered by the reader's question, not by the order you discovered them." },
+        { name: "Conclusions", desc: "What is true, stated plainly. No recommendations — that is a different document." },
+        { name: "Appendices", desc: "Raw data, instruments, calculations: evidence for the reader who checks." }
+      ],
+      note: "An information report records; a recommendation report advises. Adding one line of advice changes the genre, and the marker notices."
+    }) },
+    { id: "tw-employment", sub: "tw", n: 8, tag: "TW U8", title: "Advertisement to offer", desc: "Six steps from reading the ad to passing the automated screen.", render: () => vFlow({
+      stages: [
+        { name: "Read the ad as a specification", desc: "List the required skills, the verbs and the keywords; that list is the marking scheme." },
+        { name: "Choose the format", desc: "Chronological for a steady history, functional when there are gaps, combination when both." },
+        { name: "Select evidence, not duties", desc: "“Reduced checkout drop-off 12%” beats “responsible for checkout”." },
+        { name: "Order for a six-second scan", desc: "Name and contact, summary, skills, experience, education. One page." },
+        { name: "Write the cover letter as an argument", desc: "Why this employer, why this role, why you — each in one paragraph with evidence." },
+        { name: "Check ATS and proofread", desc: "Plain headings, no tables or text boxes, keywords in the posting's own words." }
+      ],
+      note: "A résumé is an argument wearing the clothes of a list. Every line should answer “so what?” for this job."
+    }) },
+    { id: "tw-recommend", sub: "tw", n: 10, tag: "TW U10", title: "Options against criteria", desc: "Set the criteria first, then let the matrix make the decision defensible.", render: () => vMatrix({
+      x: ["Option A", "Option B", "Option C"],
+      y: ["Cost", "Time to deliver", "Risk", "Fit with strategy", "Reversibility"],
+      xLabel: "Options",
+      yLabel: "Criteria",
+      cells: [
+        [{ t: "High", d: "Licence plus migration." }, { t: "Medium", d: "Build on the existing stack." }, { t: "Low", d: "Pilot only; no licence." }],
+        [{ t: "Slow", d: "Procurement and integration." }, { t: "Medium", d: "One team, one quarter." }, { t: "Fast", d: "Two weeks to a decision." }],
+        [{ t: "Vendor lock-in", d: "Exit cost is the risk." }, { t: "Delivery risk", d: "Depends on two people." }, { t: "Low", d: "Small blast radius." }],
+        [{ t: "Strong", d: "Fits the five-year plan." }, { t: "Partial", d: "Solves today's need." }, { t: "Weak", d: "Buys information, not capability." }],
+        [{ t: "Hard", d: "Data migration is one-way." }, { t: "Moderate", d: "Can be replaced module by module." }, { t: "Easy", d: "Stop and revert." }]
+      ],
+      note: "Criteria are set before options are scored, or the matrix only justifies a decision already made. The recommendation names the trade-off it accepts and the risk it carries."
+    }) },
+    { id: "tw-proposal", sub: "tw", n: 11, tag: "TW U11", title: "What a proposal must answer", desc: "Eight blocks, from the problem's cost to the decision you are asking for.", render: () => vFlow({
+      stages: [
+        { name: "The problem is worth money", desc: "Quantify the status quo: what it costs per month to do nothing." },
+        { name: "Solicited or unsolicited", desc: "A solicited proposal answers an RFP point by point; an unsolicited one must sell the problem first." },
+        { name: "Approach as work", desc: "Phases, methods and who does what — not intentions and adjectives." },
+        { name: "Deliverables", desc: "What the reader receives, in a form they can accept or reject." },
+        { name: "Timeline", desc: "Milestones with dates and dependencies." },
+        { name: "Budget", desc: "Cost broken down and priced openly; hidden cost reads as risk." },
+        { name: "Evaluation", desc: "How success will be measured, and by whom." },
+        { name: "Ask for the decision", desc: "A named next step, a date, and who signs." }
+      ],
+      note: "Statement of work: scope, deliverables, schedule, acceptance criteria, responsibilities. Internal proposals are usually shorter but still need the number."
+    }) },
+    { id: "tw-ethics", sub: "tw", n: 12, tag: "TW U12", title: "Three tests for a dilemma", desc: "Consequences, duties and character — each catches what the others miss.", render: () => vTable({
+      cols: ["The question it asks", "What it protects", "Where it fails"],
+      rows: [
+        { h: "Utilitarian", cells: [{ t: "Which option produces the most good for the most people?", d: "Weigh outcomes, not intentions." }, { t: "Welfare", d: "Forces the cost to be counted." }, { t: "Minorities", d: "Can justify sacrificing one person for many." }] },
+        { h: "Deontological", cells: [{ t: "Which option keeps a rule you would will for everyone?", d: "Duties and rights, regardless of outcome." }, { t: "Rights and trust", d: "Some things are not for sale." }, { t: "Collisions", d: "Two duties conflict and it gives no ranking." }] },
+        { h: "Virtue", cells: [{ t: "What would an honest, fair, courageous colleague do here?", d: "Character and professional judgement." }, { t: "Integrity", d: "Fits the workplace, not a textbook." }, { t: "Vagueness", d: "Hard to apply under pressure or in a hurry." }] }
+      ],
+      note: "Whistleblowing: exhaust internal channels, document everything, keep it proportional, and go public only when the harm is serious and internal remedy has failed. Conflict of interest: disclose and recuse."
+    }) },
+    { id: "ecom-framework", sub: "ecom", n: 1, tag: "ECOM U1", title: "Five layers under a transaction", desc: "The framework the paper draws: people, policy, marketing, services, partners.", render: () => vLayers({
+      layers: [
+        { name: "People", desc: "Buyers, sellers, intermediaries and the staff who support them. Every other layer serves these." },
+        { name: "Public policy", desc: "Law, privacy, taxation, consumer protection and technical standards. It arrives last and decides what is allowed." },
+        { name: "Marketing and advertising", desc: "How the buyer finds the seller: search, ads, email, content, marketplaces." },
+        { name: "Supporting services", desc: "Payments, logistics, certification, escrow, hosting. A shop is only as reliable as these." },
+        { name: "Business partnerships", desc: "Supplier, distributor and platform relationships: who owns the customer and the data." }
+      ],
+      note: "Kalakota and Whinston's framework. Use it to answer “what does e-commerce need?” — then show one layer failing: a payment outage, an unclear returns law, a partner who owns the channel."
+    }) },
+    { id: "ecom-defence", sub: "ecom", n: 5, tag: "ECOM U5", title: "Defence in depth", desc: "Six doors, and the property each one is supposed to guarantee.", render: () => vLayers({
+      layers: [
+        { name: "Network and transport", desc: "TLS for confidentiality in transit, firewalls and segmentation for reachability." },
+        { name: "Host and platform", desc: "Patched OS, least-privilege service accounts, hardened images." },
+        { name: "Application", desc: "Input validation, authentication, authorisation, session handling, CSRF and injection defences." },
+        { name: "Data", desc: "Encryption at rest, tokenisation so the merchant never holds a card, backups and retention limits." },
+        { name: "Identity and keys", desc: "PKI, certificates and digital signatures. Non-repudiation lives here: a signature proves who sent it." },
+        { name: "Law and process", desc: "PCI-DSS, audit logs, incident response, breach notification. A control nobody checks is a control nobody has." }
+      ],
+      note: "Map each threat to the door it attacks, then name the property it breaks: confidentiality, integrity, availability, authentication or non-repudiation. Mechanisms follow from the property, not the other way round."
+    }) },
+    { id: "ecom-optimise", sub: "ecom", n: 7, tag: "ECOM U7", title: "The optimisation loop", desc: "Search visibility and conversion are one loop, measured at every turn.", render: () => vGraph({
+      w: 620, h: 300,
+      nodes: [
+        { id: "crawl", label: "Crawl", x: 20, y: 46, w: 112, h: 44, d: "Robots.txt and links let the crawler reach every page that matters." },
+        { id: "index", label: "Index", x: 170, y: 16, w: 112, h: 44, d: "The page is parsed and stored; thin or duplicate pages are dropped." },
+        { id: "rank", label: "Rank", x: 320, y: 46, w: 112, h: 44, d: "Relevance plus authority: on-page signals and links treated as votes." },
+        { id: "click", label: "Click", x: 470, y: 96, w: 112, h: 44, d: "The title and snippet decide the click; this is the top of the funnel." },
+        { id: "convert", label: "Convert", x: 320, y: 200, w: 112, h: 44, d: "Product page, cart, checkout. Recommendations widen the basket here." },
+        { id: "measure", label: "Measure", x: 150, y: 200, w: 112, h: 44, d: "Analytics shows which step leaks; that is the next thing to change." }
+      ],
+      edges: [
+        { a: "crawl", b: "index" }, { a: "index", b: "rank" }, { a: "rank", b: "click" },
+        { a: "click", b: "convert" }, { a: "convert", b: "measure" },
+        { a: "measure", b: "rank", label: "improve", dash: true }
+      ],
+      steps: [
+        { label: "1 · Crawl", desc: "If the crawler cannot reach it, nothing else can happen.", nodes: ["crawl"], edges: [0] },
+        { label: "2 · Index", desc: "The page must be unique and legible enough to store.", nodes: ["index"], edges: [1] },
+        { label: "3 · Rank", desc: "On-page relevance and off-page links decide the position.", nodes: ["rank"], edges: [2] },
+        { label: "4 · Click", desc: "The title and snippet, not the page, win or lose the click.", nodes: ["click"], edges: [3] },
+        { label: "5 · Convert", desc: "The funnel leaks at a measurable step; find which one.", nodes: ["convert"], edges: [4] },
+        { label: "6 · Measure", desc: "Measurement feeds the next change; optimisation never stops.", nodes: ["measure", "rank"], edges: [5] }
+      ],
+      note: "SEO fills the top of the funnel; UX and trust fix the middle; payment and delivery fix the bottom. Measure each step, not just the total, or you optimise the wrong one."
+    }) },
+
   );
 
 
@@ -1110,19 +1349,41 @@
     view.querySelectorAll("[data-viz]").forEach((c) => c.addEventListener("click", () => openViz(c.dataset.viz)));
   }
 
+  /* How many past questions this unit has, when the question bank is loaded.
+     Lets the visual point back at the paper instead of only at the theory. */
+  function vizAsked(v) {
+    try {
+      return window.unitQuestions ? window.unitQuestions(v.sub, v.n, 99) : [];
+    } catch (e) { return []; }
+  }
+
   function vizRender(id) {
     const v = VIZ.find((x) => x.id === id);
     if (!v) { vizView(); return; }
     const r = v.render();
+    const asked = vizAsked(v);
     view.innerHTML = `
     <div class="labhead">
       <button class="back" onclick="go('visual')">← Visual</button>
       <div class="labtitle">${esc(v.title)} <small>${esc(v.tag)}</small></div>
     </div>
-    <p class="sub" style="margin:-8px 0 16px">${esc(v.desc)}</p>
+    <p class="sub" style="margin:-8px 0 12px">${esc(v.desc)}</p>
+    ${asked.length ? `<p class="vizasked"><b>${asked.length} past question${asked.length === 1 ? "" : "s"}</b> on this unit · up to ${Math.max(...asked.map((q) => Number(q.marks) || 5))} marks.
+      <a href="#topic-${v.sub}-${v.n}">Practise them →</a></p>` : ""}
     ${r.html}`;
     if (r.wire) r.wire(view);
     window.scrollTo(0, 0);
+  }
+
+  /* Render one visual into any container, so the recall gate can embed it
+     inline instead of sending the reader to another page. */
+  function vizInline(id, host) {
+    const v = VIZ.find((x) => x.id === id);
+    if (!v || !host) return false;
+    const r = v.render();
+    host.innerHTML = `<div class="vizinline">${r.html}</div>`;
+    if (r.wire) r.wire(host);
+    return true;
   }
 
   function openViz(id) {
@@ -1139,4 +1400,5 @@
   window.vizView = vizView;
   window.openViz = openViz;
   window.vizRender = vizRender;
+  window.vizInline = vizInline;
 })();

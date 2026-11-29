@@ -1,0 +1,56 @@
+{
+  "name": "CSIT 6th Sem — Study System",
+  "short_name": "CSIT 6",
+  "description": "All six B.Sc. CSIT 6th-semester papers: 517 past questions with written answers, 54 unit walkthroughs, 34 visualisations, recall gates and a 30-day plan. Works offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0c10",
+  "theme_color": "#0a0c10",
+  "lang": "en",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "One Shot",
+      "short_name": "One Shot",
+      "url": "./learn.html#shot",
+      "description": "The ordered pass over all 54 units"
+    },
+    {
+      "name": "Visual",
+      "short_name": "Visual",
+      "url": "./learn.html#visual",
+      "description": "34 unit visualisations"
+    },
+    {
+      "name": "Past papers",
+      "short_name": "Papers",
+      "url": "./reader.html",
+      "description": "Search every past question"
+    }
+  ]
+}

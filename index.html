@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- installable / offline -->
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>CSIT 6th Sem — Command Center</title>
 <script>
   // set theme before paint so there is no flash
@@ -182,6 +190,19 @@
     .clock{display:none}
     .reader-btn{padding:0 11px}
   }
+  /* ---------- install / offline ---------- */
+  .install{position:fixed;left:18px;bottom:18px;z-index:60;display:none;align-items:center;gap:12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.6);max-width:min(430px,calc(100vw - 36px))}
+  .install.show{display:flex}
+  .install .txt{font-size:12.5px;line-height:1.45;color:var(--mut);flex:1}
+  .install .txt b{display:block;color:var(--txt);font-size:13px;margin-bottom:2px}
+  .install .go{background:var(--acc);color:var(--on-acc);border:0;border-radius:9px;padding:9px 13px;
+    font:600 12.5px/1 inherit;cursor:pointer;white-space:nowrap}
+  .install .go:hover{filter:brightness(1.06)}
+  .install .x{background:none;border:0;color:var(--dim);font-size:19px;line-height:1;cursor:pointer;padding:2px 4px}
+  .install .x:hover{color:var(--txt)}
+  @media(max-width:560px){.install{left:10px;right:10px;bottom:10px;max-width:none}}
 </style>
 </head>
 <body>
@@ -195,6 +216,7 @@
     <div class="head-right">
       <div class="clock" id="clock"></div>
       <a class="theme reader-btn" href="learn.html#topics" title="Topics, interactive labs and question drill">Learn</a>
+      <a class="theme reader-btn" href="exam.html" title="Timed 60-mark mock paper from the past questions">Exam</a>
       <a class="theme reader-btn" href="learn.html#sure" title="The 30 answers that carry 75% of past marks">Sure shot</a>
       <a class="theme reader-btn" href="cuts.html" title="The same 30 answers, cut to the question">Cuts</a>
       <a class="theme reader-btn" href="cram.html" title="What recurs per paper, built from the past papers">Last minute</a>
@@ -656,6 +678,61 @@ if (themeBtn) {
 
 refresh();
 setInterval(renderClock, 30000);
+</script>
+
+<div class="install" id="install" role="dialog" aria-label="Install the study app">
+  <div class="txt"><b>Keep it on your phone</b><span id="installWhy">All six papers work with no signal once installed.</span></div>
+  <button class="go" id="installGo">Install</button>
+  <button class="x" id="installX" aria-label="Not now">&times;</button>
+</div>
+
+<script>
+  /* Offline copy. Registered only over http(s): from file:// the pages already
+     work directly, and a service worker is not allowed there. */
+  (function () {
+    if (!("serviceWorker" in navigator) || location.protocol.indexOf("http") !== 0) return;
+    addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  })();
+</script>
+
+<script>
+  /* Install prompt. Chrome/Edge fire beforeinstallprompt; iOS Safari does not,
+     so there the same card explains Share -> Add to Home Screen instead. */
+  (function () {
+    var box = document.getElementById("install");
+    if (!box) return;
+    var deferred = null;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem("csit6.install.dismissed") === "1"; } catch (e) {}
+    var standalone = false;
+    try { standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
+    var go = document.getElementById("installGo");
+    var x = document.getElementById("installX");
+    function show() { if (!dismissed && !standalone) box.classList.add("show"); }
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferred = e;
+      show();
+    });
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if (ios && !standalone) {
+      document.getElementById("installWhy").textContent = "Tap Share, then Add to Home Screen. It works with no signal.";
+      go.style.display = "none";
+      if (location.protocol.indexOf("http") === 0) show();
+    }
+    window.addEventListener("appinstalled", function () { box.classList.remove("show"); deferred = null; });
+    go.addEventListener("click", function () {
+      if (!deferred) { box.classList.remove("show"); return; }
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; box.classList.remove("show"); });
+    });
+    x.addEventListener("click", function () {
+      box.classList.remove("show");
+      try { localStorage.setItem("csit6.install.dismissed", "1"); } catch (e) {}
+    });
+  })();
 </script>
 </body>
 </html>
