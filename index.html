@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="CSIT 6" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>CSIT 6th Sem — Command Center</title>
+<title>CSIT 6th Sem · Command Center</title>
 <script>
   // set theme before paint so there is no flash
   (function () {
@@ -27,33 +27,28 @@
 <style>
   :root{
     --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
-    --txt:#e7eaf0; --mut:#8a93a8; --dim:#5d6579;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
     --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
     --on-acc:#06231a; --bar-bg:#1b2029; --line-hover:#31394a;
     --input-line:#39415280; --strike:#3a4256;
     --acc-weak:#0f1a17; --acc-line:#1f4a3d;
     --r:14px;
-    --glow1:rgba(110,231,183,.10); --glow2:rgba(125,211,252,.08);
     --card-shadow:none;
   }
 
   html[data-theme="light"]{
     --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
-    --txt:#141a17; --mut:#59657a; --dim:#8a93a1;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
     --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
     --on-acc:#ffffff; --bar-bg:#e6eae0; --line-hover:#c9d2c2;
     --input-line:#c6cfc0; --strike:#b3bcae;
     --acc-weak:#eafaf2; --acc-line:#b7e6d2;
-    --glow1:rgba(14,159,110,.10); --glow2:rgba(11,111,164,.06);
     --card-shadow:0 1px 2px rgba(20,30,22,.05), 0 6px 20px -12px rgba(20,30,22,.15);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:
-      radial-gradient(900px 500px at 15% -10%, var(--glow1), transparent 60%),
-      radial-gradient(800px 500px at 95% 0%, var(--glow2), transparent 55%),
-      var(--bg);
+    background:var(--bg);
     color:var(--txt);
     font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased;
@@ -66,6 +61,8 @@
   header{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
   .eyebrow{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
   h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em;font-weight:650}
+  h1,h2,h3{text-wrap:balance}
+  p,li,.sub{text-wrap:pretty}
   h1 span{color:var(--acc)}
   .clock{font-variant-numeric:tabular-nums;font-size:14.5px;color:var(--mut);white-space:nowrap}
   .head-right{display:flex;align-items:center;gap:10px}
@@ -183,6 +180,8 @@
   button.reset{background:transparent;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:8px;font-size:13.5px;cursor:pointer}
   button.reset:hover{color:var(--bad);border-color:var(--bad)}
 
+  /* the countdown duplicates the first stat card; drop it before the header wraps */
+  @media(max-width:1150px){ .clock{display:none} }
   @media(max-width:560px){
     body{padding:18px 12px 60px} .grid{grid-template-columns:1fr}
     .head-right{flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -234,7 +233,7 @@
   <div class="grid" id="grid"></div>
 
   <section class="today">
-    <h3>Study schedule — recalculated from your ticks</h3>
+    <h3>Study schedule, recalculated from your ticks</h3>
     <div id="missions"></div>
   </section>
 
@@ -526,8 +525,8 @@ function renderStrip(){
 
   const bits = [
     {k:"Overall coverage", v: overall+"%", s:`${all.hit} / ${all.total} units touched`, cls: overall>60?"":overall>25?"warn":"bad"},
-    {k:"First paper in", v: first===null?"—":(first<0?"done":first+" days"), s: first!==null&&first<0?"already over":"countdown running", cls: first!==null&&first<7?"bad":first!==null&&first<15?"warn":""},
-    {k:"Last paper in", v: last===null?"—":last+" days", s:"end line", cls:""},
+    {k:"First paper in", v: first===null?"no date":(first<0?"done":first+" days"), s: first!==null&&first<0?"already over":"countdown running", cls: first!==null&&first<7?"bad":first!==null&&first<15?"warn":""},
+    {k:"Last paper in", v: last===null?"no date":last+" days", s:"end line", cls:""},
     {k:"Prep load left", v: Math.round(load)+"h", s:`of ${Math.round(estAll)}h estimated · ${hrs}h available at ${cfg.perDay}h/day`,
       cls: load>hrs? "bad" : load>hrs*0.8? "warn" : ""}
   ];
@@ -608,14 +607,14 @@ function renderMissions(){
 
   const todayBlocks = todayPlan.blocks.length ? todayPlan.blocks.map(b=>
     `<div class="task"><span class="n">${h1(b.h)}h</span>
-      <div><b>${b.s.name}</b> <span class="t">— ${b.units.join(" · ") || "next unit"}</span></div></div>`
+      <div><b>${b.s.name}</b> <span class="t">· ${b.units.join(" · ") || "next unit"}</span></div></div>`
   ).join("") : `<div class="task"><span class="n">✓</span>
-      <div><b>Every unit is ticked</b> <span class="t">— switch to past papers and blank-page recall.</span></div></div>`;
+      <div><b>Every unit is ticked</b> <span class="t">· switch to past papers and blank-page recall.</span></div></div>`;
 
   const weekRows = week.slice(1).map(d=>{
     const txt = d.blocks.length
       ? d.blocks.map(b=> `${b.s.code} ${h1(b.h)}h`).join("  ·  ")
-      : "—";
+      : "rest";
     return `<div class="schedrow"><span class="sd">${dayName(d.i)}</span><span class="sb">${txt}</span></div>`;
   }).join("");
 
@@ -623,7 +622,7 @@ function renderMissions(){
     <div class="schedhead">
       <div>
         <b>${unitsLeft} units left · ${Math.round(load)}h weighted work</b>
-        <span class="sd-note">Urgency = hours left ÷ days to that paper, so the nearest paper and the heaviest subject take the hours first. Ticking a unit re-plans the week immediately. Complexity × is how much longer a paper runs per syllabus hour — 1.0 theory, 1.3 code-heavy, 1.6 hardest.</span>
+        <span class="sd-note">Urgency = hours left ÷ days to that paper, so the nearest paper and the heaviest subject take the hours first. Ticking a unit re-plans the week immediately. Complexity × is how much longer a paper runs per syllabus hour, 1.0 theory, 1.3 code-heavy, 1.6 hardest.</span>
       </div>
       <label class="perday">Hours/day
         <input id="perDay" type="range" min="2" max="12" step="1" value="${cfg.perDay}" />

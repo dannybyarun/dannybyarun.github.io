@@ -21,12 +21,12 @@
 <style>
   :root{
     --bg:#0a0c10;--panel:#11141a;--panel2:#161a22;--line:#232936;
-    --txt:#e7eaf0;--mut:#9aa3b6;--dim:#697389;
+    --txt:#e7eaf0;--mut:#9aa3b6;--dim:#8791a6;
     --acc:#6ee7b7;--warn:#fbbf24;--bad:#f87171;
   }
   html[data-theme="light"]{
     --bg:#f7f8f5;--panel:#fff;--panel2:#f1f4ec;--line:#e0e5da;
-    --txt:#151a17;--mut:#4f5a6d;--dim:#8b93a1;
+    --txt:#151a17;--mut:#4f5a6d;--dim:#667080;
     --acc:#0e8f63;--warn:#a16207;--bad:#b91c1c;
   }
   *{box-sizing:border-box}
@@ -80,6 +80,8 @@
   .cut[data-state="1"] .tag::before{content:"✓ ";color:var(--acc)}
   footer{margin-top:26px;color:var(--dim);font-size:13.5px;line-height:1.6}
   @media(max-width:420px){ body{padding:18px 12px 60px} .cut summary{padding:11px 12px} .body{padding:2px 12px 12px} }
+  h1,h2,h3{text-wrap:balance}
+  p,li{text-wrap:pretty}
 </style>
 </head>
 <body>

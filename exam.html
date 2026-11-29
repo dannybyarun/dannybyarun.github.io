@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Mock exam — CSIT 6th Sem</title>
+<title>Mock exam · CSIT 6th Sem</title>
 <script>
   (function () {
     try {
@@ -21,13 +21,13 @@
 <style>
   :root{
     --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
-    --txt:#e7eaf0; --mut:#8a93a8; --dim:#5d6579;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
     --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
     --on-acc:#06231a; --code:#0d1015; --r:13px;
   }
   html[data-theme="light"]{
     --bg:#f6f7f4; --panel:#fff; --panel2:#f1f4ec; --line:#e0e5da;
-    --txt:#141a17; --mut:#59657a; --dim:#8a93a1;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
     --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
     --on-acc:#fff; --code:#eef1ea;
   }
@@ -144,6 +144,8 @@
     textarea{border:1px solid #bbb;min-height:140px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+  h1,h2,h3{text-wrap:balance}
+  p,li{text-wrap:pretty}
 </style>
 </head>
 <body>
@@ -283,7 +285,7 @@
         <div class="row" style="margin-top:10px"><button class="btn act" id="resume">Resume it</button><button class="btn ghost" id="abandon">Discard and start over</button></div></div>` : ""}
       <div class="card">
         <h2>Build a paper</h2>
-        <p class="sub">The real paper is <b>60 marks in 3 hours</b>: two long answers at 10 marks and eight short ones at 5. This draws the same shape from the 517 past questions — a different paper every time, so you cannot memorise the mock instead of the subject.</p>
+        <p class="sub">The real paper is <b>60 marks in 3 hours</b>: two long answers at 10 marks and eight short ones at 5. This draws the same shape from the 517 past questions. It is a different paper every time, so you cannot memorise the mock instead of the subject.</p>
         <div class="label" style="margin-top:16px">Paper</div>
         <div class="chips" id="subs">${ORDER.map((s) => `<button class="chip ${s === startSub ? "on" : ""}" data-sub="${s}">${SUBJ[s]} <span style="opacity:.6">${counts[s] || 0}</span></button>`).join("")}</div>
         <div class="row" style="margin-top:16px;gap:18px">
@@ -312,7 +314,7 @@
         ${hist.length ? `<table class="hist"><thead><tr><th>When</th><th>Paper</th><th>Score</th><th>Used</th><th></th></tr></thead><tbody>
           ${hist.slice(0, 12).map((h, i) => `<tr><td>${new Date(h.at).toLocaleDateString()}</td><td>${SUBJ[h.sub] || h.sub}</td>
             <td class="s">${h.score}/${h.total}</td><td>${h.used} min</td><td><button class="btn ghost" data-del="${i}" style="padding:5px 9px;font-size:13px">Delete</button></td></tr>`).join("")}
-        </tbody></table>` : `<p class="empty-state">No attempts yet. Your first score is the honest one — take it cold.</p>`}
+        </tbody></table>` : `<p class="empty-state">No attempts yet. Your first score is the honest one. Take it cold.</p>`}
       </div>`;
 
     app.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => { startSub = b.dataset.sub; startView(); }));
@@ -451,7 +453,7 @@
     app.innerHTML = `
       <div class="card">
         <div class="score"><span class="big" id="scoreBig">0</span><span class="of">/ ${total}</span><span class="grade" id="grade">mark it honestly</span></div>
-        <p class="sub">Time used: <b>${used} min</b> of ${state.minutes}. Read the model answer, then score yourself against the marking points — the number only helps if it is honest.</p>
+        <p class="sub">Time used: <b>${used} min</b> of ${state.minutes}. Read the model answer, then score yourself against the marking points; the number only helps if it is honest.</p>
         <div class="row noprint" style="margin-top:14px">
           <button class="btn act" id="saveAttempt">Save this attempt</button>
           <button class="btn ghost" id="again">New paper</button>

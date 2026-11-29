@@ -21,20 +21,19 @@
 <style>
   :root{
     --bg:#0a0c10;--panel:#11141a;--panel2:#161a22;--line:#232936;
-    --txt:#e7eaf0;--mut:#9aa3b6;--dim:#697389;
+    --txt:#e7eaf0;--mut:#9aa3b6;--dim:#8791a6;
     --acc:#6ee7b7;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc;
     --code:#0d1117;--on:#06231a;--shadow:none;--gl:#39414f;
   }
   html[data-theme="light"]{
     --bg:#f7f8f5;--panel:#fff;--panel2:#f1f4ec;--line:#e0e5da;
-    --txt:#151a17;--mut:#4f5a6d;--dim:#8b93a1;
+    --txt:#151a17;--mut:#4f5a6d;--dim:#667080;
     --acc:#0e8f63;--warn:#a16207;--bad:#b91c1c;--info:#0369a1;
     --code:#f2f4ee;--on:#fff;--shadow:0 1px 2px rgba(20,30,22,.05),0 8px 24px -16px rgba(20,30,22,.25);--gl:#b2bda6;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--txt);
     font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    zoom:1.08;   /* one notch larger — most text sets its own px size, so the base alone would not move it */
     -webkit-font-smoothing:antialiased}
   a{color:var(--acc)}
   .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;
@@ -51,9 +50,18 @@
   .link{font-size:14px;color:var(--mut);text-decoration:none;border:1px solid var(--line);
     padding:6px 11px;border-radius:8px;white-space:nowrap;flex:0 0 auto}
   .link:hover{color:var(--txt);border-color:var(--acc)}
+  /* laptop widths: keep the tab row on one line */
+  @media(max-width:1200px){
+    header.top{gap:10px}
+    .brand{font-size:12px;letter-spacing:.12em}
+    nav button{font-size:14px;padding:6px 8px}
+    .link{font-size:13px;padding:5px 9px}
+  }
   .wrap{max-width:1080px;margin:0 auto;padding:26px 20px 90px}
   h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
   .sub{color:var(--mut);font-size:15px;margin:0 0 24px}
+  h1,h2,h3{text-wrap:balance}
+  p,li,.sub{text-wrap:pretty}
 
   /* cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
@@ -838,7 +846,7 @@ document.getElementById("theme").addEventListener("click", () => {
 });
 
 /* =========================================================
-   LAB 1 — regex → NFA → DFA
+   LAB 1 · regex → NFA → DFA
    ========================================================= */
 function regexLab() {
   view.innerHTML = `
@@ -869,7 +877,7 @@ function regexLab() {
       const dfa = subset(nfa);
       document.getElementById("nfaWrap").innerHTML =
         `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-           <b style="font-size:15px">Step 1 — ε-NFA (Thompson)</b>
+           <b style="font-size:15px">Step 1 · ε-NFA (Thompson)</b>
            <span style="font-size:13.5px;color:var(--mut)">${nfa.states.length} states, start = S0</span>
          </div>` + svgGraph(nfa, nfa.start, new Set([nfa.accept])) +
         trial(nfa, document.getElementById("test").value, "NFA");
@@ -877,7 +885,7 @@ function regexLab() {
       const accept = new Set(dfa.states.filter((s) => s.accept).map((s) => s.id));
       document.getElementById("dfaWrap").innerHTML =
         `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-           <b style="font-size:15px">Step 2 — DFA (subset construction)</b>
+           <b style="font-size:15px">Step 2 · DFA (subset construction)</b>
            <span style="font-size:13.5px;color:var(--mut)">${dfa.states.length} states after merging ε-closures</span>
          </div>` + svgGraph(dfa, dfa.start, accept) +
         dfaTable(dfa) +
@@ -1086,7 +1094,7 @@ function dfaTable(dfa) {
   const rows = dfa.states.map((s) =>
     `<tr><td>${s.id}${s.accept ? " ✓" : ""}</td>${dfa.alphabet.map((a) => {
       const t = s.trans.find((x) => x.sym === a);
-      return `<td>${t ? t.to : "—"}</td>`;
+      return `<td>${t ? t.to : "n/a"}</td>`;
     }).join("")}</tr>`).join("");
   return `<table><thead><tr><th>State</th>${dfa.alphabet.map((a) => `<th>${esc(a)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -1116,7 +1124,7 @@ const verdict = (label, input, ok) =>
   `<p class="hintline">${label} on <code>${esc(input || "ε")}</code> → <b style="color:${ok ? "var(--acc)" : "var(--bad)"}">${ok ? "ACCEPTED" : "REJECTED"}</b></p>`;
 
 /* =========================================================
-   LAB 2 — three address code
+   LAB 2 · three address code
    ========================================================= */
 function tacLab() {
   view.innerHTML = `
@@ -1147,7 +1155,7 @@ function tacLab() {
         <pre style="margin-top:8px">${esc(r.lines.join("\n"))}</pre>
         <b style="font-size:15px;display:block;margin-top:16px">Quadruples &nbsp;<span style="color:var(--dim);font-weight:400">(op, arg1, arg2, result)</span></b>
         <pre style="margin-top:8px">${esc(r.quad.map((q, i) => `${i}:  (${q.join(", ")})`).join("\n"))}</pre>
-        <b style="font-size:15px;display:block;margin-top:16px">Triples &nbsp;<span style="color:var(--dim);font-weight:400">(op, arg1, arg2) — operands that are results are written as (n)</span></b>
+        <b style="font-size:15px;display:block;margin-top:16px">Triples &nbsp;<span style="color:var(--dim);font-weight:400">(op, arg1, arg2), operands that are results are written as (n)</span></b>
         <pre style="margin-top:8px">${esc(r.tri.map((t, i) => `(${i}):  (${t.join(", ")})`).join("\n"))}</pre>`;
     } catch (e) {
       document.getElementById("terr").textContent = e.message;
@@ -1229,7 +1237,7 @@ function genTAC(src, useCSE) {
 }
 
 /* =========================================================
-   LAB 3 — COCOMO
+   LAB 3 · COCOMO
    ========================================================= */
 function cocomoLab() {
   const MODES = {
@@ -1275,7 +1283,7 @@ function cocomoLab() {
         ${rate ? `<div class="stat"><span>Cost</span><b>${Math.round(cost).toLocaleString()}</b>currency</div>` : ""}
       </div>
       <div style="margin-top:18px">
-        <b style="font-size:14.5px">The substitution (write this line in the exam — it earns method marks)</b>
+        <b style="font-size:14.5px">The substitution (write this line in the exam, it earns method marks)</b>
         <pre style="margin-top:8px">E = ${m.a} × (${K})^${m.b} × ${eaf} = ${f(effort)} PM
 D = ${m.c} × (${f(effort)})^${m.d} = ${f(time)} months
 P = E / D = ${f(effort)} / ${f(time)} = ${f(staff)} persons</pre>
@@ -1286,7 +1294,7 @@ P = E / D = ${f(effort)} / ${f(time)} = ${f(staff)} persons</pre>
 }
 
 /* =========================================================
-   LAB 4 — ASP.NET Core request pipeline
+   LAB 4 · ASP.NET Core request pipeline
    ========================================================= */
 function pipelineLab() {
   const MW = [
@@ -1302,7 +1310,7 @@ function pipelineLab() {
     { n: "Response", d: "serialises the result and writes it back out" },
   ];
   const SCEN = {
-    static: { label: "GET /css/site.css", stop: 4, code: "200 · file streamed", why: "StaticFiles finds the file and short-circuits — Routing and auth never run." },
+    static: { label: "GET /css/site.css", stop: 4, code: "200 · file streamed", why: "StaticFiles finds the file and short-circuits, Routing and auth never run." },
     page: { label: "GET /Students/Index", stop: null, code: "200 · HTML", why: "Nothing short-circuits: every middleware calls next(), the action runs, and the response unwinds back out through the same stack." },
     denied: { label: "GET /Admin/Users (not logged in)", stop: 7, code: "302 → /Account/Login", why: "Authorization fails and challenges the request. The action never executes." },
     missing: { label: "GET /nope", stop: 5, code: "404", why: "Routing matches no endpoint, so nothing downstream handles it and the pipeline returns 404." },
@@ -1312,7 +1320,7 @@ function pipelineLab() {
   view.innerHTML = `
   <div class="labhead">
     <button class="back" onclick="go('labs')">← Labs</button>
-    <div class="labtitle">ASP.NET Core request pipeline <small>NCC Unit 3–4 · middleware order decides behaviour</small></div>
+    <div class="labtitle">ASP.NET Core request pipeline <small>NCC Unit 3-4 · middleware order decides behaviour</small></div>
   </div>
   <div class="panel">
     <div class="row" id="scen"></div>
@@ -1355,7 +1363,7 @@ function pipelineLab() {
             if (s.stop === null) {
               states[i] = "pass";
               draw(Object.assign({}, states));
-              logEl.textContent += `\n✔ completed — unwinds back up the stack\n${s.code}\n\n${s.why}`;
+              logEl.textContent += `\n✔ completed, unwinds back up the stack\n${s.code}\n\n${s.why}`;
             } else {
               states[i] = "stop";
               for (let j = i + 1; j < MW.length; j++) states[j] = "skip";
@@ -1387,15 +1395,15 @@ function pipelineLab() {
    ========================================================= */
 const LABS = [
   { id: "regex", tag: "CSC376 · CDC U2", title: "Regex → NFA → DFA", desc: "Type a regex, watch Thompson construction build the NFA, then subset construction merge it into a DFA with a live transition table.", run: regexLab },
-  { id: "tac", tag: "CSC376 · CDC U7", title: "Three-address code", desc: "Any expression becomes TAC, quadruples and triples — with CSE on or off, so you see why common subexpressions get one temporary.", run: tacLab },
-  { id: "cocomo", tag: "CSC375 · SE U10", title: "COCOMO calculator", desc: "Move KLOC and mode, watch effort, schedule and staff size change — and see the exact substitution line to write in the exam.", run: cocomoLab },
+  { id: "tac", tag: "CSC376 · CDC U7", title: "Three-address code", desc: "Any expression becomes TAC, quadruples and triples, with CSE on or off, so you see why common subexpressions get one temporary.", run: tacLab },
+  { id: "cocomo", tag: "CSC375 · SE U10", title: "COCOMO calculator", desc: "Move KLOC and mode, watch effort, schedule and staff size change, and see the exact substitution line to write in the exam.", run: cocomoLab },
   { id: "pipe", tag: "CSC378 · NCC U3", title: "Request pipeline", desc: "Run five different requests through the middleware and see exactly which layer short-circuits and why.", run: pipelineLab },
 ];
 
 function labsView() {
   view.innerHTML = `
     <h1>Interactive labs</h1>
-    <p class="sub">Four simulators for the topics that are procedural — the ones a textbook cannot teach you. Change the input, break it, watch what happens. The other units with a mechanism are in <a href="#visual">Visual</a>.</p>
+    <p class="sub">Four simulators for the procedural topics: the ones a textbook cannot teach you. Change the input, break it, watch what happens. The other units with a mechanism are in <a href="#visual">Visual</a>.</p>
     <div class="grid">
       ${LABS.map((l) => `<div class="card" data-lab="${l.id}">
         <span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.desc}</p>
@@ -1410,7 +1418,7 @@ function labsView() {
 }
 
 /* =========================================================
-   DRILL — spaced repetition over real papers
+   DRILL · spaced repetition over real papers
    ========================================================= */
 const SUBJ = { se: "Software Engineering", cdc: "Compiler Design", egov: "E-Governance", ncc: "NET Centric Computing", tw: "Technical Writing", ecom: "E-Commerce" };
 let drill = { subj: "se", queue: [], i: 0, done: 0, size: 10 };
@@ -1421,7 +1429,7 @@ function isDue(q) { return dueOf(q) <= Date.now(); }
 function drillView() {
   view.innerHTML = `
     <h1>Drill</h1>
-    <p class="sub">Real exam questions, spaced by how well you recalled them. Reading the question is not answering it — say the answer out loud, then rate yourself honestly.</p>
+    <p class="sub">Real exam questions, spaced by how well you recalled them. Reading the question is not answering it. Say the answer out loud, then rate yourself honestly.</p>
     <div class="panel">
       <div class="row" style="margin-bottom:12px">
         ${Object.entries(SUBJ).map(([k, v]) => `<button class="ghost" data-s="${k}" ${k === drill.subj ? 'style="border-color:var(--acc);color:var(--txt)"' : ""}>${v}</button>`).join("")}
@@ -1437,7 +1445,7 @@ function drillView() {
       <div class="kithead"><b>Answers for every question</b>
         <span id="bankCount" style="font:13px ui-monospace,monospace;color:var(--dim)"></span></div>
       <div class="row" style="margin:8px 0 6px">
-        <div class="field wide"><input id="bankSearch" type="text" placeholder="Search question text — “COCOMO”, “session state”, “SET”…" autocomplete="off" spellcheck="false" /></div>
+        <div class="field wide"><input id="bankSearch" type="text" placeholder="Search question text, “COCOMO”, “session state”, “SET”…" autocomplete="off" spellcheck="false" /></div>
       </div>
       <div class="subchips" style="margin-bottom:8px">
         <button data-f="all" class="${bankQ.filter === "all" ? "on" : ""}">All</button>
@@ -1523,7 +1531,7 @@ function startDrill(mode) {
   drill.queue = list.slice(0, drill.size);
   drill.i = 0; drill.done = 0;
   if (!drill.queue.length) {
-    document.getElementById("drillArea").innerHTML = `<div class="empty">Nothing due for ${SUBJ[drill.subj]} — try “Mixed 10” or come back tomorrow.</div>`;
+    document.getElementById("drillArea").innerHTML = `<div class="empty">Nothing due for ${SUBJ[drill.subj]}, try “Mixed 10” or come back tomorrow.</div>`;
     return;
   }
   showQuestion();
@@ -1546,7 +1554,7 @@ function showQuestion() {
         <button class="logicbtn" data-playlogic="${q.id}">▶ Logic · Video</button>
       </div>
       <div class="qwrap"><p class="qtext" tabindex="0" style="margin:0">${esc(q.q)}</p>${hintPop(q.id)}</div>
-      <p class="hintline">Answer it out loud or on paper first. Target: ${(q.marks || 5) >= 10 ? "12–14 minutes, one page" : "5–6 minutes, half a page"}.</p>
+      <p class="hintline">Answer it out loud or on paper first. Target: ${(q.marks || 5) >= 10 ? "12-14 minutes, one page" : "5-6 minutes, half a page"}.</p>
       <div class="rate">
         <button data-k="again">Again<b>blank</b></button>
         <button data-k="hard">Hard<b>half of it</b></button>
@@ -1639,7 +1647,7 @@ function progressView() {
 }
 
 /* =========================================================
-   shared — answers, hints, kit
+   shared, answers, hints, kit
    ========================================================= */
 const ANS = window.ANSWERS || {};
 const TOP = window.TOPICS || {};
@@ -1876,7 +1884,7 @@ function openLogic(qid, sub, n, pane) {
 /* One or two short clips per unit, matched against the unit's own words.
    The rows are buttons, not links: tapping one swaps in a YouTube embed right
    here. No iframe is created until that tap, so the page still opens and still
-   works with no connection — and closing the reel removes the iframe, which is
+   works with no connection, and closing the reel removes the iframe, which is
    the only way to be sure the audio stops. */
 let vidListHTML = "";
 
@@ -1894,7 +1902,7 @@ function renderVideos(el, sub, n, vid, lg) {
       <span><b>${esc(v.t)}</b><span class="vm">${esc(v.ch)}${v.len ? " · " + esc(v.len) : ""}</span></span>
     </button>`).join("");
     note.innerHTML = `One or two clips for the whole unit, so the same clip covers every wording of the question. `
-      + `They come from channels that teach these exact papers — NSG · IOE and CSIT, and easycsit.com — `
+      + `They come from channels that teach these exact papers (NSG · IOE and CSIT, and easycsit.com). `
       + `and only when the clip's title covers this unit's own words. `
       + (location.protocol === "file:"
         ? `Opened from this folder, a tap sends the clip to YouTube; nothing loads before that.`
@@ -1904,14 +1912,14 @@ function renderVideos(el, sub, n, vid, lg) {
     const w = WHOLE[sub];
     if (w) {
       /* the subject uploads one lecture instead of chapters, so it is the only
-         real clip that exists — offered as a whole-subject fallback, labelled */
+         real clip that exists, offered as a whole-subject fallback, labelled */
       el._vidData = { q: name, v: [w] };
       box.innerHTML = `<button type="button" class="vidrow" data-vplay="0">
         <span class="vglyph">▶</span>
         <span><b>${esc(w.t)}</b><span class="vm">${esc(w.ch)}${w.len ? " · " + esc(w.len) : ""} · whole subject</span></span>
       </button>`;
       note.innerHTML = `No clip covers this unit on its own. The only lecture this subject has on the checked CSIT `
-        + `channel is one recording of the whole paper, ${esc(w.len || "long")} — it is not a summary of ${esc(name)}, `
+        + `channel is one recording of the whole paper, ${esc(w.len || "long")}; it is not a summary of ${esc(name)}. `
         + `so use it only for the parts you are stuck on.`
         + (location.protocol === "file:"
           ? ` Opened from this folder, a tap sends it to YouTube.`
@@ -1919,7 +1927,7 @@ function renderVideos(el, sub, n, vid, lg) {
         + `<br><a class="vidsearch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " explained")}" target="_blank" rel="noopener noreferrer">Search YouTube for “${esc(name)}”</a>`;
     } else {
       box.innerHTML = "";
-      note.innerHTML = `None of the checked CSIT channels has a clip whose title matches this unit, so nothing is claimed here — search instead.`
+      note.innerHTML = `None of the checked CSIT channels has a clip whose title matches this unit, so nothing is claimed here; search instead.`
         + `<br><a class="vidsearch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " explained")}" target="_blank" rel="noopener noreferrer">Search YouTube for “${esc(name)}”</a>`;
     }
   }
@@ -2029,7 +2037,7 @@ function topicsView() {
 
   view.innerHTML = `
     <h1>Topics</h1>
-    <p class="sub">Every unit of all six papers, as a causal chain you can follow once and remember — not a summary to re-read. Hover any past question to see what the examiner is testing.</p>
+    <p class="sub">Every unit of all six papers, as a causal chain you can follow once and remember, not a summary to re-read. Hover any past question to see what the examiner is testing.</p>
     <div class="subchips">${SUBORDER.map((s) => `<button data-sub="${s}" class="${s === topicSub ? "on" : ""}">${SUBJ[s]}</button>`).join("")}</div>
     ${units.length ? `
     <div class="panel" style="margin-bottom:16px">
@@ -2053,7 +2061,7 @@ function topicsView() {
           <div class="heatline"><b>${h.m} marks</b><span>${u.keys.length} key facts</span><span>${u.traps.length} traps</span></div>
         </div>`;
       }).join("")}
-    </div>` : `<div class="empty">Topic content is still being written — the Labs and Drill tabs work now.</div>`}`;
+    </div>` : `<div class="empty">Topic content is still being written, the Labs and Drill tabs work now.</div>`}`;
 
   view.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => { topicSub = b.dataset.sub; topicsView(); }));
   view.querySelectorAll("[data-open]").forEach((c) => c.addEventListener("click", () => openTopic(topicSub, Number(c.dataset.open))));
@@ -2090,7 +2098,7 @@ function topicView() {
       </div>
     </div>
     <div class="panel" style="margin-bottom:12px">
-      <div class="kithead"><b>Key facts — flip to check</b><span style="font:12.5px ui-monospace,monospace;color:var(--dim)">say it before you flip</span></div>
+      <div class="kithead"><b>Key facts, flip to check</b><span style="font:12.5px ui-monospace,monospace;color:var(--dim)">say it before you flip</span></div>
       <div class="flipgrid">${u.keys.map((k) => `<div class="flip"><span class="k">${esc(k.k)}</span><span class="v">${esc(k.v)}</span><span class="tap">tap to reveal</span></div>`).join("")}</div>
     </div>
     <div class="panel" style="margin-bottom:12px">
@@ -2170,8 +2178,8 @@ function sureCheck(key, said) {
   const words = String(said).trim().split(/\s+/).filter(Boolean).length;
   if (words < 12) {
     return { pass: false, cls: "gateres", html: words < 4
-      ? "Write a sentence first — four words cannot show a mechanism."
-      : "Too thin. The marker wants the claim, the mechanism and the consequence — write the whole answer before you check it." };
+      ? "Write a sentence first, four words cannot show a mechanism."
+      : "Too thin. The marker wants the claim, the mechanism and the consequence, write the whole answer before you check it." };
   }
   const flat = " " + String(said).toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
   /* the top answer's own inversion, not the unit gate's (they are different questions) */
@@ -2193,7 +2201,7 @@ function sureCheck(key, said) {
   const c = coverage(said, gate.a);
   const need = passNeed(c.total);
   if (c.hit.length >= need) {
-    return { pass: true, cls: "gateres pass", html: `✓ <b>${c.hit.length} of ${c.total}</b> marked ideas — the mechanism is there. Marked memorised; the next answer is ready.` };
+    return { pass: true, cls: "gateres pass", html: `✓ <b>${c.hit.length} of ${c.total}</b> marked ideas, the mechanism is there. Marked memorised; the next answer is ready.` };
   }
   const missed = new Set(c.miss.map((m) => m.stem));
   const repair = ((lg && lg.steps) || []).filter((s) => {
@@ -2201,13 +2209,13 @@ function sureCheck(key, said) {
     return [...missed].some((st) => f.includes(st));
   }).map((s) => s.t);
   const missChips = c.miss.slice(0, 6).map((m) => `<span class="miss">${esc(m.word)}</span>`).join(" ");
-  return { pass: false, cls: "gateres", html: `<b>${c.hit.length} of ${c.total}</b> marked ideas — ${need} needed. Still missing: ${missChips}${c.miss.length > 6 ? " …" : ""}`
+  return { pass: false, cls: "gateres", html: `<b>${c.hit.length} of ${c.total}</b> marked ideas, ${need} needed. Still missing: ${missChips}${c.miss.length > 6 ? " …" : ""}`
     + (repair.length ? `<br>Re-read only: <b>${repair.map(esc).join(", ")}</b>.` : "")
     + `<br>Say the whole answer out loud once, then write it again. Do not copy the marked answer.` };
 }
 
 /* =========================================================
-   WHY IT WORKS — the intuition layer (story first, marks second)
+   WHY IT WORKS · the intuition layer (story first, marks second)
    ========================================================= */
 let whySub = (() => {
   try { const s = localStorage.getItem("csit6.why.sub"); return SUBORDER.includes(s) ? s : "se"; }
@@ -2281,12 +2289,12 @@ function whyView() {
 
   view.innerHTML = `
     <h1>Why it works</h1>
-    <p class="sub">The logic under every unit: the mess it fixes, one story that carries it, and the single sentence to keep. Built for low-focus days — the bold line alone is worth marks, and the rest can be read to you.</p>
+    <p class="sub">The logic under every unit: the mess it fixes, one story that carries it, and the single sentence to keep. Built for low-focus days, the bold line alone is worth marks, and the rest can be read to you.</p>
     <div class="subchips">${SUBORDER.map((s) => `<button data-sub="${s}" class="${s === whySub ? "on" : ""}">${SUBJ[s]}</button>`).join("")}</div>
     <div class="whytools">
-      ${canSpeak ? `<button class="act" id="playAll">▶ Play all — hands-free</button>
+      ${canSpeak ? `<button class="act" id="playAll">▶ Play all · hands-free</button>
         <button class="ghost" id="stopAll">Stop</button>` : ""}
-      <button class="ghost" id="gist">${whyLean ? "Show the full logic" : "Gist only — one line each"}</button>
+      <button class="ghost" id="gist">${whyLean ? "Show the full logic" : "Gist only · one line each"}</button>
       <span class="hint">${units.length} units · ${canSpeak ? "reads aloud offline with your browser's voice" : "no speech voice in this browser"}</span>
     </div>
     ${units.length ? units.map((u) => {
@@ -2311,7 +2319,7 @@ function whyView() {
           <div class="wexam"><span class="wlab">Turn it into marks</span><p>${esc(u.exam)}</p></div>
         </div>
       </article>`;
-    }).join("") : `<div class="panel"><p style="margin:0;color:var(--mut)">This layer is still being written for ${SUBJ[whySub]} — the other subjects are ready.</p></div>`}`;
+    }).join("") : `<div class="panel"><p style="margin:0;color:var(--mut)">This layer is still being written for ${SUBJ[whySub]}, the other subjects are ready.</p></div>`}`;
 
   view.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => {
     stopSpeech();
@@ -2365,7 +2373,7 @@ function whyView() {
 }
 
 /* =========================================================
-   ONE SHOT — one ordered pass over all 54 units, each closed by a test
+   ONE SHOT · one ordered pass over all 54 units, each closed by a test
    ========================================================= */
 const SHOT_KEY = "csit6.oneshot.v1";
 const DAYMS = 86400000;
@@ -2722,12 +2730,12 @@ function shotCard(x, pos) {
     <div class="chainout"><b>This hands forward</b>${esc(x.to)}</div>
     <div class="gate" id="gate-${x.s}-${x.n}">
       <div class="gatehead">
-        <span class="wlab" style="margin:0">Close it — the 60-second test</span>
+        <span class="wlab" style="margin:0">Close it, the 60-second test</span>
         <button class="ghost" data-gate>Show the question</button>
       </div>
       <p class="gateq" hidden>${esc(x.gate ? x.gate.q : "")}</p>
       <div hidden data-gbody>
-        <span class="wlab" style="margin:12px 0 4px">Answer it first — type what you would write</span>
+        <span class="wlab" style="margin:12px 0 4px">Answer it first, type what you would write</span>
         <span style="display:block;font-size:13px;color:var(--dim);margin:0 0 6px">A pass needs ${passNeed(gateKeys)} of the ${gateKeys} marked ideas, in your own words. Copying the marking scheme is not the test.</span>
         <textarea data-say rows="3" placeholder="No looking. The claim, the mechanism, the consequence."></textarea>
         <div class="gatebtns" style="margin-top:0">
@@ -2735,7 +2743,7 @@ function shotCard(x, pos) {
           <span class="hint" data-wing>Ctrl+Enter</span>
         </div>
         <div class="gateres" data-res hidden></div>
-        ${window.VIZ_FOR && window.VIZ_FOR[x.key] ? `<div class="gatevizrow"><button class="ghost" data-showviz>Show me the mechanism ▶</button><span class="hint">${esc(window.VIZ_FOR[x.key].title)} — watch it once, then write</span></div>
+        ${window.VIZ_FOR && window.VIZ_FOR[x.key] ? `<div class="gatevizrow"><button class="ghost" data-showviz>Show me the mechanism ▶</button><span class="hint">${esc(window.VIZ_FOR[x.key].title)}, watch it once, then write</span></div>
         <div class="gateviz" data-gateviz hidden></div>` : ""}
         <button class="ghost" data-ga style="margin-top:10px" disabled>Write your answer to unlock the marked one</button>
         <p class="gatea" hidden>${esc(x.gate ? x.gate.a : "")}</p>
@@ -2743,12 +2751,12 @@ function shotCard(x, pos) {
           <label><input type="checkbox" data-tick="one"><span>I said the one-liner, in my own words.</span></label>
           ${steps.map((s, i) => `<label><input type="checkbox" data-tick="${i}"><span>I could name: <b style="color:var(--txt)">${esc(s.t)}</b></span></label>`).join("")}
         </div>
-        <span class="wlab" style="margin:14px 0 4px">Keep it — one line in your own words</span>
+        <span class="wlab" style="margin:14px 0 4px">Keep it, one line in your own words</span>
         <input class="keepin" data-line maxlength="200" value="${esc(LINES[x.key] || "")}" placeholder="The sentence you would want back in three weeks.">
         <span class="keepmsg" data-lmsg>${LINES[x.key] ? "Kept." : ""}</span>
         <div class="gatebtns">
-          <button class="act" data-close disabled>Close — never revisit</button>
-          <button class="ghost" data-again>Not yet — bring it back today</button>
+          <button class="act" data-close disabled>Close · never revisit</button>
+          <button class="ghost" data-again>Not yet, bring it back today</button>
         </div>
         ${tries >= 2 ? `<p style="margin:9px 0 0;font-size:13.5px;color:var(--dim)">Third attempt. If it still will not land, read the story once: <a href="#why-${x.s}-${x.n}">Why it works →</a></p>` : ""}
       </div>
@@ -2826,14 +2834,14 @@ function shotView() {
         <li><b>Read the gap.</b> What the last unit could not answer.</li>
         <li><b>Say the one-liner</b> out loud before you read the parts.</li>
         <li><b>Cover the five parts</b> and name them from memory.</li>
-        <li><b>Answer the gate cold.</b> A fail names the one part to re-read — never the whole unit.</li>
+        <li><b>Answer the gate cold.</b> A fail names the one part to re-read, never the whole unit.</li>
       </ol>
       <span class="pcost">About 20 minutes a card. Today's ${cards.length} card${cards.length === 1 ? "" : "s"}${todayNote ? " (" + todayNote + ")" : ""} plus the warm-up is roughly ${Math.max(40, cards.length * 20 + 10)} minutes.</span>
     </div>
 
     ${closed === 0 && cards[0] ? `<div class="firstrun">
       <div>
-        <b>Nothing touched yet — start with ${cards[0].code} · ${cards[0].n}. ${esc(cards[0].name)}.</b>
+        <b>Nothing touched yet, start with ${cards[0].code} · ${cards[0].n}. ${esc(cards[0].name)}.</b>
         <span>Read its gap, say the one-liner, then answer the gate from memory. One card is one unit, and a unit you close never comes back.</span>
       </div>
       <button class="act" data-start="shot-${cards[0].s}-${cards[0].n}">Start the first card</button>
@@ -2866,8 +2874,8 @@ function shotView() {
         ? SUBJ[one] + " "
         : subs.map((s) => `${warm.filter((x) => x.s === s).length} ${SUBJ[s]}`).join(" + ") + " ";
       return `<div class="panel warm">
-      <div class="kithead" style="margin-bottom:2px"><b>Warm-up — ${warm.length} retired ${label}unit${warm.length > 1 ? "s" : ""} back on the spot${dLeft !== null ? " · paper in " + dLeft + "d" : ""}</b></div>
-      <p style="margin:0 0 10px;font-size:14px;color:var(--mut);line-height:1.55">The stalest retired unit comes first, two thirds from the next paper you sit and the rest from the one after — and if the paper is close, enough slots that every unit in it is asked once before its day. Answer cold; anything that slipped goes back into today's queue instead of waiting for the exam to expose it.</p>
+      <div class="kithead" style="margin-bottom:2px"><b>Warm-up, ${warm.length} retired ${label}unit${warm.length > 1 ? "s" : ""} back on the spot${dLeft !== null ? " · paper in " + dLeft + "d" : ""}</b></div>
+      <p style="margin:0 0 10px;font-size:14px;color:var(--mut);line-height:1.55">The stalest retired unit comes first, two thirds from the next paper you sit and the rest from the one after, and if the paper is close, enough slots that every unit in it is asked once before its day. Answer cold; anything that slipped goes back into today's queue instead of waiting for the exam to expose it.</p>
       ${warm.map((x) => `<div class="warmrow" data-wkey="${x.key}">
         <div class="warmtop">
           <span class="schip">${x.code}</span>
@@ -2879,7 +2887,7 @@ function shotView() {
           <button class="ghost" data-wa>Show the answer</button>
           <p class="gatea" hidden>${esc(x.gate ? x.gate.a : "")}</p>
           <div class="gatebtns">
-            <button class="ghost" data-wh>Still solid — it stays retired</button>
+            <button class="ghost" data-wh>Still solid · it stays retired</button>
             <button class="ghost" data-wr>Reopen into today's queue</button>
           </div>
         </div>
@@ -2933,7 +2941,7 @@ function shotView() {
     </div>` : ""}
 
     ${cards.length ? cards.map((x) => shotCard(x, posLabel(x))).join("") : `<div class="panel" style="text-align:center;padding:26px 18px">
-      <p style="margin:0 0 6px;font-size:17px;color:var(--txt);font-weight:600">Today's queue is empty — the whole run is retired.</p>
+      <p style="margin:0 0 6px;font-size:17px;color:var(--txt);font-weight:600">Today's queue is empty. The whole run is retired.</p>
       <p style="margin:0;font-size:14.5px;color:var(--mut)">Nothing left to understand for the first time. From here it is recall only: <a href="#sure">Sure Shot</a> for this paper, then <a href="#drill">Drill</a>.</p>
     </div>`}
 
@@ -2970,9 +2978,9 @@ function shotView() {
     const msg = document.getElementById("copyMsg");
     try {
       await navigator.clipboard.writeText(text);
-      if (msg) msg.textContent = "Copied — paste it anywhere before the paper.";
+      if (msg) msg.textContent = "Copied, paste it anywhere before the paper.";
     } catch (e) {
-      if (msg) msg.textContent = "Copy blocked here — open the page over http, or select the lines by hand.";
+      if (msg) msg.textContent = "Copy blocked here, open the page over http, or select the lines by hand.";
     }
   });
 
@@ -3159,8 +3167,8 @@ function shotView() {
       const kept = !!(lineIn && lineIn.value.trim()) || !!LINES[key];
       closeBtn.disabled = hit < ticks.length || !kept;
       closeBtn.textContent = hit < ticks.length
-        ? `Close — never revisit (${hit}/${ticks.length})`
-        : kept ? "Close — never revisit" : "Write your one line, then close";
+        ? `Close · never revisit (${hit}/${ticks.length})`
+        : kept ? "Close · never revisit" : "Write your one line, then close";
     };
 
     if (ansBtn) ansBtn.addEventListener("click", () => {
@@ -3311,11 +3319,11 @@ function sureView() {
           ${u.one ? `<p class="sureq" style="margin-top:8px"><b>One line:</b> ${esc(u.one)}</p>` : ""}
         </details>
         <h4>Other wordings it answers (${u.ask.filter((a) => !u.top || a.id !== u.top.id).length} of ${u.q})</h4>
-        <ul class="asklist">${u.ask.filter((a) => !u.top || a.id !== u.top.id).map((a) => `<li>${esc(a.y)} · ${a.marks}m${a.rep > 1 ? ` · ${a.rep}×` : ""} — ${esc(a.q)}</li>`).join("")}</ul>
+        <ul class="asklist">${u.ask.filter((a) => !u.top || a.id !== u.top.id).map((a) => `<li>${esc(a.y)} · ${a.marks}m${a.rep > 1 ? ` · ${a.rep}×` : ""}, ${esc(a.q)}</li>`).join("")}</ul>
         ${u.q > u.ask.length ? `<p class="sureq" style="font-size:13.5px">…and ${u.q - u.ask.length} more on the full card.</p>` : ""}
         <h4>Hit these points</h4>
         <div class="surekeys">${u.keys.map((k) => `<span>${esc(k)}</span>`).join("")}</div>
-        ${u.top ? `<h4>Recall gate — type it from memory</h4>
+        ${u.top ? `<h4>Recall gate, type it from memory</h4>
           <p class="sureq" style="margin-top:0">${esc(u.top.q)}</p>
           <p class="sureq" style="font-size:13.5px;margin-top:2px">Pass = the answer's marked ideas and its five points, in any words. The full answer stays hidden until you check.</p>
           <textarea data-say="${key}" rows="3" placeholder="No looking. The claim, the mechanism, the consequence.">${esc(SURE_SAID[key] || "")}</textarea>
@@ -3340,7 +3348,7 @@ function sureView() {
 
   view.innerHTML = `
     <h1>Sure shot</h1>
-    <p class="sub">Ranked by the marks each unit actually carried across every past paper. The top five units per subject hold <b>${topShare}%</b> of all marks — that is ${Object.values(SURE.subjects).reduce((a, s) => a + Math.min(5, (s.units || []).length), 0)} answers to memorise instead of 54 units to read. Open one for the answer, the questions it covers, and the gate that proves you own it.</p>
+    <p class="sub">Ranked by the marks each unit actually carried across every past paper. The top five units per subject hold <b>${topShare}%</b> of all marks, that is ${Object.values(SURE.subjects).reduce((a, s) => a + Math.min(5, (s.units || []).length), 0)} answers to memorise instead of 54 units to read. Open one for the answer, the questions it covers, and the gate that proves you own it.</p>
     <div class="surecov">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
         <div><span class="big">${done}/${visible.length}</span> <span class="cap">answers memorised</span></div>
@@ -3357,7 +3365,7 @@ function sureView() {
     <div class="suretoggle">
       <button data-top="${sureAll ? 0 : 1}" class="${sureAll ? "" : "on"}">${sureAll ? "Show top 5 only" : "Show every unit"}</button>
       <button data-expand="${allOpen ? 0 : 1}">${allOpen ? "Collapse all answers" : "Open all answers"}</button>
-      <span class="note">${sureAll ? "Every unit a paper has touched." : `Top 5 per subject — ${topShare}% of all past marks.`}</span>
+      <span class="note">${sureAll ? "Every unit a paper has touched." : `Top 5 per subject, ${topShare}% of all past marks.`}</span>
     </div>
     ${groups.map((s) => {
       const sub = SURE.subjects[s];
@@ -3393,7 +3401,7 @@ function sureView() {
             <div class="kithead" style="margin:12px 0 6px"><b>The exact wordings</b></div>
             <ul class="asklist">${c.ids.map((id) => {
               const q = window.QBANK.find((x) => x.id === id);
-              return q ? `<li>${q.y} · ${q.marks || 5}m — ${esc(q.q)}</li>` : "";
+              return q ? `<li>${q.y} · ${q.marks || 5}m, ${esc(q.q)}</li>` : "";
             }).join("")}</ul>
             ${kitHTML(a, "Answer kit · " + c.count + "× question")}
           </div>
@@ -3495,7 +3503,7 @@ function sureView() {
 }
 
 /* =========================================================
-   Subject map — a subject as one argument
+   Subject map, a subject as one argument
    ========================================================= */
 let mapSub = "se";
 
@@ -3504,7 +3512,7 @@ const SUBJ_THESIS = {
   cdc: "A compiler is one sentence rewritten in six steps: characters become tokens, tokens are checked against a grammar and become a tree, the tree gets meaning and types, names get addresses, and the tree flattens into instructions a machine can run. Optimisation then removes work without changing the visible result. Real C and C++ compilers split the language-specific front end from a shared optimiser and back end, which is why a compiler course is one pipeline rather than ten topics.",
   egov: "E-government is not a website; it is the state's record moved online and made trustworthy. The chain runs from direction (who initiates, the state or the citizen), to how far a transaction may go, to the infrastructure that must lie underneath, to the security that keeps a record true and attributable, to the warehouse that makes ten years of records comparable, and finally to the diagnosis of a real deployment: which model, which maturity level, who lost discretion, and what limited it.",
   ncc: "One HTTP request is the whole subject. Kestrel accepts the message, middleware checks it in a fixed order, routing picks an endpoint, the action binds and validates a model, the database answers through EF Core, state decides what the next request remembers, the browser does what it can while the server re-checks all of it, security names who may pass, and deployment decides where the socket and the secrets live. Every unit is one checkpoint on that single path.",
-  tw: "Technical writing is judged by what the reader can do afterwards. The subject walks one document from reader and purpose, through the writing process, into the short message, then the designed page and the screen, then the report, the resume, the talk and the recommendation that ends in a priced proposal — and closes on ethics: would a reader given only your page reach your conclusion? Each unit is the next thing a real document has to get right.",
+  tw: "Technical writing is judged by what the reader can do afterwards. The subject walks one document from reader and purpose, through the writing process, into the short message, then the designed page and the screen, then the report, the resume, the talk and the recommendation that ends in a priced proposal, and closes on ethics: would a reader given only your page reach your conclusion? Each unit is the next thing a real document has to get right.",
   ecom: "E-commerce is a shop with no walls, held up by five layers that must all hold at once: a business model that says who pays whom, a payment that lets strangers transact safely, a store that records the order and proves the money arrived, a chain of custody that keeps it safe, and marketing that buys attention. SEO and recommendation then try to stop paying for every click, and the last unit makes you explain a real Nepali shop from the network up."
 };
 
@@ -3516,7 +3524,7 @@ function mapView() {
   const done = units.filter(isDone).length;
   view.innerHTML = `
     <h1>The whole subject, as one chain</h1>
-    <p class="sub">Every unit answers the question the one before it left open. Read this once and ${SUBJ[sub]} stops being ${units.length} topics and becomes one argument — each card is then only the detail of one link.</p>
+    <p class="sub">Every unit answers the question the one before it left open. Read this once and ${SUBJ[sub]} stops being ${units.length} topics and becomes one argument, each card is then only the detail of one link.</p>
     <div class="msub">${EXAMS.map(([s]) => `<button class="${s === sub ? "on" : ""}" data-msub="${s}">${SUBJ[s]}</button>`).join("")}</div>
     <div class="mapthesis">
       <span class="wlab">${SUBJ[sub]} in one paragraph</span>
