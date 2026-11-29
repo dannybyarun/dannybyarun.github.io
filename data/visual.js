@@ -9,6 +9,16 @@
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  /* Auto-play, but never against the OS setting. Any pointer-down cancels the
+     scheduled start, so a reader who wants to drive can take over at once. */
+  const motionOK = () => { try { return !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
+  const auto = (root, fn) => {
+    if (!motionOK()) return;
+    let cancelled = false;
+    root.addEventListener("pointerdown", () => { cancelled = true; }, { once: true });
+    setTimeout(() => { if (!cancelled && root.isConnected) fn(); }, 450);
+  };
+
   /* ---------------- flow: a procedure, one stage at a time ---------------- */
   function vFlow(spec) {
     const html = `
@@ -16,6 +26,7 @@
     ${spec.scenarios ? `<div class="row" data-vscen>${spec.scenarios.map((s, i) => `<button class="ghost" data-scen="${i}">${esc(s.label)}</button>`).join("")}</div>` : ""}
     <div class="row" style="margin-top:${spec.scenarios ? 10 : 0}px">
       <button class="act" data-play>▶ Play</button>
+      <button class="ghost" data-pause>Pause</button>
       <button class="ghost" data-step>Step →</button>
       <button class="ghost" data-reset>Reset</button>
     </div>
@@ -88,6 +99,12 @@
         });
         scenBar.querySelector("[data-scen]").style.borderColor = "var(--acc)";
       }
+      root.querySelector("[data-pause]").addEventListener("click", () => {
+        if (!timers.length) return;
+        clear();
+        append("⏸ paused — press Play to restart.");
+      });
+      auto(root, play);
     };
     return { html, wire };
   }
@@ -98,7 +115,7 @@
   <div class="panel">
     <div class="vlayers">
       ${spec.layers.map((l, i) => `
-      <div class="vlayer" data-i="${i}" style="max-width:${100 - i * 4}%">
+      <div class="vlayer" data-i="${i}" style="--i:${i};max-width:${100 - i * 4}%">
         <b>${esc(l.name)}</b><span>${esc(l.desc)}</span>
       </div>`).join("")}
     </div>
@@ -117,7 +134,7 @@
   function vLadder(spec) {
     const html = `
   <div class="panel">
-    <div class="row"><button class="act" data-climb>Climb ▶</button><button class="ghost" data-reset>Reset</button></div>
+    <div class="row"><button class="act" data-climb>Climb ▶</button><button class="ghost" data-pause>Pause</button><button class="ghost" data-reset>Reset</button></div>
     <div class="vladder" data-ladder>
       ${spec.levels.map((l, i) => `<div class="vlvl" data-i="${i}"><b>${esc(l.name)}</b><p>${esc(l.desc)}</p></div>`).join("")}
     </div>
@@ -127,14 +144,18 @@
       const levels = [...root.querySelectorAll(".vlvl")];
       let timer = null;
       const light = (i) => levels.forEach((el, j) => el.classList.toggle("on", j === i));
-      root.querySelector("[data-climb]").addEventListener("click", () => {
-        clearInterval(timer);
+      const pause = () => { clearInterval(timer); timer = null; };
+      const climb = () => {
+        pause();
         let i = 0;
         light(0);
-        timer = setInterval(() => { i++; if (i >= levels.length) { clearInterval(timer); return; } light(i); }, 700);
-      });
-      root.querySelector("[data-reset]").addEventListener("click", () => { clearInterval(timer); light(-1); });
-      levels.forEach((el, i) => el.addEventListener("click", () => light(i)));
+        timer = setInterval(() => { i++; if (i >= levels.length) { pause(); return; } light(i); }, 700);
+      };
+      root.querySelector("[data-climb]").addEventListener("click", climb);
+      root.querySelector("[data-pause]").addEventListener("click", pause);
+      root.querySelector("[data-reset]").addEventListener("click", () => { pause(); light(-1); });
+      levels.forEach((el, i) => el.addEventListener("click", () => { pause(); light(i); }));
+      auto(root, climb);
     } };
   }
 
@@ -150,7 +171,7 @@
     const tree = build(spec.root, "0");
     const html = `
   <div class="panel">
-    ${spec.reveal ? `<div class="row"><button class="act" data-eval>Evaluate bottom-up ▶</button><button class="ghost" data-reset>Hide values</button></div>` : ""}
+    ${spec.reveal ? `<div class="row"><button class="act" data-eval>Evaluate bottom-up ▶</button><button class="ghost" data-pause>Pause</button><button class="ghost" data-reset>Hide values</button></div>` : ""}
     <ul class="vtree">${tree}</ul>
     <div class="vizlog" data-log>${esc(spec.log || "Click a node for the rule that produced it.")}</div>
     ${spec.note ? `<p class="viznote">${esc(spec.note)}</p>` : ""}
@@ -166,14 +187,18 @@
         let timers = [];
         const clear = () => { timers.forEach(clearTimeout); timers = []; };
         const hide = () => root.querySelectorAll(".tv").forEach((t) => (t.style.visibility = "hidden"));
-        root.querySelector("[data-eval]").addEventListener("click", () => {
+        const evaluate = () => {
           clear(); hide();
           order.forEach((p, i) => timers.push(setTimeout(() => {
             const el = root.querySelector('.tnode[data-path="' + p + '"] .tv');
             if (el) { el.style.visibility = "visible"; el.classList.add("on"); }
           }, i * 380)));
-        });
+        };
+        const pause = () => clear();
+        root.querySelector("[data-eval]").addEventListener("click", evaluate);
+        root.querySelector("[data-pause]").addEventListener("click", pause);
         root.querySelector("[data-reset]").addEventListener("click", () => { clear(); hide(); });
+        auto(root, evaluate);
       }
     } };
   }
@@ -263,6 +288,8 @@
   <div class="panel">
     <div class="row">
       <button class="act" data-push>Push next frame ↓</button>
+      <button class="ghost" data-auto>Auto ▶</button>
+      <button class="ghost" data-pause>Pause</button>
       <button class="ghost" data-pop>Pop ↑</button>
       <button class="ghost" data-reset>Reset</button>
     </div>
@@ -278,10 +305,23 @@
         stack.innerHTML = spec.frames.slice(0, depth).map((f) => `<div class="vframe"><b>${esc(f.name)}</b><div class="slots">${(f.slots || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>`).join("");
         logEl.textContent = depth ? "depth " + depth + " · top frame: " + spec.frames[depth - 1].name : "stack empty";
       };
-      root.querySelector("[data-push]").addEventListener("click", () => { if (depth < spec.frames.length) depth++; paint(); });
-      root.querySelector("[data-pop]").addEventListener("click", () => { if (depth > 0) depth--; paint(); });
-      root.querySelector("[data-reset]").addEventListener("click", () => { depth = 0; paint(); });
+      let timer = null;
+      const pause = () => { clearInterval(timer); timer = null; };
+      const autoPush = () => {
+        pause();
+        if (depth >= spec.frames.length) { depth = 0; paint(); }
+        timer = setInterval(() => {
+          if (depth >= spec.frames.length) { pause(); return; }
+          depth++; paint();
+        }, 650);
+      };
+      root.querySelector("[data-push]").addEventListener("click", () => { pause(); if (depth < spec.frames.length) depth++; paint(); });
+      root.querySelector("[data-pop]").addEventListener("click", () => { pause(); if (depth > 0) depth--; paint(); });
+      root.querySelector("[data-reset]").addEventListener("click", () => { pause(); depth = 0; paint(); });
+      root.querySelector("[data-auto]").addEventListener("click", autoPush);
+      root.querySelector("[data-pause]").addEventListener("click", pause);
       paint();
+      auto(root, autoPush);
     } };
   }
 
@@ -326,7 +366,7 @@
     svg += `</svg>`;
     const html = `
   <div class="panel">
-    ${spec.steps ? `<div class="row"><button class="act" data-play>▶ Walk</button><button class="ghost" data-step>Step →</button><button class="ghost" data-reset>Reset</button></div>` : ""}
+    ${spec.steps ? `<div class="row"><button class="act" data-play>▶ Walk</button><button class="ghost" data-pause>Pause</button><button class="ghost" data-step>Step →</button><button class="ghost" data-reset>Reset</button></div>` : ""}
     <div class="vgwrap">${svg}</div>
     <div class="vizlog" data-log>${esc(spec.log || "Click a box for what it does.")}</div>
     ${spec.note ? `<p class="viznote">${esc(spec.note)}</p>` : ""}
@@ -355,15 +395,19 @@
         paint(s);
         logEl.textContent = s.label + "\n" + s.desc;
       };
-      root.querySelector("[data-step]").addEventListener("click", step);
-      root.querySelector("[data-play]").addEventListener("click", () => {
+      const walk = () => {
         reset();
         spec.steps.forEach((s, i) => timers.push(setTimeout(() => {
           paint(s);
           logEl.textContent = s.label + "\n" + s.desc;
         }, i * 900)));
-      });
+      };
+      const pause = () => { clear(); logEl.textContent = "⏸ paused — press Walk to restart."; };
+      root.querySelector("[data-step]").addEventListener("click", step);
+      root.querySelector("[data-play]").addEventListener("click", walk);
+      root.querySelector("[data-pause]").addEventListener("click", pause);
       root.querySelector("[data-reset]").addEventListener("click", reset);
+      auto(root, walk);
     } };
   }
 
@@ -381,6 +425,12 @@
   </div>`;
     return { html, wire(root) {
       const logEl = root.querySelector("[data-log]");
+      if (motionOK()) {
+        const steps = [...root.querySelectorAll(".vfstep")];
+        const finals = steps.map((el) => el.style.width);
+        steps.forEach((el) => (el.style.width = "0%"));
+        steps.forEach((el, i) => setTimeout(() => { el.style.width = finals[i]; }, 80 + i * 120));
+      }
       root.querySelectorAll(".vfstep").forEach((el, i) => el.addEventListener("click", () => {
         root.querySelectorAll(".vfstep").forEach((x) => x.classList.remove("on"));
         el.classList.add("on");
