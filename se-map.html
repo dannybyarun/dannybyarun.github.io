@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<title>SE topic map · CSIT 6th Sem</title>
+<meta name="description" content="The 96 SE past questions collapsed into 23 topics, each with the one answer shape to memorise." />
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:24px 20px 70px;
+    transition:background-color .25s ease,color .25s ease}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:600 13px/1 inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+    border-radius:9px;padding:9px 12px;cursor:pointer;min-height:36px;display:inline-flex;gap:6px;align-items:center}
+  button:hover{border-color:var(--line-hover)}
+  button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+  .lede{margin:18px 0 4px;color:var(--mut);font-size:14.5px;max-width:78ch;text-wrap:pretty}
+  .lede b{color:var(--txt);font-weight:600}
+  .how{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 26px}
+  .how div{flex:1 1 240px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;font-size:13px;color:var(--mut);line-height:1.45}
+  .how b{display:block;color:var(--acc);font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+  .map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .t{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 15px;
+    break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .th{display:flex;align-items:baseline;gap:9px}
+  .rank{font:600 11px/1 ui-monospace,SFMono-Regular,monospace;color:var(--dim);
+    border:1px solid var(--line);border-radius:5px;padding:3px 5px;flex:none}
+  .th h2{margin:0;font-size:15.5px;letter-spacing:-.01em;flex:1;text-wrap:balance}
+  .mk{font-size:12px;font-weight:600;color:var(--acc);white-space:nowrap;flex:none}
+  .bar{height:3px;border-radius:2px;background:var(--panel2);margin:9px 0 9px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--acc);border-radius:2px;opacity:.75}
+  .sub{margin:0 0 9px;font-size:12.5px;color:var(--dim)}
+  .qs{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .qs b{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-right:2px;font-weight:600}
+  .chip{font:500 10.5px/1 ui-monospace,SFMono-Regular,monospace;border:1px solid var(--line);border-radius:5px;
+    padding:4px 5px;background:var(--panel2);color:var(--mut);white-space:nowrap;cursor:help}
+  .chip em{font-style:normal;color:var(--acc);font-size:9.5px;margin-left:3px}
+  .chip:hover{color:var(--txt);border-color:var(--line-hover)}
+  .shape{margin:0 0 10px;padding-left:17px;font-size:13px;line-height:1.5}
+  .shape li{margin:2px 0}
+  .shape li::marker{color:var(--dim);font-size:11px}
+  .facts,.trap{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:var(--mut)}
+  .facts b,.trap b{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;margin-right:5px}
+  .facts b{color:var(--info)}
+  .trap b{color:var(--warn)}
+  .trap{color:var(--txt);background:var(--panel2);border-left:2px solid var(--warn);
+    border-radius:0 6px 6px 0;padding:7px 9px;margin-bottom:0}
+  footer{margin:28px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);
+    font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer a{color:var(--acc);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  @media (max-width:860px){
+    .map{grid-template-columns:1fr}
+    body{padding:18px 14px 60px}
+    h1{font-size:24px}
+    .acts{width:100%;justify-content:flex-end}
+  }
+  @media print{
+    @page{size:A4;margin:11mm 9mm}
+    html,body{background:#fff;color:#000}
+    body{padding:0;font-size:9.3pt}
+    .wrap{max-width:none}
+    header.top{border-bottom:1px solid #bbb;padding-bottom:6px;margin-bottom:8px}
+    h1{font-size:15pt}
+    .eyebrow{font-size:7pt;color:#666}
+    .acts,.how,footer{display:none}
+    .lede{font-size:8.6pt;margin:6px 0 10px;color:#333}
+    .map{display:block;column-count:2;column-gap:7mm}
+    .t{border:1px solid #d5d8d2;border-radius:6px;padding:6px 7px 7px;margin:0 0 6px;
+      break-inside:avoid;page-break-inside:avoid;background:#fff}
+    .rank{font-size:6.6pt;border-color:#d5d8d2;color:#777}
+    .th h2{font-size:10.2pt}
+    .mk{color:#0e7a55;font-size:8pt}
+    .bar{display:none}
+    .sub{font-size:7.8pt;color:#666;margin-bottom:5px}
+    .qs{gap:2px;margin-bottom:6px}
+    .qs b{font-size:6.2pt;color:#777}
+    .chip{font-size:7pt;padding:2px 3px;background:#f4f5f2;border-color:#d5d8d2;color:#333}
+    .chip em{font-size:6.2pt;color:#0e7a55}
+    .shape{font-size:8.5pt;line-height:1.4;padding-left:13px;margin-bottom:6px}
+    .facts{font-size:8.2pt;line-height:1.42}
+    .facts b,.trap b{font-size:6.2pt}
+    .trap{font-size:8.2pt;padding:5px 6px;background:#f7f7f4;border-left:2px solid #b45309}
+    .lede b{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <p class="eyebrow">CSIT 6th sem · CSC375 · Software Engineering</p>
+    <h1>SE topic map <span>— 23 topics, not 96 answers</span></h1>
+  </div>
+  <div class="acts">
+    <button type="button" id="theme" aria-label="Toggle theme">
+      <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button type="button" onclick="window.print()">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>
+      Print
+    </button>
+  </div>
+</header>
+
+<p class="lede"><b>96 past questions are 23 topics wearing different nouns.</b> The 23 blocks below are ordered by marks. Learn the shape and the three or four facts inside it, and you can answer every question filed under that block — same answer, different example.</p>
+
+<div class="how">
+  <div><b>If you only have an hour</b>Do the first 8 blocks. They are 55% of the 645 marks in the whole bank.</div>
+  <div><b>How to read a block</b>Shape = the numbered answer structure. Say these = the facts that earn marks. Trap = the one place the examiner takes them away.</div>
+  <div><b>How to rehearse</b>Cover the block, write the shape from memory, then check the traps. Drawings count as marks — draw them.</div>
+</div>
+
+<div class="map">
+<section class="t">
+  <div class="th"><span class="rank">01</span><h2>Software process models</h2><span class="mk">70 m · 11%</span></div>
+  <div class="bar"><i style="width:100%"></i></div>
+  <p class="sub">waterfall · incremental · spiral · V · reuse-oriented</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Differentiate between incremental development and integration and configuration model. Which model is suitable for large-scale enterprise systems and why?">se-18<em>5</em></span><span class="chip" title="What do you understand by software process model? Explain different software process activities.">se-27<em>10</em></span><span class="chip" title="Differentiate between evolutionary and throw-away prototyping model.">se-41<em>5</em></span><span class="chip" title="Explain the different software life cycle models and compare them with advantages and disadvantages.">se-50<em>10</em></span><span class="chip" title="Differentiate between V-shape model and spiral model.">se-54<em>5</em></span><span class="chip" title="What is software process model? Discuss waterfall model with its merits and demerits.">se-62<em>10</em></span><span class="chip" title="What are rapid prototyping techniques? Briefly explain different rapid prototyping techniques">se-65<em>10</em></span><span class="chip" title="Explain how prototyping model help in developing software? Differentiate between Evolutionary and throw-away prototype model.">se-73<em>10</em></span><span class="chip" title="Differentiate between waterfall model and spiral model.">se-90<em>5</em></span></p>
+  <ol class="shape"><li>Define a process model: a simplified representation of a software process.</li><li>Name the 4 generic activities: specification, design &amp; implementation, validation, evolution.</li><li>Waterfall — linear phases, one pass. Incremental — build in increments, early value.</li><li>Spiral — risk-driven loops, 4 quadrants (objective, risk, develop, plan).</li><li>V-model — each build level paired with its test level. Reuse-oriented — assemble and configure.</li><li>Merits/demerits in a table, then pick one by requirement stability and risk.</li></ol>
+  <p class="facts"><b>Say these</b>Waterfall: change is costly after freeze. Spiral: only for large, risky projects. V: pairs each level with a test level. Incremental needs a good architecture up front.</p>
+  <p class="trap"><b>Trap</b>The question says compare models — describing phases is not comparing. Draw every model you name; each diagram is worth 2 marks.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">02</span><h2>Software configuration management</h2><span class="mk">50 m · 8%</span></div>
+  <div class="bar"><i style="width:71%"></i></div>
+  <p class="sub">identification · version control · change control · baselines</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Explain the steps that are carried out during configuration management.">se-10<em>5</em></span><span class="chip" title="In the software development process, how does software configuration management facilitate the changes that may occur during different stages of a software development life cycle? Justify your explanation with example.">se-37<em>10</em></span><span class="chip" title="In the software development process, how does software configuration management facilitate the changes that may occur during different stages of a software development life cycle? Justify your explanation with example.">se-49<em>10</em></span><span class="chip" title="Explain in detail about the activities carried out in software configuration management. Why it is required?">se-75<em>10</em></span><span class="chip" title="Explain the detail tasks in a software configuration management process with example.">se-85<em>10</em></span><span class="chip" title="Write down the software version control process.">se-95<em>5</em></span></p>
+  <ol class="shape"><li>Define SCM: managing change to every artefact through the lifecycle.</li><li>Four activities: configuration identification (items + baselines), version management, change control, system building &amp; release.</li><li>Change control flow: request → impact analysis → CCB decision → implement → test → new baseline.</li><li>Add status accounting and configuration audit — cheap marks nobody writes.</li><li>Why: reproducibility, parallel development, rollback, audit trail, correct builds.</li></ol>
+  <p class="facts"><b>Say these</b>A baseline is a frozen, reviewed state. The CCB decides, not the developer. Git is version management; CI is system building.</p>
+  <p class="trap"><b>Trap</b>SCM is not just Git. Name the five activities and draw the change-control flow; the 10-mark versions want the flow.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">03</span><h2>COCOMO cost estimation</h2><span class="mk">45 m · 7%</span></div>
+  <div class="bar"><i style="width:64%"></i></div>
+  <p class="sub">organic · semi-detached · embedded · E and T formulas</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="List some advantages of estimation. Explain COCOMO model.">se-2<em>10</em></span><span class="chip" title="A software project is estimated to be 320 KLOC. Using the COCOMO model, calculate the effort (person-months) and development time (months) for:">se-17<em>5</em></span><span class="chip" title="Explain the importance of software pricing. Highlight COCOMO cost modeling technique. List its disadvantage.">se-25<em>10</em></span><span class="chip" title="Explain COCOMO model.">se-48<em>5</em></span><span class="chip" title="Discuss COCOMO model in cost estimation of software in detail.">se-56<em>5</em></span><span class="chip" title="Suppose that a project was estimated to be 400 KLOC. Calculate the effort and development time for organic and semidetached.">se-84<em>5</em></span><span class="chip" title="Explain with example how COCOMO can be used for software cost estimation?">se-93<em>5</em></span></p>
+  <ol class="shape"><li>Define cost estimation and why it is hard: requirements change, no history.</li><li>COCOMO = Constructive Cost Model (Boehm), algorithmic, driven by KLOC.</li><li>Three modes: organic (small, familiar), semi-detached (medium), embedded (tight constraints).</li><li>E = a(KLOC)^b person-months; T = c(E)^d months. Write the a, b, c, d table.</li><li>Worked numbers: 320 KLOC organic → ~1024 PM, ~35 mo; embedded → ~3650 PM, ~34 mo.</li><li>Limitations: calibrated on 1980s data, ignores team skill, needs KLOC before design.</li></ol>
+  <p class="facts"><b>Say these</b>Effort grows ~3.6× from organic to embedded while duration barely moves — the conclusion earns a mark on its own.</p>
+  <p class="trap"><b>Trap</b>Show the substitution, not just the answer. Students lose marks for 1024 without the 2.4 × 320^1.05 line.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">04</span><h2>Architectural design &amp; patterns</h2><span class="mk">45 m · 7%</span></div>
+  <div class="bar"><i style="width:64%"></i></div>
+  <p class="sub">views · layered · repository · pipe-and-filter</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Explain architectural design decisions that must be made during the architectural design process. Describe the following architectural patterns with suitable diagrams:">se-14<em>10</em></span><span class="chip" title="Explain any one application of architecture.">se-32<em>5</em></span><span class="chip" title="Explain architectural views. Illustrate on layered architecture, repository architecture, and pipe and filter architecture.">se-39<em>10</em></span><span class="chip" title="What are the activities of architectural design process? Discuss abstract machine model.">se-67<em>10</em></span><span class="chip" title="What is modular decomposition? Discuss object oriented model of decomposition.">se-68<em>10</em></span></p>
+  <ol class="shape"><li>Define architecture: the structure of subsystems and their relationships.</li><li>Design decisions: architecture style, distribution, data storage, technology, delivery — one line each.</li><li>4+1 views: logical, process, development, physical, and scenarios tying them together.</li><li>Pattern paragraph = sketch + one line of behaviour + one merit + one demerit.</li><li>Layered (substitutable, slower), repository (consistent, single point of failure), pipe-and-filter (reusable transforms, not interactive).</li><li>Close with one application example, e.g. layered for a web application.</li></ol>
+  <p class="facts"><b>Say these</b>Layered: presentation / business / persistence. Repository: shared store, all subsystems read it. Pipe-and-filter: sequential transforms, batch-style.</p>
+  <p class="trap"><b>Trap</b>A pattern answer without a diagram loses 2–3 marks. Draw boxes and arrows before writing prose.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">05</span><h2>Maintenance, evolution &amp; reengineering</h2><span class="mk">40 m · 6%</span></div>
+  <div class="bar"><i style="width:57%"></i></div>
+  <p class="sub">corrective · adaptive · perfective · preventive · legacy</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Why do you think software needs to be changed? Explain any one model that can be used to cope with the change.">se-3<em>10</em></span><span class="chip" title="Define software maintenance. Explain the software maintenance process.">se-9<em>5</em></span><span class="chip" title="Differentiate between corrective, adaptive, perfective, and preventive maintenance. Which type of maintenance consumes the most resources and why?">se-23<em>5</em></span><span class="chip" title="“Software maintenance is one of the most importance activity.” Justify the statement with an example.">se-29<em>5</em></span><span class="chip" title="What do you mean by legacy system? Explain its importance.">se-45<em>5</em></span><span class="chip" title="Explain maintenance process in detail.">se-58<em>5</em></span><span class="chip" title="Differentiate between reengineering and reverse engineering.">se-83<em>5</em></span></p>
+  <ol class="shape"><li>Define maintenance: modification after delivery; ~60% of lifecycle cost.</li><li>Four types with an example each: corrective, adaptive, perfective, preventive.</li><li>Process: change request → impact analysis → release planning → implementation → testing → release.</li><li>Legacy systems: kept for embedded business rules and data; replacement cost and risk are the reason.</li><li>Reengineering = restructure then forward-engineer. Reverse engineering = recover design from code.</li></ol>
+  <p class="facts"><b>Say these</b>Perfective usually takes the largest share. Legacy risk is that the knowledge is not written down anywhere.</p>
+  <p class="trap"><b>Trap</b>Saying 'maintenance is expensive' earns nothing without the reason: undocumented code owned by someone else.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">06</span><h2>Verification, validation &amp; inspection</h2><span class="mk">35 m · 5%</span></div>
+  <div class="bar"><i style="width:50%"></i></div>
+  <p class="sub">right product · right-built · static review · roles</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="List different stakeholders involved in software inspection. How software inspection is carried out? Explain">se-1<em>10</em></span><span class="chip" title="Difference between verification and validation. Explain software inspection process.">se-30<em>5</em></span><span class="chip" title="Differentiate between verification and validation.">se-55<em>5</em></span><span class="chip" title="Differentiate between verification and validation. Explain the software Inspection process.">se-82<em>5</em></span><span class="chip" title="Compare between verification and validation. why validation is particularly difficult process?">se-87<em>10</em></span></p>
+  <ol class="shape"><li>Verification: are we building the product right (conforms to spec, static).</li><li>Validation: are we building the right product (meets the user need, dynamic).</li><li>Inspection is a formal, static, checklist-driven team review — no execution.</li><li>Roles: moderator, author, inspector, recorder.</li><li>Stages: planning → overview → individual preparation → inspection meeting → rework → follow-up.</li></ol>
+  <p class="facts"><b>Say these</b>Most defects are found in individual preparation, not the meeting. Inspection finds defects before testing, where they are far cheaper.</p>
+  <p class="trap"><b>Trap</b>Do not describe inspection as 'a meeting'. The preparation stage is the examined content and carries the marks.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">07</span><h2>Software testing</h2><span class="mk">35 m · 5%</span></div>
+  <div class="bar"><i style="width:50%"></i></div>
+  <p class="sub">levels · TDD · alpha/beta · path testing</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Explain the process of release resting and user testing.">se-8<em>5</em></span><span class="chip" title="What is software testing? Explain the software testing process in detail. Differentiate between development testing and release testing. How does Test-Driven Development (TDD) improve software quality? Explain with an example.">se-13<em>10</em></span><span class="chip" title="What is release testing? Differentiate between release testing and system testing.">se-44<em>5</em></span><span class="chip" title="Discuss path testing with suitable example.">se-71<em>10</em></span><span class="chip" title="Differentiate between Alpha testing and Beta testing.">se-96<em>5</em></span></p>
+  <ol class="shape"><li>Define testing: executing the system with the intent of finding defects.</li><li>Process: plan → design cases → prepare data → execute → log → regression → report.</li><li>Levels: unit → integration → system → acceptance. Alpha is in-house, beta is at the user site.</li><li>Development testing (developers, find bugs) vs release testing (independent team, check requirements).</li><li>Path testing: draw the flow graph, V(G) = E − N + 2, list independent paths, derive test cases.</li><li>TDD: red → green → refactor, with a small worked example.</li></ol>
+  <p class="facts"><b>Say these</b>V(G) = edges − nodes + 2. Release testing judges the system as a whole against requirements, not the code.</p>
+  <p class="trap"><b>Trap</b>Cyclomatic complexity without the flow graph is half an answer; the graph is a mark.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">08</span><h2>Use case modelling</h2><span class="mk">35 m · 5%</span></div>
+  <div class="bar"><i style="width:50%"></i></div>
+  <p class="sub">actors · «include» · «extend» · boundary</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Draw a context model and use case diagram for an Online Food Delivery System. Make necessary assumptions.">se-19<em>5</em></span><span class="chip" title="Draw use case diagram, class diagram and sequence diagram for online book recommendation system. Make your own assumptions.">se-26<em>10</em></span><span class="chip" title="Draw use case diagram and class diagram for online bus ticketing system.">se-46<em>5</em></span><span class="chip" title="Discuss the importance of use case diagram in object-oriented development. Draw a use case diagram for library system.">se-69<em>10</em></span><span class="chip" title="Draw use case diagram and sequence diagram for online movie ticketing system.">se-81<em>5</em></span></p>
+  <ol class="shape"><li>Define a use case: an actor–system interaction that delivers observable value.</li><li>Identify actors outside the boundary, then use cases as verb + noun.</li><li>Draw: stick figures outside, ellipses inside, system boundary rectangle, «include»/«extend» arrows.</li><li>Give 5–8 use cases on the main actor, plus the admin's separate set.</li><li>State why: scope agreement, communication with the client, basis for test cases.</li></ol>
+  <p class="facts"><b>Say these</b>«include» is always executed; «extend» is optional. Admin is a separate actor from the normal user.</p>
+  <p class="trap"><b>Trap</b>A use case diagram is not a flowchart — no arrows between use cases. Assumptions are printed marks in 'make your own assumptions' questions.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">09</span><h2>Functional vs non-functional requirements</h2><span class="mk">35 m · 5%</span></div>
+  <div class="bar"><i style="width:50%"></i></div>
+  <p class="sub">what vs how well · NFR types · criticality</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What is the difference between functional and non-functional requirement? Which is more critical and why?">se-43<em>5</em></span><span class="chip" title="Differentiate between functional and non-functional requirements. What are the various types of functional and non-functional requirements that are placed on the system? Explain with an example.">se-51<em>10</em></span><span class="chip" title="Briefly explain functional, non-functional, and domain requirements.">se-64<em>10</em></span><span class="chip" title="Differentiate between functional and non-functional requirement. Describe any three functional and non-functional requirement for library management system.">se-74<em>10</em></span></p>
+  <ol class="shape"><li>Functional: services and behaviour — what the system does.</li><li>Non-functional: constraints on how well — product, organisational, external.</li><li>Domain: inherited from the application domain, e.g. a library must follow lending rules.</li><li>Give a matched pair: 'issue a ticket' vs 'issue it in under 2 seconds'.</li><li>Criticality: NFRs decide the architecture, are hard to retrofit, and can fail the whole system.</li></ol>
+  <p class="facts"><b>Say these</b>Product NFRs: performance, reliability, security, usability. External: legal, ethical, interoperability.</p>
+  <p class="trap"><b>Trap</b>'NFRs are less important' is the trap — argue the opposite and say why: one unmet NFR sinks the system.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">10</span><h2>System &amp; UML modelling</h2><span class="mk">30 m · 5%</span></div>
+  <div class="bar"><i style="width:43%"></i></div>
+  <p class="sub">context · structural · behavioural · sequence</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Differentiate between structural and behavioral models. What is the importance of behavioral model.">se-33<em>5</em></span><span class="chip" title="Explain the behavioral model with example.">se-47<em>5</em></span><span class="chip" title="Differentiate between structural and behavioral models.">se-60<em>5</em></span><span class="chip" title="Explain system modeling with suitable example.">se-61<em>10</em></span><span class="chip" title="What is behavioral model? Explain with an example.">se-79<em>5</em></span></p>
+  <ol class="shape"><li>Context model: the system as one box, external systems around it, no internals.</li><li>Structural models: class diagram — name, attributes, operations, associations, multiplicities.</li><li>Behavioural models: data-driven (state machine) or event-driven (sequence, activity).</li><li>Sequence diagram: lifelines left to right, messages top to bottom, activation bars.</li><li>Say which model answers which question: structure vs behaviour vs environment.</li></ol>
+  <p class="facts"><b>Say these</b>Multiplicity on both ends of every association. Behavioural models show what happens when, not what exists.</p>
+  <p class="trap"><b>Trap</b>Structural vs behavioural answers need one drawing each — that is the whole difference the examiner wants to see.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">11</span><h2>Agile methods</h2><span class="mk">30 m · 5%</span></div>
+  <div class="bar"><i style="width:43%"></i></div>
+  <p class="sub">manifesto · principles · XP · Scrum · plan-driven contrast</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Differentiate between plan driven and agile development. Explain agile project management.">se-5<em>5</em></span><span class="chip" title="What are the principles of agile development? Explain agile development techniques.">se-35<em>5</em></span><span class="chip" title="Differentiate plan driven and agile development.">se-42<em>5</em></span><span class="chip" title="Explain the Agile software development and its applications.">se-76<em>5</em></span><span class="chip" title="Explain the agile software development. Compare between agile software development with prototyping software development.">se-86<em>10</em></span></p>
+  <ol class="shape"><li>Agile: iterative, incremental, customer-collaborative, welcomes change.</li><li>Four values: individuals over process, working software over docs, collaboration over contract, response over plan.</li><li>Techniques: user stories, TDD, pair programming, continuous integration, refactoring.</li><li>Scrum: roles (PO, SM, team), artefacts (product/sprint backlog, increment), ceremonies, burndown chart.</li><li>Plan-driven vs agile table: requirements, documentation, change, team size, delivery.</li></ol>
+  <p class="facts"><b>Say these</b>Agile does not mean no planning — it means continuous planning. Scrum is a framework; XP is an engineering practice set.</p>
+  <p class="trap"><b>Trap</b>'Agile suits every project' is wrong. Say when it fails: large teams, fixed-contract, safety-critical.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">12</span><h2>Software reuse, CBSE &amp; design patterns</h2><span class="mk">25 m · 4%</span></div>
+  <div class="bar"><i style="width:36%"></i></div>
+  <p class="sub">components · COTS · contracts · patterns</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What do you understand by design patterns? What role does it have in object oriented design.">se-31<em>5</em></span><span class="chip" title="Explain the component base software engineering and its advantages.">se-52<em>5</em></span><span class="chip" title="What are the drawbacks of software reuse? Explain.">se-53<em>5</em></span><span class="chip" title="Explain the component based software engineering.">se-80<em>5</em></span><span class="chip" title="Discuss with example of reuse base software engineering.">se-94<em>5</em></span></p>
+  <ol class="shape"><li>Reuse levels: libraries, frameworks, COTS, components, services, patterns.</li><li>Component: independent, deployable unit with a published contract (provided + required interfaces).</li><li>CBSE activities: qualify, adapt (wrap), compose, test.</li><li>Benefits: cost, time, reliability. Drawbacks: requirements compromise, no source control, integration and licence cost.</li><li>Design patterns: creational / structural / behavioural, with one worked example (Observer, Singleton).</li></ol>
+  <p class="facts"><b>Say these</b>Every reuse answer has marks for the drawback — requirements get compromised to fit the component.</p>
+  <p class="trap"><b>Trap</b>Design patterns are not components. A pattern is a reusable design idea; a component is deployable code.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">13</span><h2>Requirements engineering process</h2><span class="mk">25 m · 4%</span></div>
+  <div class="bar"><i style="width:36%"></i></div>
+  <p class="sub">elicitation · analysis · specification · validation</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Explain the requirement engineering process.">se-11<em>5</em></span><span class="chip" title="Briefly explain on the requirements of engineering process.">se-34<em>5</em></span><span class="chip" title="Explain the main activities used in requirements engineering. What are the desirable characteristics of a good SRS documents? Explain with example.">se-38<em>10</em></span><span class="chip" title="Explain the process of requirement engineering.">se-89<em>5</em></span></p>
+  <ol class="shape"><li>Define RE: discovering, analysing, documenting and checking what the system must do.</li><li>Four activities in order: elicitation → analysis &amp; negotiation → specification → validation (+ change management).</li><li>Specification output: user requirements (natural language) and system requirements (detailed, structured).</li><li>Validation: reviews, prototyping, deriving test cases from requirements.</li><li>Requirements management: traceability, prioritisation, baselines for change.</li></ol>
+  <p class="facts"><b>Say these</b>Name the artefact each activity produces — that is what separates a 5-mark answer from a 10-mark one.</p>
+  <p class="trap"><b>Trap</b>Listing the four activities and stopping is a 3/10. Each activity needs one sentence of what happens inside it.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">14</span><h2>Short notes</h2><span class="mk">25 m · 4%</span></div>
+  <div class="bar"><i style="width:36%"></i></div>
+  <p class="sub">printed sub-topics · CMMI · patterns · scheduling</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Write short notes on">se-12<em>5</em></span><span class="chip" title="Write short notes on:">se-24<em>5</em></span><span class="chip" title="Write short notes on:">se-36<em>5</em></span><span class="chip" title="Write Short notes on:">se-72<em>10</em></span></p>
+  <ol class="shape"><li>The paper prints the sub-topics after the colon — answer exactly those, not your favourites.</li><li>Recurring set: CMMI (5 levels), design patterns, SCM, project scheduling, open source, reliability validation, cleanroom.</li><li>Format per note: 1 definition sentence + 3 bullets + 1 example.</li><li>Budget about 6 minutes per note at 5 marks; do not let one note eat the section.</li></ol>
+  <p class="facts"><b>Say these</b>CMMI levels: initial, managed, defined, quantitatively managed, optimising.</p>
+  <p class="trap"><b>Trap</b>Answering a sub-topic that was not printed is a zero, however good the note. Read the colon.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">15</span><h2>Quality management, QA &amp; QC</h2><span class="mk">20 m · 3%</span></div>
+  <div class="bar"><i style="width:29%"></i></div>
+  <p class="sub">planning · assurance · control</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What is software quality management? Explain the relationship between quality management, quality assurance, and quality control with examples.">se-20<em>5</em></span><span class="chip" title="What is software quality assurance? Explain with example.">se-59<em>5</em></span><span class="chip" title="What do you understand by software quality assurance?">se-78<em>5</em></span><span class="chip" title="Explain the software quality assurance with example.">se-91<em>5</em></span></p>
+  <ol class="shape"><li>Define QM: the processes that ensure the product meets its quality attributes and standards.</li><li>Quality planning: choose standards, metrics and attributes for this project.</li><li>QA: process-oriented and preventive — audits, defined process, checklists, reviews.</li><li>QC: product-oriented and detective — testing, inspection, measurement against the standard.</li><li>Relationship: plan sets the target, QA builds the process, QC measures the product and feeds back.</li></ol>
+  <p class="facts"><b>Say these</b>QA is not testing. QA is what you do so defects are not created; QC is what you do to find them.</p>
+  <p class="trap"><b>Trap</b>'Explain QA with example' wants a process example (code review process, audit), not a test run.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">16</span><h2>Implementation issues &amp; MDA</h2><span class="mk">20 m · 3%</span></div>
+  <div class="bar"><i style="width:29%"></i></div>
+  <p class="sub">reuse · CM · host-target · CIM→PIM→PSM</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What do you understand by model driven architecture? Explain.">se-6<em>5</em></span><span class="chip" title="What are the issues that may occur while implementation? How can these issues be handled?">se-7<em>5</em></span><span class="chip" title="Explain the concept of Model-Driven Architecture (MDA). How does it help in system modeling? What are its advantages and disadvantages?">se-21<em>5</em></span><span class="chip" title="What do you understand by implementation issues in software development? Discuss reuse, configuration management, and host-target development as implementation issues.">se-22<em>5</em></span></p>
+  <ol class="shape"><li>Implementation issues: reuse, configuration management, host-target development.</li><li>Reuse issue: mismatch, licence, no control — wrap and pin versions.</li><li>CM issue: parallel versions and builds — Git, baselines, CI.</li><li>Host-target: different platform — cross-compiler, emulator, container.</li><li>MDA: CIM → PIM → PSM → code, each step a model transformation.</li></ol>
+  <p class="facts"><b>Say these</b>MDA's value is platform independence: one PIM, many PSMs. The chain is the answer.</p>
+  <p class="trap"><b>Trap</b>MDA is not 'using UML'. It is the four-level transformation chain — draw it as four boxes with arrows.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">17</span><h2>Formal specification &amp; cleanroom</h2><span class="mk">20 m · 3%</span></div>
+  <div class="bar"><i style="width:29%"></i></div>
+  <p class="sub">algebraic · model-based · pre/post · interface</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What is formal specification? Discuss interface specification in detail.">se-66<em>10</em></span><span class="chip" title="What is clean room software development? Discuss the characteristics of cleanroom software development.">se-70<em>10</em></span></p>
+  <ol class="shape"><li>Formal spec: mathematically defined syntax and semantics — unambiguous, verifiable.</li><li>Two styles: algebraic (axioms over operations) and model-based (state + pre/post conditions).</li><li>Interface spec = signature + semantics + exceptions.</li><li>Worked example: push/pop with pre- and post-conditions written out.</li><li>Cleanroom: formal spec + box structure + statistical testing; no compile-test-debug cycle.</li></ol>
+  <p class="facts"><b>Say these</b>Formal methods pay off in safety- and security-critical systems, where ambiguity is a defect.</p>
+  <p class="trap"><b>Trap</b>Naming 'Z' or 'VDM' without a worked pre/post condition earns little. Write the condition.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">18</span><h2>Software engineering vs CS / system engineering</h2><span class="mk">15 m · 2%</span></div>
+  <div class="bar"><i style="width:21%"></i></div>
+  <p class="sub">discipline boundaries · software attributes</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Differentiate between software engineering and computer science.">se-57<em>5</em></span><span class="chip" title="Differentiate between software engineering and system engineering.">se-77<em>5</em></span><span class="chip" title="What are the good characteristics of software? Explain.">se-88<em>5</em></span></p>
+  <ol class="shape"><li>CS: theory — computation, algorithms, data structures, languages.</li><li>SE: building and delivering software — process, people, cost, quality, change.</li><li>System engineering: the whole system — hardware, software, people, process, environment.</li><li>Table of differences: goal, focus, method, output, success measure.</li><li>Good software attributes: maintainability, dependability, efficiency, usability (acceptability).</li></ol>
+  <p class="facts"><b>Say these</b>CS asks what can be computed; SE asks how to build it reliably within budget and time.</p>
+  <p class="trap"><b>Trap</b>A 'good characteristics of software' question is not a comparison question — answer the four attributes, do not drift into CS vs SE.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">19</span><h2>Risk management</h2><span class="mk">15 m · 2%</span></div>
+  <div class="bar"><i style="width:21%"></i></div>
+  <p class="sub">identification · analysis · planning · monitoring</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="How risk management is carried out during software development? Explain.">se-28<em>5</em></span><span class="chip" title="Discuss different types of risks which are likely to arise in software projects. Briefly explain risk analysis stage during risk management process.">se-63<em>10</em></span></p>
+  <ol class="shape"><li>Risk = probability of loss × size of loss.</li><li>Types: technology, people, organisational, requirements, estimation, tools.</li><li>Process: identification → analysis → planning → monitoring.</li><li>Analysis: probability × impact, ranked on a 3×3 matrix; classify intolerable / tolerable / acceptable.</li><li>Responses: avoid, reduce, transfer, accept — each with a contingency plan.</li></ol>
+  <p class="facts"><b>Say these</b>Draw the matrix. Name at least five risk types with one concrete example each.</p>
+  <p class="trap"><b>Trap</b>'Identify risks' alone is half the answer; the examiner wants analysis and a response per risk.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">20</span><h2>Ethics &amp; professional practice</h2><span class="mk">10 m · 2%</span></div>
+  <div class="bar"><i style="width:14%"></i></div>
+  <p class="sub">ACM/IEEE code · public interest · example</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Describe software engineering ethics thal needs to be followed.Why is it important ?">se-4<em>5</em></span><span class="chip" title="Explain software engineering ethics with example.">se-40<em>5</em></span></p>
+  <ol class="shape"><li>Ethics: obligations beyond what the law requires.</li><li>Codes: ACM/IEEE Software Engineering Code, BCS — eight principles.</li><li>Name public interest first, then client &amp; employer, product, judgement, management, profession, colleagues, self.</li><li>Cover confidentiality, competence, IP, honest claims, no bribery.</li><li>One concrete case: refusing to sign off a release with a known safety defect, escalating to the regulator.</li></ol>
+  <p class="facts"><b>Say these</b>Public interest outranks the employer's instruction — that is the point of the whole code.</p>
+  <p class="trap"><b>Trap</b>Listing all eight principles earns less than two principles plus a real scenario. Always give the scenario.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">21</span><h2>Project management</h2><span class="mk">10 m · 2%</span></div>
+  <div class="bar"><i style="width:14%"></i></div>
+  <p class="sub">planning · scheduling · monitoring · reporting</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What is project management? Explain different project management activities in detail. Discuss risk management process with suitable example showing how risks are identified, analyzed, and mitigated in a software project.">se-15<em>10</em></span></p>
+  <ol class="shape"><li>Define PM: plan, monitor and control delivery to time, budget and quality.</li><li>Activities: proposal writing, planning, risk management, people management, reporting, quality &amp; CM.</li><li>Planning chain: WBS → effort estimates → dependencies → schedule → Gantt → staffing.</li><li>Monitoring: milestones, progress against plan, earned value, status reports, re-planning.</li><li>Worked risk example: SMS gateway slips → prototype early, keep a fallback provider.</li></ol>
+  <p class="facts"><b>Say these</b>A 10-mark PM question without the risk example is capped around 6. Risk is part of PM, not a separate topic.</p>
+  <p class="trap"><b>Trap</b>Do not merge PM with risk management — the marks are split, so write both sections.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">22</span><h2>SRS document</h2><span class="mk">5 m · 1%</span></div>
+  <div class="bar"><i style="width:7%"></i></div>
+  <p class="sub">structure · qualities · user vs system requirements</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="Discuss the structure of SRS document.">se-92<em>5</em></span></p>
+  <ol class="shape"><li>Define the SRS: the agreed statement of what the system must do.</li><li>Structure (IEEE 830): introduction, overall description, specific requirements, appendices, index.</li><li>Qualities: complete, consistent, unambiguous, verifiable, traceable, modifiable.</li><li>Separate user requirements (business language) from system requirements (detailed, testable).</li><li>Why it matters: it is the contract, the baseline for change, and the source of test cases.</li></ol>
+  <p class="facts"><b>Say these</b>Structure means the section list. Qualities mean the adjectives. Do not mix the two halves.</p>
+  <p class="trap"><b>Trap</b>The question asks for the structure — writing only the qualities scores about half.</p>
+</section>
+<section class="t">
+  <div class="th"><span class="rank">23</span><h2>Requirements elicitation</h2><span class="mk">5 m · 1%</span></div>
+  <div class="bar"><i style="width:7%"></i></div>
+  <p class="sub">interviews · observation · scenarios · viewpoints</p>
+  <p class="qs"><b>Answers</b><span class="chip" title="What is requirements elicitation? Explain different requirements elicitation techniques used in requirements engineering process.">se-16<em>5</em></span></p>
+  <ol class="shape"><li>Define elicitation: gathering requirements from stakeholders, documents and the environment.</li><li>Techniques: interviews, observation/ethnography, scenarios, prototyping, document analysis, questionnaires, focus groups.</li><li>Viewpoints: interactive (people), indirect (documents, other systems), domain (rules, standards).</li><li>Output: a draft requirement list plus the conflicts that must be negotiated.</li></ol>
+  <p class="facts"><b>Say these</b>Ethnography finds the work that people do but do not describe. Interviews find what they say they do.</p>
+  <p class="trap"><b>Trap</b>List five techniques with one limitation each — a bare list of names is worth about half.</p>
+</section>
+</div>
+
+<footer>
+  <span>Built from <code>data/qbank.js</code> and <code>data/answers.js</code> · 645 marks across 96 questions</span>
+  <span><a href="./se-answers.html">Full answer bank →</a></span>
+</footer>
+</div>
+<script>
+  document.getElementById("theme").addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    var next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("csit6.theme", next); } catch (e) {}
+  });
+</script>
+</body>
+</html>
