@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<title>SE answer bank · CSIT 6th Sem</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+    --r:14px; --card-shadow:none;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+    --card-shadow:0 1px 2px rgba(20,30,22,.05), 0 6px 20px -12px rgba(20,30,22,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:26px 20px 90px;
+    transition:background-color .25s ease,color .25s ease;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .eyebrow{margin:0 0 6px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,.ghost{
+    font:600 13.5px/1 inherit;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  }
+  button:hover,.ghost:hover{border-color:var(--line-hover);color:var(--txt);text-decoration:none}
+  button[aria-pressed="true"]{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  button:focus-visible,.ghost:focus-visible,input:focus-visible,select:focus-visible,
+  summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+
+  /* controls */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+  .search{flex:1 1 320px;position:relative}
+  .search input{
+    width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    color:var(--txt);font:15px/1.4 inherit;padding:11px 13px;
+  }
+  .search input::placeholder{color:var(--dim)}
+  select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--txt);
+    font:14px/1.3 inherit;padding:10px 11px;min-height:42px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .seg button{border:0;border-radius:0;background:none;padding:10px 13px;color:var(--mut)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--acc-weak);color:var(--acc)}
+  .meta{color:var(--dim);font-size:13.5px;margin:6px 0 22px}
+  .meta b{color:var(--mut);font-weight:600}
+
+  /* unit sections */
+  .unit{margin:34px 0 0}
+  .unit>h2{
+    position:sticky;top:0;z-index:5;margin:0 0 12px;padding:11px 0 10px;
+    background:var(--bg);border-bottom:1px solid var(--line);
+    font-size:17px;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+  }
+  .unit>h2 .w{color:var(--dim);font-weight:500;font-size:13px}
+
+  /* cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:18px 20px;margin:0 0 14px;box-shadow:var(--card-shadow)}
+  .card .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+  .tag{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+  .tag.m{color:var(--acc);border-color:var(--acc-line);background:var(--acc-weak)}
+  .tag.n{color:var(--info);border-color:transparent;background:transparent;text-transform:none;letter-spacing:0}
+  .yr{margin-left:auto;font-size:12.5px;color:var(--dim)}
+  .card h3{margin:0 0 10px;font-size:17px;line-height:1.38;letter-spacing:-.01em;font-weight:600;text-wrap:pretty}
+  .plan{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
+  .plan b{color:var(--txt);font-weight:600}
+
+  .score{background:var(--panel2);border-left:2px solid var(--acc-line);border-radius:0 8px 8px 0;
+    padding:11px 13px;margin:0 0 12px;font-size:14px;color:var(--mut);line-height:1.55}
+  .score b{color:var(--txt)}
+  .score em{color:var(--acc);font-style:normal;font-weight:600}
+  .score p{margin:0 0 6px}
+  .score p:last-child{margin:0}
+
+  details.skel{margin:0 0 12px}
+  details.skel summary{cursor:pointer;font-size:13.5px;color:var(--mut);font-weight:600;
+    list-style:none;display:inline-flex;align-items:center;gap:6px}
+  details.skel summary::-webkit-details-marker{display:none}
+  details.skel summary::before{content:"▸";color:var(--dim);font-size:11px}
+  details.skel[open] summary::before{content:"▾"}
+  details.skel ol{margin:8px 0 0;padding-left:22px;color:var(--mut);font-size:14px}
+  details.skel li{margin:3px 0}
+
+  .ans{font-size:15px;line-height:1.62;color:var(--txt);text-wrap:pretty}
+  .ans p{margin:0 0 9px}
+  .ans ul,.ans ol{margin:0 0 10px;padding-left:21px}
+  .ans li{margin:3px 0}
+  .ans b,.ans strong{font-weight:650}
+  .ans .h{display:block;margin:13px 0 5px;font-weight:650;font-size:14.5px;color:var(--acc)}
+  .ans code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+  /* figures */
+  .figs{display:grid;gap:12px;margin:14px 0 0}
+  .fig{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 10px 6px}
+  .fig svg{display:block;width:100%;height:auto;margin:0 auto;color:var(--txt)}
+  .fig figcaption{font-size:12.5px;color:var(--dim);text-align:center;padding:6px 2px 4px}
+  .fig text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+  /* test mode */
+  body.test .ans,body.test .figs,body.test details.skel,body.test .score{display:none}
+  body.test .card .reveal{display:inline-flex}
+  .reveal{display:none;margin-top:4px}
+  .empty{color:var(--dim);padding:40px 4px;text-align:center}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+
+  @media (max-width:640px){
+    body{padding:18px 14px 70px}
+    h1{font-size:25px}
+    .acts{width:100%;flex-wrap:nowrap;justify-content:flex-end}
+    .acts .ghost{display:none}
+    .card{padding:15px 15px}
+    .card h3{font-size:16px}
+    .unit>h2{font-size:15.5px}
+    .yr{margin-left:0}
+  }
+
+  /* print: the revision sheet */
+  @media print{
+    :root{--bg:#fff;--panel:#fff;--panel2:#fff;--txt:#000;--mut:#222;--dim:#444;--line:#bbb}
+    html[data-theme="light"],html[data-theme="dark"]{
+      --bg:#fff;--panel:#fff;--panel2:#fff;--txt:#000;--mut:#222;--dim:#444;--line:#bbb;
+      --acc:#000;--acc-line:#999;--acc-weak:#fff;
+    }
+    body{padding:0;font-size:11pt}
+    .controls,.acts,.reveal,footer .no-print{display:none !important}
+    .card{break-inside:avoid;page-break-inside:avoid;border:1px solid #bbb;margin:0 0 10px;padding:10px}
+    .unit>h2{position:static;break-after:avoid;page-break-after:avoid}
+    details.skel{display:block}
+    details.skel[open] ol{display:block}
+    details.skel:not([open]) ol{display:block}
+    .fig{max-width:70%;margin:8px auto}
+    a{color:#000}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">CSC375 · Software Engineering · 96 past questions</p>
+      <h1>SE answer <span>bank</span></h1>
+    </div>
+    <div class="acts">
+      <button id="testBtn" aria-pressed="false" title="Hide answers and diagrams, so you can answer first">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        Test mode
+      </button>
+      <button id="printBtn" title="Print or save as PDF">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6H7z"/></svg>
+        Print
+      </button>
+      <a class="ghost" href="index.html">Center</a>
+      <a class="ghost" href="learn.html">Learn</a>
+      <button id="theme" aria-label="Toggle light and dark mode" title="Toggle light / dark">
+        <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search"><input id="q" type="search" placeholder="Search 96 questions, answers, terms…" autocomplete="off" /></div>
+    <select id="unitSel" aria-label="Filter by unit"></select>
+    <div class="seg" id="marksSeg" role="group" aria-label="Filter by marks">
+      <button data-m="0" aria-pressed="true">All</button>
+      <button data-m="5" aria-pressed="false">5 marks</button>
+      <button data-m="10" aria-pressed="false">10 marks</button>
+    </div>
+  </div>
+  <p class="meta" id="meta"></p>
+
+  <main id="list"></main>
+
+  <footer>
+    <span>Built from the 96 SE past questions in the bank · answers written to the marks.</span>
+    <span class="no-print"><a href="exam.html">Mock exam</a> · <a href="cuts.html">Cuts</a> · <a href="cram.html">Last minute</a></span>
+  </footer>
+</div>
+
+<script src="data/qbank.js"></script>
+<script src="data/answers.js"></script>
+<script>
+/* ============================================================
+   SE answer bank — renders the 96 past questions in exam format
+   ============================================================ */
+const UNITS = {
+  1:{name:"Introduction", m:25, share:4},
+  2:{name:"Software Processes", m:85, share:13},
+  3:{name:"Agile Software Development", m:30, share:5},
+  4:{name:"Requirements Engineering", m:80, share:12},
+  5:{name:"System Modeling", m:75, share:12},
+  6:{name:"Architectural Design", m:45, share:7},
+  7:{name:"Design and Implementation", m:40, share:6},
+  8:{name:"Software Testing", m:90, share:14},
+  9:{name:"Software Evolution", m:30, share:5},
+  10:{name:"Software Management", m:145, share:22}
+};
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* ---------------- figure primitives ---------------- */
+const TX = (x, y, s, o = {}) =>
+  `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-size="${o.size || 11.5}"` +
+  ` font-weight="${o.w || 500}" fill="currentColor" fill-opacity="${o.op == null ? .95 : o.op}">${esc(s)}</text>`;
+const BX = (x, y, w, h, o = {}) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx == null ? 7 : o.rx}" fill="${o.fill || "none"}"` +
+  ` stroke="currentColor" stroke-opacity="${o.op == null ? .45 : o.op}" stroke-width="${o.sw || 1.2}"` +
+  `${o.dash ? ' stroke-dasharray="5 4"' : ""}/>`;
+const LN = (x1, y1, x2, y2, o = {}) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor"` +
+  ` stroke-opacity="${o.op == null ? .45 : o.op}" stroke-width="${o.sw || 1.2}"` +
+  `${o.dash ? ' stroke-dasharray="5 4"' : ""}${o.arrow ? ' marker-end="url(#ah)"' : ""}/>`;
+const EL = (cx, cy, rx, ry, o = {}) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${o.fill || "none"}" stroke="currentColor"` +
+  ` stroke-opacity=".45" stroke-width="1.2"/>`;
+const FIG = (w, h, inner, cap) =>
+  `<figure class="fig"><svg viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img" aria-label="${esc(cap)}">${inner}</svg>` +
+  `<figcaption>${esc(cap)}</figcaption></figure>`;
+
+function actor(x, y, name, flip) {
+  const s = flip ? -1 : 1;
+  return `<g stroke="currentColor" stroke-opacity=".6" stroke-width="1.3" fill="none">
+    <circle cx="${x}" cy="${y - 14}" r="6.5"/>
+    <path d="M${x} ${y - 7.5}v13M${x - 8} ${y - 1}h16M${x} ${y + 5.5}l${-6 * s} 9M${x} ${y + 5.5}l${6 * s} 9"/>
+  </g>${TX(x, y + 30, name, { size: 11 })}`;
+}
+
+/* ---------------- figure library ---------------- */
+const FIGS = {};
+
+/* use case: actors left/right, system box, ellipses, explicit links */
+FIGS.useCase = (cfg) => {
+  const W = 760, H = 400;
+  const sysX = 250, sysW = 260, sysY = 24, sysH = 336;
+  const left = cfg.actors.filter(a => a.side !== "r");
+  const right = cfg.actors.filter(a => a.side === "r");
+  const pos = {};
+  const place = (list, x, flip) => list.forEach((a, i) => {
+    const y = list.length === 1 ? H / 2 : 84 + i * ((H - 168) / (list.length - 1));
+    pos[a.name] = { x, y, flip };
+  });
+  place(left, 82, false); place(right, W - 82, true);
+
+  const label = (c) => (typeof c === "string" ? c : c.n);
+  const actorsOf = (c) => (typeof c === "string" ? [] : (c.a || []));
+  const n = cfg.cases.length;
+  const top = sysY + 54, step = n === 1 ? 0 : Math.min(46, (sysH - 76) / (n - 1));
+
+  let links = "", cases = "";
+  cfg.cases.forEach((c, i) => {
+    const y = top + i * step;
+    actorsOf(c).forEach(name => {
+      const p = pos[name]; if (!p) return;
+      const ex = p.flip ? sysX + sysW - 108 : sysX + 108;
+      links += LN(p.x + (p.flip ? -13 : 13), p.y, ex + (p.flip ? 4 : -4), y, { op: .3 });
+    });
+    cases += EL(sysX + sysW / 2, y, 108, 18, { fill: "var(--panel)" }) + TX(sysX + sysW / 2, y + 4, label(c), { size: 10.5 });
+  });
+  let g = BX(sysX, sysY, sysW, sysH, { rx: 10 }) + TX(sysX + sysW / 2, sysY + 20, cfg.title, { size: 12, w: 650 }) + links + cases;
+  Object.entries(pos).forEach(([name, p]) => { g += actor(p.x, p.y, name, p.flip); });
+  return FIG(W, H, g, cfg.cap || "Use case diagram — actors outside the boundary, goals inside");
+};
+
+FIGS.classDiagram = (cfg) => {
+  const W = 720, H = 400;
+  const bw = 190, bh = 116;
+  const pos = cfg.classes.map((_, i) => ({
+    x: 40 + (i % 3) * 220,
+    y: i < 3 ? 40 : 240
+  }));
+  let g = "";
+  (cfg.links || []).forEach(([a, b, label]) => {
+    const pa = pos[a], pb = pos[b];
+    const x1 = pa.x + bw / 2, y1 = pa.y + bh / 2, x2 = pb.x + bw / 2, y2 = pb.y + bh / 2;
+    g += LN(x1, y1, x2, y2, { op: .4 });
+    g += TX((x1 + x2) / 2 + 8, (y1 + y2) / 2 - 5, label, { size: 10.5, w: 500 });
+  });
+  cfg.classes.forEach((c, i) => {
+    const p = pos[i];
+    g += BX(p.x, p.y, bw, bh, { rx: 6, fill: "var(--panel)" });
+    g += TX(p.x + bw / 2, p.y + 20, c.name, { size: 12, w: 650 });
+    g += LN(p.x, p.y + 28, p.x + bw, p.y + 28, { op: .35 });
+    const hasOps = !!(c.ops && c.ops.length);
+    (hasOps ? c.attrs.slice(0, 2) : c.attrs.slice(0, 3)).forEach((a, j) => {
+      g += TX(p.x + 9, p.y + 46 + j * 15, a, { a: "start", size: 10.5, w: 400, op: .8 });
+    });
+    if (hasOps) {
+      g += LN(p.x, p.y + 72, p.x + bw, p.y + 72, { op: .25 });
+      c.ops.slice(0, 2).forEach((o, j) => { g += TX(p.x + 9, p.y + 88 + j * 15, o, { a: "start", size: 10.5, w: 400, op: .7 }); });
+    }
+  });
+  return FIG(W, H, g, cfg.cap || "Class diagram — name, attributes, operations, multiplicity");
+};
+
+FIGS.sequence = (cfg) => {
+  const W = 720, H = 400;
+  const n = cfg.parts.length;
+  const stepX = (W - 100) / Math.max(1, n - 1);
+  let g = "";
+  cfg.parts.forEach((p, i) => {
+    const x = 50 + i * stepX;
+    g += BX(x - 62, 22, 124, 30, { rx: 5 }) + TX(x, 41, p, { size: 11.5, w: 600 });
+    g += LN(x, 54, x, H - 26, { dash: true, op: .3 });
+  });
+  cfg.msgs.forEach((m, i) => {
+    const y = 92 + i * 30;
+    const x1 = 50 + m[0] * stepX, x2 = 50 + m[1] * stepX;
+    const dir = x2 > x1 ? 1 : -1;
+    g += LN(x1 + 3 * dir, y, x2 - 3 * dir, y, { arrow: true, op: .55 });
+    g += TX((x1 + x2) / 2, y - 6, m[2], { size: 10.5, w: 500 });
+  });
+  return FIG(W, H, g, cfg.cap || "Sequence diagram — time flows down, solid arrow calls, dashed returns");
+};
+
+FIGS.context = (cfg) => {
+  const W = 720, H = 340;
+  const cx = W / 2, cy = H / 2;
+  let g = BX(cx - 105, cy - 42, 210, 84, { rx: 10 });
+  g += TX(cx, cy - 6, cfg.title, { size: 12.5, w: 650 });
+  g += TX(cx, cy + 16, "(the system)", { size: 10.5, op: .6 });
+  const sat = cfg.sats;
+  sat.forEach((s, i) => {
+    const ang = (Math.PI * 2 * i) / sat.length - Math.PI / 2;
+    const x = cx + Math.cos(ang) * 240, y = cy + Math.sin(ang) * 118;
+    g += BX(x - 78, y - 22, 156, 44, { rx: 8, fill: "var(--panel)" });
+    g += TX(x, y + 4, s, { size: 11, w: 500 });
+    g += LN(x + (x > cx ? -80 : 80), y, cx + (x > cx ? 108 : -108), y, { op: .3 });
+  });
+  return FIG(W, H, g, cfg.cap || "Context model — the system boundary and everything outside it");
+};
+
+FIGS.state = (cfg) => {
+  const W = 720, H = 190;
+  const n = cfg.states.length;
+  const w = Math.min(140, (W - 60) / n - 26);
+  let g = "";
+  cfg.states.forEach((s, i) => {
+    const x = 30 + i * ((W - 60) / n);
+    g += BX(x, 70, w, 48, { rx: 24 });
+    g += TX(x + w / 2, 99, s, { size: 11, w: 550 });
+    if (i < n - 1) {
+      g += LN(x + w, 94, x + (W - 60) / n, 94, { arrow: true, op: .5 });
+      if (cfg.events && cfg.events[i]) g += TX(x + w + 8, 84, cfg.events[i], { a: "start", size: 10, op: .7 });
+    }
+  });
+  return FIG(W, H, g, cfg.cap || "State machine — states, events, transitions");
+};
+
+FIGS.layers = () => {
+  const W = 420, H = 300;
+  const bands = [["Presentation layer", "UI, views, controllers"], ["Domain / business layer", "entities, rules, services"], ["Data layer", "repositories, DB access"]];
+  let g = "";
+  bands.forEach((b, i) => {
+    g += BX(40, 26 + i * 84, 340, 66, { rx: 8 });
+    g += TX(210, 52 + i * 84, b[0], { size: 12, w: 650 });
+    g += TX(210, 72 + i * 84, b[1], { size: 10.5, op: .65 });
+  });
+  g += LN(210, 94, 210, 108, { arrow: true, op: .45 });
+  g += LN(210, 178, 210, 192, { arrow: true, op: .45 });
+  return FIG(W, H, g, "Layered pattern — each layer uses only the one below");
+};
+
+FIGS.repo = () => {
+  const W = 420, H = 300;
+  let g = BX(140, 118, 140, 64, { rx: 10 });
+  g += TX(210, 144, "Repository", { size: 12, w: 650 }) + TX(210, 163, "(shared data store)", { size: 10.5, op: .65 });
+  const comps = [[70, 40], [280, 40], [70, 214], [280, 214]];
+  comps.forEach((c, i) => {
+    g += BX(c[0], c[1], 90, 44, { rx: 7 });
+    g += TX(c[0] + 45, c[1] + 27, "Component " + (i + 1), { size: 10.5, w: 550 });
+    g += LN(c[0] + 45, c[1] + (c[1] < 150 ? 44 : 0), 210, c[1] < 150 ? 118 : 182, { op: .35, arrow: true });
+  });
+  return FIG(W, H, g, "Repository pattern — components share one data store");
+};
+
+FIGS.pipe = () => {
+  const W = 720, H = 180;
+  const names = ["Read", "Parse", "Validate", "Transform", "Write"];
+  let g = "";
+  names.forEach((n, i) => {
+    const x = 24 + i * 138;
+    g += BX(x, 62, 104, 50, { rx: 7 });
+    g += TX(x + 52, 92, n, { size: 11.5, w: 550 });
+    if (i < names.length - 1) g += LN(x + 104, 87, x + 138, 87, { arrow: true, op: .55 });
+  });
+  return FIG(W, H, g, "Pipe and filter — each stage transforms a stream and passes it on");
+};
+
+FIGS.waterfall = () => {
+  const W = 420, H = 420;
+  const ph = ["Requirements", "Design", "Implementation", "Testing", "Deployment", "Maintenance"];
+  let g = "";
+  ph.forEach((p, i) => {
+    const x = 45 + i * 18, y = 18 + i * 58;
+    g += BX(x, y, 250, 42, { rx: 6 });
+    g += TX(x + 125, y + 26, p, { size: 11.5, w: 550 });
+    if (i < ph.length - 1) g += LN(x + 125, y + 42, x + 143, y + 58, { arrow: true, op: .4 });
+  });
+  g += TX(210, 392, "a change after sign-off means rework", { size: 10.5, op: .6 });
+  return FIG(W, H, g, "Waterfall — one downward pass, each phase signed off");
+};
+
+FIGS.spiral = () => {
+  const W = 460, H = 400;
+  const cx = 230, cy = 200;
+  let g = "";
+  for (let r = 40; r <= 150; r += 37) {
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.1"/>`;
+  }
+  const quad = [["Determine objectives,\nalternatives, constraints", cx + 60, cy - 60],
+                ["Identify and\nresolve risks", cx + 60, cy + 70],
+                ["Develop and\nverify", cx - 65, cy + 70],
+                ["Plan next\niteration", cx - 65, cy - 60]];
+  quad.forEach(q => {
+    const lines = q[0].split("\n");
+    g += TX(q[1], q[2], lines[0], { size: 10.5, w: 600 });
+    g += TX(q[1], q[2] + 14, lines[1], { size: 10.5, w: 600 });
+  });
+  g += `<path d="M${cx} ${cy - 18} a18 18 0 0 1 18 18" fill="none" stroke="currentColor" stroke-opacity=".55" marker-end="url(#ah)"/>`;
+  return FIG(W, H, g, "Spiral — each loop is risk-driven: objectives, risks, build, plan");
+};
+
+FIGS.vmodel = () => {
+  const W = 640, H = 380;
+  const left = [["Requirements", 40], ["System design", 100], ["Architecture", 160], ["Module design", 220]];
+  const right = [["Acceptance test", 40], ["System test", 100], ["Integration test", 160], ["Unit test", 220]];
+  let g = "";
+  left.forEach(([t, y], i) => {
+    g += BX(60, y, 150, 40, { rx: 6 }) + TX(135, y + 25, t, { size: 10.5, w: 550 });
+    const r = right[3 - i];
+    g += BX(430, r[1], 150, 40, { rx: 6 }) + TX(505, r[1] + 25, r[0], { size: 10.5, w: 550 });
+    g += LN(210, y + 20, 430, r[1] + 20, { dash: true, op: .3 });
+  });
+  g += TX(320, 300, "Implementation", { size: 11, w: 600 });
+  g += LN(280, 300, 280, 268, { arrow: true, op: .4 });
+  return FIG(W, H, g, "V-model — every development phase has a matching test phase");
+};
+
+FIGS.incremental = () => {
+  const W = 520, H = 300;
+  let g = "";
+  for (let i = 0; i < 4; i++) {
+    const y = 220 - i * 52;
+    g += BX(50, y, 240 + i * 45, 42, { rx: 6 });
+    g += TX(60, y + 26, "Increment " + (i + 1), { a: "start", size: 11, w: 600 });
+    g += TX(50 + 240 + i * 45 - 12, y + 26, ["core", "search", "payments", "reports"][i], { a: "end", size: 10, op: .65 });
+  }
+  g += LN(430, 240, 430, 40, { arrow: true, op: .35 });
+  g += TX(452, 150, "time", { size: 10, op: .6 });
+  return FIG(W, H, g, "Incremental — each slice is usable software, prioritised by value");
+};
+
+FIGS.wbs = () => {
+  const W = 700, H = 300;
+  const root = { x: 300, y: 20, w: 120, t: "System" };
+  var g = BX(root.x, root.y, root.w, 38, { rx: 6 }) + TX(root.x + 60, root.y + 24, root.t, { size: 11.5, w: 650 });
+  const lvl = [["Requirements", 60], ["Design", 230], ["Implementation", 400], ["Testing", 560]];
+  lvl.forEach(([t, x], i) => {
+    g += LN(360, 58, x + 60, 116, { op: .3 });
+    g += BX(x, 116, 120, 38, { rx: 6 }) + TX(x + 60, 140, t, { size: 10.5, w: 600 });
+    for (let j = 0; j < 2; j++) {
+      const tx = x + 4 + j * 62;
+      g += LN(x + 60, 154, tx + 26, 210, { op: .25 });
+      g += BX(tx, 210, 54, 30, { rx: 5 }) + TX(tx + 27, 229, "task", { size: 9.5, op: .8 });
+    }
+  });
+  return FIG(W, H, g, "Work breakdown structure — deliverables down to estimable work packages");
+};
+
+FIGS.risk = () => {
+  const W = 420, H = 320;
+  const cells = [["MED", "HIGH", "HIGH"], ["LOW", "MED", "HIGH"], ["LOW", "LOW", "MED"]];
+  let g = TX(210, 18, "Risk exposure = probability × impact", { size: 11.5, w: 600 });
+  cells.forEach((row, r) => row.forEach((v, c) => {
+    const x = 85 + c * 90, y = 40 + r * 74;
+    g += BX(x, y, 88, 72, { rx: 5, fill: v === "HIGH" ? "var(--acc-weak)" : "none" });
+    g += TX(x + 44, y + 42, v, { size: 11, w: v === "HIGH" ? 700 : 500, op: v === "HIGH" ? 1 : .75 });
+  }));
+  g += TX(60, 76, "High", { size: 10, a: "end" }) + TX(60, 150, "Med", { size: 10, a: "end" }) + TX(60, 224, "Low", { size: 10, a: "end" });
+  g += TX(129, 300, "Low", { size: 10 }) + TX(219, 300, "Med", { size: 10 }) + TX(309, 300, "High", { size: 10 });
+  g += TX(24, 160, "P", { size: 11, w: 700 }) + TX(219, 318, "Impact", { size: 10, w: 600 });
+  return FIG(W, H, g, "Risk matrix — act first on the top-right cell");
+};
+
+FIGS.flow = (cfg) => {
+  const W = 720, H = 150;
+  const n = cfg.steps.length;
+  let g = "";
+  cfg.steps.forEach((s, i) => {
+    const w = (W - 40) / n - 14;
+    const x = 20 + i * ((W - 40) / n);
+    g += BX(x, 56, w, 46, { rx: 8 });
+    g += TX(x + w / 2, 84, s, { size: 10.5, w: 550 });
+    if (i < n - 1) g += LN(x + w, 79, x + (W - 40) / n, 79, { arrow: true, op: .5 });
+  });
+  return FIG(W, H, g, cfg.cap || "Process flow");
+};
+
+FIGS.pathGraph = () => {
+  const W = 640, H = 260;
+  const n = [["1", 60, 60], ["2", 200, 60], ["3", 340, 60], ["4", 480, 60], ["5", 340, 180], ["6", 200, 180]];
+  let g = "";
+  n.forEach(([t, x, y]) => { g += `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="currentColor" stroke-opacity=".5"/>` + TX(x, y + 5, t, { size: 11, w: 600 }); });
+  const e = [[0, 1], [1, 2], [2, 3], [1, 5], [5, 4], [4, 2], [5, 3]];
+  e.forEach(([a, b]) => g += LN(n[a][1] + 20, n[a][2], n[b][1] - 20, n[b][2], { arrow: true, op: .4 }));
+  return FIG(W, H, g, "Flow graph for path testing — paths 1-2-3-4, 1-2-5-4, 1-2-5-3");
+};
+
+/* which figures a question needs */
+function figuresFor(q) {
+  const t = q.q.toLowerCase();
+  const out = [];
+  const add = (k, v) => out.push(v);
+
+  if (/draw|illustrate|diagram/.test(t) || /use case/.test(t)) {
+    if (/use case/.test(t)) {
+      if (/library/.test(t)) add("uc", FIGS.useCase({
+        title: "Library System",
+        actors: [{ name: "Student" }, { name: "Librarian", side: "r" }],
+        cases: [
+          { n: "Search Book", a: ["Student", "Librarian"] },
+          { n: "Borrow Book", a: ["Student"] },
+          { n: "Return Book", a: ["Student"] },
+          { n: "Reserve Book", a: ["Student"] },
+          { n: "Pay Fine", a: ["Student"] },
+          { n: "Generate Report", a: ["Librarian"] }
+        ],
+        cap: "Library system — use case diagram"
+      }));
+      else if (/food/.test(t)) add("uc", FIGS.useCase({
+        title: "Online Food Delivery",
+        actors: [{ name: "Customer" }, { name: "Restaurant", side: "r" }, { name: "Rider", side: "r" }],
+        cases: [
+          { n: "Browse Menu", a: ["Customer"] },
+          { n: "Place Order", a: ["Customer"] },
+          { n: "Pay Online", a: ["Customer"] },
+          { n: "Confirm Order", a: ["Restaurant"] },
+          { n: "Track Order", a: ["Customer", "Rider"] }
+        ],
+        cap: "Food delivery — use case diagram"
+      }));
+      else if (/bus/.test(t)) add("uc", FIGS.useCase({
+        title: "Online Bus Ticketing",
+        actors: [{ name: "Passenger" }, { name: "Operator", side: "r" }],
+        cases: [
+          { n: "Search Trip", a: ["Passenger", "Operator"] },
+          { n: "Select Seat", a: ["Passenger"] },
+          { n: "Pay Fare", a: ["Passenger"] },
+          { n: "Cancel Ticket", a: ["Passenger"] },
+          { n: "View Report", a: ["Operator"] }
+        ],
+        cap: "Bus ticketing — use case diagram"
+      }));
+      else if (/movie/.test(t)) add("uc", FIGS.useCase({
+        title: "Online Movie Ticketing",
+        actors: [{ name: "Customer" }, { name: "Cinema Admin", side: "r" }],
+        cases: [
+          { n: "Browse Shows", a: ["Customer", "Cinema Admin"] },
+          { n: "Choose Seats", a: ["Customer"] },
+          { n: "Pay Ticket", a: ["Customer"] },
+          { n: "Cancel Booking", a: ["Customer"] }
+        ],
+        cap: "Movie ticketing — use case diagram"
+      }));
+      else add("uc", FIGS.useCase({
+        title: "Online Book Recommendation",
+        actors: [{ name: "Reader" }, { name: "Admin", side: "r" }],
+        cases: [
+          { n: "Register", a: ["Reader"] },
+          { n: "Search Book", a: ["Reader", "Admin"] },
+          { n: "Rate Book", a: ["Reader"] },
+          { n: "Get Recommendation", a: ["Reader"] },
+          { n: "Manage Catalogue", a: ["Admin"] }
+        ],
+        cap: "Book recommendation — use case diagram"
+      }));
+    }
+    if (/class diagram/.test(t)) add("cls", FIGS.classDiagram({
+      classes: [
+        { name: "Student", attrs: ["id: int", "name: String", "dept: String"], ops: ["borrow()"] },
+        { name: "Book", attrs: ["isbn: String", "title: String", "copies: int"], ops: ["isAvailable()"] },
+        { name: "Loan", attrs: ["issueDate: Date", "dueDate: Date"], ops: ["fine()"] },
+        { name: "Fine", attrs: ["amount: double", "paid: bool"], ops: ["pay()"] }
+      ],
+      links: [[0, 2, "1 .. 0..*"], [2, 1, "* .. 1"], [2, 3, "1 .. 0..1"]],
+      cap: "Class diagram — attributes, operations and multiplicity"
+    }));
+    if (/sequence diagram/.test(t)) add("seq", FIGS.sequence({
+      parts: ["Student", "UI", "Catalogue", "Loan"],
+      msgs: [[0, 1, "borrow(bookId)"], [1, 2, "checkAvailability()"], [2, 1, "available"], [1, 3, "createLoan()"], [3, 1, "dueDate"], [1, 0, "confirm"]],
+      cap: "Sequence diagram for borrowing a book"
+    }));
+    if (/context model/.test(t)) add("ctx", FIGS.context({
+      title: "Online Food Delivery",
+      sats: ["Customer app", "Restaurant portal", "Payment gateway", "Delivery rider app", "Map service"],
+      cap: "Context model — what sits outside the system boundary"
+    }));
+  }
+
+  if (/architectural views|layered architecture|repository architecture|pipe and filter|architectural patterns/.test(t)) {
+    add("lay", FIGS.layers()); add("rep", FIGS.repo()); add("pipe", FIGS.pipe());
+  }
+  if (/waterfall/.test(t)) add("wf", FIGS.waterfall());
+  if (/spiral/.test(t)) add("sp", FIGS.spiral());
+  if (/v-shape|v model|v-model/.test(t)) add("v", FIGS.vmodel());
+  if (/incremental/.test(t) && /diagram|compare|explain/.test(t)) add("inc", FIGS.incremental());
+  if (/work breakdown|project management/.test(t) && q.marks >= 10) add("wbs", FIGS.wbs());
+  if (/risk/.test(t)) add("risk", FIGS.risk());
+  if (/path testing/.test(t)) add("path", FIGS.pathGraph());
+  if (/inspection/.test(t)) add("insp", FIGS.flow({ steps: ["Planning", "Preparation", "Meeting", "Rework", "Follow-up"], cap: "Inspection process — five stages" }));
+  if (/configuration management|scm/.test(t) && !/implementation issue/.test(t)) add("scm", FIGS.flow({ steps: ["Change request", "Impact analysis", "CCB", "Implement", "Baseline"], cap: "Change control flow" }));
+  if (/testing process|levels of testing|development testing/.test(t)) add("lvl", FIGS.flow({ steps: ["Unit", "Integration", "System", "Acceptance"], cap: "Testing levels — one, many, whole, user" }));
+  return out.slice(0, 3);
+}
+
+/* ---------------- answer formatting ---------------- */
+function formatAnswer(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  let html = "", list = null;
+  const close = () => { if (list) { html += "</" + list + ">"; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { close(); continue; }
+    const bullet = line.match(/^[•\-–]\s*(.+)$/);
+    const num = line.match(/^(\d+)[.)]\s+(.+)$/);
+    const head = line.match(/^([A-Z][A-Za-z0-9 ()/&,'\-]{2,40}):$/);
+    if (bullet) {
+      if (list !== "ul") { close(); html += "<ul>"; list = "ul"; }
+      html += "<li>" + inline(bullet[1]) + "</li>";
+    } else if (num) {
+      if (list !== "ol") { close(); html += "<ol>"; list = "ol"; }
+      html += "<li>" + inline(num[2]) + "</li>";
+    } else if (head) {
+      close(); html += `<span class="h">${esc(head[1])}</span>`;
+    } else {
+      close(); html += "<p>" + inline(line) + "</p>";
+    }
+  }
+  close();
+  return html;
+}
+function inline(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+
+/* mark plan per question */
+function markPlan(q) {
+  const t = q.q.toLowerCase();
+  if (/calculate|kloc/.test(t)) return "formula <b>2</b> · substitution <b>4</b> · effort, time, staff <b>3</b> · comment <b>1</b>";
+  if (q.marks >= 10) return "definition <b>1</b> · six points <b>5</b> · diagram or table <b>2</b> · example <b>1</b> · judgement <b>1</b>";
+  return "definition <b>1</b> · three or four points <b>3</b> · example <b>1</b>";
+}
+
+/* ---------------- render ---------------- */
+const ALL = (window.QBANK || []).filter(q => q.s === "se");
+const ANS = window.ANSWERS || {};
+const listEl = document.getElementById("list");
+const metaEl = document.getElementById("meta");
+const unitSel = document.getElementById("unitSel");
+const qInput = document.getElementById("q");
+const marksSeg = document.getElementById("marksSeg");
+
+let state = { text: "", unit: 0, marks: 0 };
+
+unitSel.innerHTML = `<option value="0">All units</option>` +
+  Object.entries(UNITS).map(([n, u]) => `<option value="${n}">U${n} · ${esc(u.name)}</option>`).join("");
+
+function matches(q) {
+  if (state.marks && q.marks !== state.marks) return false;
+  if (state.unit && Number(ANS[q.id] && ANS[q.id].u) !== state.unit) return false;
+  if (!state.text) return true;
+  const hay = (q.q + " " + (ANS[q.id] ? ANS[q.id].ans + " " + (ANS[q.id].skel || []).join(" ") : "")).toLowerCase();
+  return state.text.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+
+function card(q) {
+  const a = ANS[q.id] || {};
+  const figs = figuresFor(q).map(f => typeof f === "string" ? f : f);
+  const figHtml = figs.length ? `<div class="figs">${figs.join("")}</div>` : "";
+  const skel = (a.skel && a.skel.length)
+    ? `<details class="skel"><summary>Structure — write these in this order</summary><ol>${a.skel.map(s => `<li>${esc(s)}</li>`).join("")}</ol></details>`
+    : "";
+  const score = (a.logic || a.how)
+    ? `<div class="score">${a.logic ? `<p><b>What is being tested.</b> ${esc(a.logic)}</p>` : ""}${a.how ? `<p><em>How to write it.</em> ${esc(a.how)}</p>` : ""}</div>`
+    : "";
+  return `<article class="card" data-id="${q.id}">
+    <div class="row">
+      <span class="tag">U${a.u || "?"}</span>
+      <span class="tag m">${q.marks} marks</span>
+      ${q.sec ? `<span class="tag n">${esc(q.sec.replace(/section|group\s*/i, "Sec ").trim())}</span>` : ""}
+      <span class="yr">${esc(q.y || "")}</span>
+    </div>
+    <h3>${esc(q.q)}</h3>
+    <p class="plan">Mark plan: ${markPlan(q)} · time ${q.marks * 2} min</p>
+    ${score}
+    ${skel}
+    <div class="ans">${formatAnswer(a.ans)}</div>
+    ${figHtml}
+    <button class="reveal" type="button">Reveal answer</button>
+  </article>`;
+}
+
+function render() {
+  const shown = ALL.filter(matches);
+  const byUnit = {};
+  for (const q of shown) {
+    const u = (ANS[q.id] && ANS[q.id].u) || 0;
+    (byUnit[u] = byUnit[u] || []).push(q);
+  }
+  const nums = Object.keys(byUnit).map(Number).sort((a, b) => a - b);
+  if (!nums.length) {
+    listEl.innerHTML = `<p class="empty">No question matches that. Clear the search or the unit filter.</p>`;
+  } else {
+    listEl.innerHTML = nums.map(u => {
+      const qs = byUnit[u].sort((a, b) => b.marks - a.marks || a.y.localeCompare(b.y));
+      const unit = UNITS[u] || { name: "Other", m: 0, share: 0 };
+      return `<section class="unit" data-u="${u}">
+        <h2>U${u} · ${esc(unit.name)} <span class="w">${unit.m} m · ${unit.share}% · ${qs.length} question${qs.length > 1 ? "s" : ""}</span></h2>
+        ${qs.map(card).join("")}
+      </section>`;
+    }).join("");
+  }
+  const long = shown.filter(q => q.marks >= 10).length;
+  metaEl.innerHTML = `<b>${shown.length}</b> of ${ALL.length} questions · <b>${long}</b> long (10 marks) · <b>${shown.length - long}</b> short (5 marks) · answers written to the mark plan`;
+}
+
+qInput.addEventListener("input", () => { state.text = qInput.value.trim(); render(); });
+unitSel.addEventListener("change", () => { state.unit = Number(unitSel.value); render(); });
+marksSeg.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.marks = Number(b.dataset.m);
+  [...marksSeg.children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+});
+listEl.addEventListener("click", (e) => {
+  const b = e.target.closest(".reveal"); if (!b) return;
+  const card = b.closest(".card");
+  card.querySelectorAll(".ans").forEach(el => el.style.display = "block");
+  card.querySelectorAll(".figs").forEach(el => el.style.display = "grid");
+  card.querySelectorAll("details.skel").forEach(el => el.style.display = "block");
+  card.querySelectorAll(".score").forEach(el => el.style.display = "block");
+  b.remove();
+});
+
+/* test mode */
+const testBtn = document.getElementById("testBtn");
+let test = false;
+testBtn.addEventListener("click", () => {
+  test = !test;
+  document.body.classList.toggle("test", test);
+  testBtn.setAttribute("aria-pressed", String(test));
+  document.querySelectorAll(".reveal").forEach(b => b.style.display = test ? "inline-flex" : "none");
+});
+
+document.getElementById("printBtn").addEventListener("click", () => {
+  document.querySelectorAll("details.skel").forEach(d => d.open = true);
+  window.print();
+});
+
+/* theme */
+const themeBtn = document.getElementById("theme");
+const syncTheme = () => themeBtn.setAttribute("aria-pressed", document.documentElement.getAttribute("data-theme") === "light");
+syncTheme();
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("csit6.theme", next); } catch (e) {}
+  syncTheme();
+});
+
+render();
+</script>
+</body>
+</html>
