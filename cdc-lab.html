@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<title>CDC lab · one program, nine zooms</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+    --r:14px; --card-shadow:none;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+    --card-shadow:0 1px 2px rgba(20,30,22,.05), 0 6px 20px -12px rgba(20,30,22,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:26px 20px 90px;
+    transition:background-color .25s ease,color .25s ease;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .eyebrow{margin:0 0 6px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,.ghost{
+    font:600 13.5px/1 inherit;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  }
+  button:hover,.ghost:hover{border-color:var(--line-hover);color:var(--txt);text-decoration:none}
+  button[aria-pressed="true"]{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  button:focus-visible,.ghost:focus-visible,input:focus-visible,select:focus-visible,
+  summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+
+  /* controls */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+  .search{flex:1 1 320px;position:relative}
+  .search input{
+    width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    color:var(--txt);font:15px/1.4 inherit;padding:11px 13px;
+  }
+  .search input::placeholder{color:var(--dim)}
+  select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--txt);
+    font:14px/1.3 inherit;padding:10px 11px;min-height:42px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .seg button{border:0;border-radius:0;background:none;padding:10px 13px;color:var(--mut)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--acc-weak);color:var(--acc)}
+  .meta{color:var(--dim);font-size:13.5px;margin:6px 0 22px}
+  .meta b{color:var(--mut);font-weight:600}
+
+  /* unit sections */
+  .unit{margin:34px 0 0}
+  .unit>h2{
+    position:sticky;top:0;z-index:5;margin:0 0 12px;padding:11px 0 10px;
+    background:var(--bg);border-bottom:1px solid var(--line);
+    font-size:17px;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+  }
+  .unit>h2 .w{color:var(--dim);font-weight:500;font-size:13px}
+
+  /* cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:18px 20px;margin:0 0 14px;box-shadow:var(--card-shadow)}
+  .card .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+  .tag{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+  .tag.m{color:var(--acc);border-color:var(--acc-line);background:var(--acc-weak)}
+  .tag.n{color:var(--info);border-color:transparent;background:transparent;text-transform:none;letter-spacing:0}
+  .yr{margin-left:auto;font-size:12.5px;color:var(--dim)}
+  .card h3{margin:0 0 10px;font-size:17px;line-height:1.38;letter-spacing:-.01em;font-weight:600;text-wrap:pretty}
+  .plan{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
+  .plan b{color:var(--txt);font-weight:600}
+
+  .score{background:var(--panel2);border-left:2px solid var(--acc-line);border-radius:0 8px 8px 0;
+    padding:11px 13px;margin:0 0 12px;font-size:14px;color:var(--mut);line-height:1.55}
+  .score b{color:var(--txt)}
+  .score em{color:var(--acc);font-style:normal;font-weight:600}
+  .score p{margin:0 0 6px}
+  .score p:last-child{margin:0}
+
+  details.skel{margin:0 0 12px}
+  details.skel summary{cursor:pointer;font-size:13.5px;color:var(--mut);font-weight:600;
+    list-style:none;display:inline-flex;align-items:center;gap:6px}
+  details.skel summary::-webkit-details-marker{display:none}
+  details.skel summary::before{content:"▸";color:var(--dim);font-size:11px}
+  details.skel[open] summary::before{content:"▾"}
+  details.skel ol{margin:8px 0 0;padding-left:22px;color:var(--mut);font-size:14px}
+  details.skel li{margin:3px 0}
+
+  .ans{font-size:15px;line-height:1.62;color:var(--txt);text-wrap:pretty}
+  .ans p{margin:0 0 9px}
+  .ans ul,.ans ol{margin:0 0 10px;padding-left:21px}
+  .ans li{margin:3px 0}
+  .ans b,.ans strong{font-weight:650}
+  .ans .h{display:block;margin:13px 0 5px;font-weight:650;font-size:14.5px;color:var(--acc)}
+  .ans code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+  /* figures */
+  .figs{display:grid;gap:12px;margin:14px 0 0}
+  .fig{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 10px 6px}
+  .fig svg{display:block;width:100%;height:auto;margin:0 auto;color:var(--txt)}
+  .fig figcaption{font-size:12.5px;color:var(--dim);text-align:center;padding:6px 2px 4px}
+  .fig text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+  /* test mode */
+  body.test .ans,body.test .figs,body.test details.skel,body.test .score{display:none}
+  body.test .card .reveal{display:inline-flex}
+  .reveal{display:none;margin-top:4px}
+  .empty{color:var(--dim);padding:40px 4px;text-align:center}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+
+  @media (max-width:640px){
+    body{padding:18px 14px 70px}
+    h1{font-size:25px}
+    .acts{width:100%;flex-wrap:nowrap;justify-content:flex-end}
+    .acts .ghost{display:none}
+    .card{padding:15px 15px}
+    .card h3{font-size:16px}
+    .unit>h2{font-size:15.5px}
+    .yr{margin-left:0}
+  }
+
+  /* print: the revision sheet */
+  .ans p{max-width:74ch}
+  .card{scroll-margin-top:78px}
+  .rows{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .rows .r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 14px;align-items:baseline;padding:8px 12px;border-top:1px solid var(--line)}
+  .rows .r:first-child{border-top:0}
+  .rows .r b{font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acc);min-width:2em}
+  .rows .r span{font:12.6px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .rows .r span i{font-style:normal;color:var(--mut)}
+  .rows .r em{font:12.2px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-style:normal;color:var(--mut);text-align:right;justify-self:end;overflow-wrap:anywhere}
+  @media (max-width:560px){.rows .r{grid-template-columns:auto minmax(0,1fr)}.rows .r em{grid-column:2;justify-self:start;text-align:left}}
+
+  @media print{
+    :root{--bg:#fff;--panel:#fff;--panel2:#fff;--txt:#000;--mut:#222;--dim:#444;--line:#bbb}
+    html[data-theme="light"],html[data-theme="dark"]{
+      --bg:#fff;--panel:#fff;--panel2:#fff;--txt:#000;--mut:#222;--dim:#444;--line:#bbb;
+      --acc:#000;--acc-line:#999;--acc-weak:#fff;
+    }
+    body{padding:0;font-size:11pt}
+    .controls,.acts,.reveal,footer .no-print{display:none !important}
+    .card{break-inside:avoid;page-break-inside:avoid;border:1px solid #bbb;margin:0 0 10px;padding:10px}
+    .unit>h2{position:static;break-after:avoid;page-break-after:avoid}
+    details.skel{display:block}
+    details.skel[open] ol{display:block}
+    details.skel:not([open]) ol{display:block}
+    .fig{max-width:70%;margin:8px auto}
+    a{color:#000}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+  .lede{max-width:72ch;color:var(--mut);font-size:15.5px;line-height:1.6;margin:14px 0 18px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .tabs button{font:inherit;font-size:14px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--mut);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+  .tabs button:hover{color:var(--txt)}
+  .tabs button[aria-selected="true"]{color:var(--txt);border-color:var(--acc);background:var(--acc-weak)}
+  .pane{display:none}
+  .pane.on{display:block}
+  .stage{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px}
+  .stagebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .stagebar .ttl{font-weight:650;font-size:15px}
+  .stagebar .cnt{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--mut)}
+  .stagebar .qref{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .navb{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);cursor:pointer;font-size:15px}
+  .navb:disabled{opacity:.35;cursor:default}
+  .art{min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .artwrap{display:flex;justify-content:center}
+  .note{color:var(--mut);font-size:14.2px;line-height:1.62;margin:14px 0 0;max-width:74ch}
+  .steps{display:flex;gap:6px;margin-top:14px}
+  .steps i{width:30px;height:4px;border-radius:2px;background:var(--line)}
+  .steps i.on{background:var(--acc)}
+  pre.code{font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;overflow-x:auto;white-space:pre;color:var(--txt)}
+  pre.code.big{font-size:17px;letter-spacing:.01em}
+  .mini{font-size:13px;color:var(--mut);margin:0;line-height:1.55;max-width:70ch}
+  .tape{display:flex;gap:6px;flex-wrap:wrap}
+  .tape .tk{font:12.6px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+  .tape .tk.now{border-color:var(--acc);background:var(--acc-weak);font-weight:650}
+  .tape .tk.past{opacity:.42}
+  .rowbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .rowbtns .lbl{font-size:12.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+  .preset,.ghostb{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);cursor:pointer}
+  .preset:hover,.ghostb:hover{border-color:var(--acc)}
+  .labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}
+  .labgrid>div{min-width:0}
+  .cap{font-size:12.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:0 0 8px}
+  .stack{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-height:34px}
+  .stack .st{font:12.6px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+  .stack .st.top{border-color:var(--acc);font-weight:650}
+  .out{display:flex;flex-direction:column;gap:4px;font-size:12.8px;color:var(--mut);min-height:26px}
+  .out .none{color:var(--dim);font-style:italic}
+  .statline{font-size:12.5px;color:var(--dim);margin:8px 0 0;font-variant-numeric:tabular-nums}
+  table.slr{border-collapse:collapse;width:100%;min-width:430px;font:12.4px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  table.slr th,table.slr td{border:1px solid var(--line);padding:6px 8px;text-align:center;color:var(--txt)}
+  table.slr thead th{background:var(--panel2);font-weight:600;color:var(--mut);font-size:11.5px}
+  table.slr tbody th{background:var(--panel2);color:var(--mut)}
+  table.slr th.g,table.slr td.g{border-left:2px solid var(--line)}
+  table.slr tr.cur th,table.slr tr.cur td{background:var(--acc-weak)}
+  table.slr td.on{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
+  table.slr.compact th,table.slr.compact td{padding:4px 6px;font-size:11.6px}
+  .ask{font-size:14.5px;margin:16px 0 0}
+  .ask code{font:12.8px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .ch{font:inherit;font-size:13.2px;padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);cursor:pointer}
+  .ch:hover:not(:disabled){border-color:var(--acc)}
+  .ch:disabled{opacity:.4;cursor:default}
+  .fb{margin-top:14px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);font-size:14px;line-height:1.55}
+  .fb.ok{border-color:#2f9e6b}
+  .fb.no{border-color:#c0504d}
+  .score{margin-left:auto;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .isets{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
+  .iset{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--panel)}
+  .iset h4{margin:0 0 7px;font-size:13.5px;color:var(--acc);font-variant-numeric:tabular-nums}
+  .iset ul{margin:0;padding-left:16px;font:12.4px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .iset .tr{margin:9px 0 0;font:11.8px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut);overflow-wrap:anywhere}
+  .legend{font-size:12.5px;color:var(--dim);margin:10px 0 0;line-height:1.6}
+  .scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  table.quad{border-collapse:collapse;width:100%;font:12.8px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  table.quad th,table.quad td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+  table.quad thead th{background:var(--panel2);color:var(--mut);font-size:11.5px}
+  @media (max-width:760px){.labgrid{grid-template-columns:minmax(0,1fr);gap:20px}table.slr{min-width:380px}.stage{padding:13px}.tabs button{font-size:13px;padding:6px 11px}.stagebar .qref{margin-left:0;width:100%}}
+  @media print{.tabs,.choices,.rowbtns,.stagebar{display:none}.pane{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">CSC376 · Compiler Design and Construction · interactive lab</p>
+      <h1>One program, <span>nine zooms</span></h1>
+    </div>
+    <div class="acts">
+      <a class="ghost" href="cdc-predict.html">Paper</a>
+      <a class="ghost" href="cdc-answers.html">Answers</a>
+      <a class="ghost" href="index.html">Center</a>
+      <button id="theme" aria-label="Toggle light and dark mode" title="Toggle light / dark">
+        <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="lede">Every unit in this subject is a zoom on one line of code. Walk the line first, then drive the parser yourself — the table below is the same one you have to build by hand in Group A.</p>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-p="spine" aria-selected="true">1 · The spine</button>
+    <button role="tab" data-p="parser" aria-selected="false">2 · Shift / reduce</button>
+    <button role="tab" data-p="items" aria-selected="false">3 · Item sets</button>
+    <button role="tab" data-p="table" aria-selected="false">4 · The table</button>
+  </nav>
+
+  <section class="pane on" id="p-spine">
+    <div class="stage">
+      <div class="stagebar">
+        <button class="navb" id="sPrev" aria-label="Previous stage">←</button>
+        <span class="cnt" id="sPos">1 / 8</span>
+        <button class="navb" id="sNext" aria-label="Next stage">→</button>
+        <span class="ttl" id="sTitle"></span>
+        <span class="qref" id="sRef"></span>
+      </div>
+      <div class="art" id="sArt"></div>
+      <p class="note" id="sNote"></p>
+      <div class="steps" id="sDots"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-parser">
+    <div class="stage">
+      <div class="rowbtns">
+        <span class="lbl">Input</span>
+        <button class="preset" data-in="id + id * id">id + id * id</button>
+        <button class="preset" data-in="id * id + id">id * id + id</button>
+        <button class="preset" data-in="id + * id">id + * id — an error</button>
+        <button class="ghostb" id="pReset">Reset</button>
+      </div>
+      <div class="labgrid">
+        <div>
+          <p class="cap">Input tape</p>
+          <div class="tape" id="tape"></div>
+          <p class="cap" style="margin-top:16px">Stack — states, bottom to top</p>
+          <div class="stack" id="stack"></div>
+          <p class="cap" style="margin-top:16px">Reductions so far</p>
+          <div class="out" id="out"></div>
+        </div>
+        <div>
+          <p class="cap">The table — your row is highlighted</p>
+          <div class="scroll" id="minitable"></div>
+          <p class="statline" id="statline"></p>
+        </div>
+      </div>
+      <p class="ask" id="ask"></p>
+      <div class="choices" id="choices"></div>
+      <div class="fb" id="fb" hidden></div>
+      <div class="rowbtns" style="margin-top:12px">
+        <button class="ghostb" id="pShow">Show me this step</button>
+        <button class="ghostb" id="pAuto">Auto-run</button>
+        <span class="score" id="score"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-items">
+    <p class="cap" style="margin-bottom:10px">Every LR(0) item set for E → E + T | T, T → T * F | F, F → id. Check the closure of your I0 against this.</p>
+    <div class="isets" id="isets"></div>
+  </section>
+
+  <section class="pane" id="p-table">
+    <p class="cap" style="margin-bottom:10px">ACTION and GOTO, computed from the item sets and FOLLOW. This is the SLR table the paper asks you to construct.</p>
+    <div class="scroll" id="fulltable"></div>
+    <p class="legend">s<em>n</em> shift to state n · r<em>p</em> reduce by production p · acc accept · a blank cell is a syntax error</p>
+    <p class="cap" style="margin-top:16px">FIRST and FOLLOW</p>
+    <pre class="code" id="ff"></pre>
+  </section>
+</div>
+<noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- theme ---------- */
+  const themeBtn = $("#theme");
+  const sync = () => themeBtn && themeBtn.setAttribute("aria-pressed", document.documentElement.getAttribute("data-theme") === "light");
+  sync();
+  if (themeBtn) themeBtn.addEventListener("click", function () {
+    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("csit6.theme", next); } catch (e) {}
+    sync();
+  });
+
+  /* ---------- tabs ---------- */
+  const tabs = document.querySelectorAll("#tabs button");
+  const panes = { spine: $("#p-spine"), parser: $("#p-parser"), items: $("#p-items"), table: $("#p-table") };
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+      Object.keys(panes).forEach(function (k) { panes[k].classList.toggle("on", k === b.dataset.p); });
+    });
+  });
+
+  /* ---------- tiny svg helpers ---------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const tx = (x, y, s, o) => {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || "middle") + '" font-size="' + (o.size || 12) +
+      '" font-weight="' + (o.w || 500) + '" fill="currentColor" fill-opacity="' + (o.op == null ? .95 : o.op) + '">' + esc(s) + "</text>";
+  };
+  const ln = (x1, y1, x2, y2, o) => {
+    o = o || {};
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="currentColor" stroke-opacity="' + (o.op || .4) +
+      '" stroke-width="' + (o.sw || 1.3) + '"' + (o.arrow ? ' marker-end="url(#ah)"' : "") + "/>";
+  };
+  const ci = (x, y, l) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.3"/>' + tx(x, y + 4, l, { w: 600 });
+  const el = (x, y, l) => '<ellipse cx="' + x + '" cy="' + y + '" rx="17" ry="13" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.3"/>' + tx(x, y + 4, l);
+  const svg = (w, h, inner) => '<svg viewBox="0 0 ' + w + " " + h + '" style="max-width:' + w + 'px;width:100%" role="img">' +
+    '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>' +
+    inner + "</svg>";
+
+  /* ---------- the spine ---------- */
+  const TOK = ["id(a)", "=", "id(b)", "*", "id(c)", "+", "id(b)", "*", "id(c)", "$"];
+  const treeArt =
+    '<div class="artwrap">' + svg(560, 236,
+      ln(300, 50, 200, 122) + ln(300, 50, 400, 122) +
+      ln(200, 122, 150, 192) + ln(200, 122, 250, 192) +
+      ln(400, 122, 350, 192) + ln(400, 122, 450, 192) +
+      ci(300, 50, "+") + ci(200, 122, "*") + ci(400, 122, "*") +
+      el(150, 192, "b") + el(250, 192, "c") + el(350, 192, "b") + el(450, 192, "c") +
+      tx(300, 20, "the expression, as a tree", { size: 10.5, op: .55 })) + "</div>";
+
+  const dagArt =
+    '<div class="artwrap">' + svg(560, 236,
+      ln(270, 148, 270, 92) + ln(190, 194, 252, 165) + ln(350, 194, 288, 165) + ln(292, 64, 408, 64, { arrow: true }) +
+      ci(270, 74, "+") + ci(270, 148, "*") + el(190, 200, "b") + el(350, 200, "c") +
+      tx(470, 68, "a", { size: 12, w: 600 }) +
+      tx(240, 112, "one node", { size: 9.6, op: .55, a: "end" }) +
+      tx(400, 30, "the two b*c subtrees are the same node", { size: 10, op: .55 })) + "</div>";
+
+  const SPINE = [
+    {
+      t: "Source", ref: "U1 · cdc-16, cdc-40",
+      art: '<pre class="code big">a = b * c + b * c</pre>',
+      note: "One line. Every phase below rewrites it into something closer to the machine — and every unit in the book is a zoom on one of these rewrites."
+    },
+    {
+      t: "Tokens — lexical analysis", ref: "U2 · cdc-50, cdc-27",
+      art: '<div class="tape static">' + TOK.map(function (t) { return '<span class="tk">' + esc(t) + "</span>"; }).join("") + "</div>" +
+        '<p class="mini">Longest match wins. Blanks and comments are dropped; the identifier is entered in the symbol table the first time it is seen.</p>',
+      note: "The scanner is a DFA: bounded memory, one character at a time. That is why tokens are regular but brackets are not — a DFA cannot count."
+    },
+    {
+      t: "Parse tree — syntax analysis", ref: "U2 · cdc-37, cdc-52",
+      art: treeArt,
+      note: "The parser proves the sequence legal with a stack. The tree is the proof — precedence came out of the grammar, not out of the token order."
+    },
+    {
+      t: "Three-address code", ref: "U7 · cdc-89, cdc-32",
+      art: '<pre class="code">t1 = b * c\nt2 = b * c\nt3 = t1 + t2\na  = t3</pre>',
+      note: "Each instruction has one operator and three addresses. Nothing is optimised yet — the tree is simply flattened left to right."
+    },
+    {
+      t: "Quadruples — the same code as a table", ref: "U7 · cdc-32, cdc-26",
+      art: '<div class="scroll"><table class="quad"><thead><tr><th>#</th><th>op</th><th>arg1</th><th>arg2</th><th>result</th></tr></thead><tbody>' +
+        [["0", "*", "b", "c", "t1"], ["1", "*", "b", "c", "t2"], ["2", "+", "t1", "t2", "t3"], ["3", "=", "t3", "—", "a"]]
+          .map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") +
+        "</tbody></table></div>",
+      note: "Quadruples keep the result as a name, so instructions can be moved and rewritten. Triples put the result in a position instead — that is the whole difference."
+    },
+    {
+      t: "DAG — the redundancy shows up", ref: "U7 · cdc-12, cdc-53",
+      art: dagArt,
+      note: "Two iterations computed b * c twice. In a DAG the identical subtree is one node, so t2 and t1 are the same value. This is where common-subexpression elimination comes from."
+    },
+    {
+      t: "Optimised code", ref: "U9 · cdc-56, cdc-2",
+      art: '<pre class="code">t1 = b * c\nt3 = t1 + t1\na  = t3</pre>' +
+        '<p class="mini">Common-subexpression elimination removed t2; copy propagation folded a = t3.</p>',
+      note: "Optimisation never changes what the program computes — only how much work it does. Three techniques in one line: CSE, copy propagation, dead-code removal."
+    },
+    {
+      t: "Target code", ref: "U8 · cdc-92, cdc-35",
+      art: '<pre class="code">LOAD  R1, b\nMUL   R1, c\nADD   R1, R1, R1\nSTORE a, R1</pre>',
+      note: "Register allocation fits the whole expression in one register — the interference graph has a single colour. That is the last phase, and the exam's five marks."
+    }
+  ];
+
+  let si = 0;
+  const artEl = $("#sArt"), noteEl = $("#sNote"), titleEl = $("#sTitle"), refEl = $("#sRef"), posEl = $("#sPos"), dotsEl = $("#sDots");
+  function drawSpine() {
+    const s = SPINE[si];
+    titleEl.textContent = s.t;
+    refEl.textContent = s.ref;
+    posEl.textContent = (si + 1) + " / " + SPINE.length;
+    artEl.innerHTML = s.art;
+    noteEl.textContent = s.note;
+    dotsEl.innerHTML = SPINE.map(function (_, i) { return '<i class="' + (i === si ? "on" : "") + '"></i>'; }).join("");
+    $("#sPrev").disabled = si === 0;
+    $("#sNext").disabled = si === SPINE.length - 1;
+  }
+  $("#sPrev").addEventListener("click", function () { if (si > 0) { si--; drawSpine(); } });
+  $("#sNext").addEventListener("click", function () { if (si < SPINE.length - 1) { si++; drawSpine(); } });
+  document.addEventListener("keydown", function (e) {
+    if (!panes.spine.classList.contains("on")) return;
+    if (e.key === "ArrowRight" && si < SPINE.length - 1) { si++; drawSpine(); }
+    if (e.key === "ArrowLeft" && si > 0) { si--; drawSpine(); }
+  });
+  drawSpine();
+
+  /* ---------- SLR(1) construction ---------- */
+  const P = [["S'", ["E"]], ["E", ["E", "+", "T"]], ["E", ["T"]], ["T", ["T", "*", "F"]], ["T", ["F"]], ["F", ["id"]]];
+  const NTS = ["E", "T", "F"], TERS = ["id", "+", "*", "$"], ORDER = ["E", "T", "F", "id", "+", "*"];
+  const isNT = function (s) { return NTS.indexOf(s) !== -1; };
+  const byLhs = {};
+  P.forEach(function (p, i) { (byLhs[p[0]] = byLhs[p[0]] || []).push(i); });
+
+  const closure = function (items) {
+    const set = new Set(items), q = items.slice();
+    while (q.length) {
+      const it = q.pop().split(".");
+      const p = +it[0], d = +it[1], sym = P[p][1][d];
+      if (sym && isNT(sym)) byLhs[sym].forEach(function (j) {
+        const k = j + ".0";
+        if (!set.has(k)) { set.add(k); q.push(k); }
+      });
+    }
+    return Array.from(set).sort(function (a, b) {
+      const x = a.split(".").map(Number), y = b.split(".").map(Number);
+      return x[0] - y[0] || x[1] - y[1];
+    });
+  };
+  const goTo = function (set, X) {
+    const picked = [];
+    set.forEach(function (k) {
+      const it = k.split("."), p = +it[0], d = +it[1];
+      if (P[p][1][d] === X) picked.push(p + "." + (d + 1));
+    });
+    return picked.length ? closure(picked) : [];
+  };
+
+  const states = [closure(["0.0"])], trans = [{}];
+  for (let i = 0; i < states.length; i++) {
+    for (const X of ORDER) {
+      const g = goTo(states[i], X);
+      if (!g.length) continue;
+      const sig = g.join("|");
+      let j = -1;
+      for (let k = 0; k < states.length; k++) if (states[k].join("|") === sig) { j = k; break; }
+      if (j < 0) { j = states.length; states.push(g); trans.push({}); }
+      trans[i][X] = j;
+    }
+  }
+
+  const first = {};
+  TERS.forEach(function (t) { first[t] = new Set([t]); });
+  NTS.concat(["S'"]).forEach(function (n) { first[n] = new Set(); });
+  let ch = true;
+  while (ch) {
+    ch = false;
+    P.forEach(function (p) {
+      const add = first[p[1][0]];
+      const before = first[p[0]].size;
+      add.forEach(function (a) { first[p[0]].add(a); });
+      if (first[p[0]].size !== before) ch = true;
+    });
+  }
+  const follow = {};
+  NTS.concat(["S'"]).forEach(function (n) { follow[n] = new Set(); });
+  follow["S'"].add("$");
+  ch = true;
+  while (ch) {
+    ch = false;
+    P.forEach(function (p) {
+      const rhs = p[1];
+      rhs.forEach(function (B, i) {
+        if (!isNT(B)) return;
+        const rest = rhs.slice(i + 1);
+        const target = rest.length ? first[rest[0]] : follow[p[0]];
+        target.forEach(function (a) {
+          if (!follow[B].has(a)) { follow[B].add(a); ch = true; }
+        });
+      });
+    });
+  }
+
+  const table = states.map(function () { return {}; });
+  states.forEach(function (set, i) {
+    set.forEach(function (k) {
+      const it = k.split("."), p = +it[0], d = +it[1], rhs = P[p][1];
+      if (d === rhs.length) {
+        if (p === 0) table[i]["$"] = { t: "acc" };
+        else follow[P[p][0]].forEach(function (a) { if (!table[i][a]) table[i][a] = { t: "r", p: p }; });
+      } else {
+        const s = rhs[d];
+        if (!isNT(s) && trans[i][s] != null) table[i][s] = { t: "s", to: trans[i][s] };
+      }
+    });
+  });
+
+  const prodTxt = function (p) { return P[p][0] + " \u2192 " + P[p][1].join(" "); };
+  const cellTxt = function (c) { return !c ? "" : c.t === "s" ? "s" + c.to : c.t === "r" ? "r" + c.p : "acc"; };
+
+  function tableHTML(hi, hc, compact) {
+    let h = '<table class="slr' + (compact ? " compact" : "") + '"><thead><tr><th>state</th>' +
+      TERS.slice(0, 3).map(function (t) { return "<th>" + esc(t) + "</th>"; }).join("") + "<th>$</th>" +
+      NTS.map(function (n) { return '<th class="g">' + n + "</th>"; }).join("") + "</tr></thead><tbody>";
+    states.forEach(function (_, i) {
+      h += '<tr class="' + (i === hi ? "cur" : "") + '"><th>' + i + "</th>";
+      TERS.forEach(function (t) {
+        h += '<td class="' + (i === hi && t === hc ? "on" : "") + '">' + cellTxt(table[i][t]) + "</td>";
+      });
+      NTS.forEach(function (n) {
+        h += '<td class="g">' + (trans[i][n] == null ? "" : trans[i][n]) + "</td>";
+      });
+      h += "</tr>";
+    });
+    return h + "</tbody></table>";
+  }
+
+  /* ---------- item sets pane ---------- */
+  const itemTxt = function (k) {
+    const it = k.split("."), p = +it[0], d = +it[1], rhs = P[p][1].slice();
+    rhs.splice(d, 0, "\u00b7");
+    return P[p][0] + " \u2192 " + rhs.join(" ");
+  };
+  $("#isets").innerHTML = states.map(function (set, i) {
+    const tr = ORDER.filter(function (X) { return trans[i][X] != null; })
+      .map(function (X) { return X + " \u2192 " + trans[i][X]; }).join("   ");
+    return '<div class="iset"><h4>I' + i + "</h4><ul>" +
+      set.map(function (k) { return "<li>" + esc(itemTxt(k)) + "</li>"; }).join("") + "</ul>" +
+      (tr ? '<p class="tr">' + esc(tr) + "</p>" : "") + "</div>";
+  }).join("");
+  $("#fulltable").innerHTML = tableHTML(-1, null, false);
+  $("#ff").textContent = NTS.map(function (n) {
+    return "FIRST(" + n + ") = { " + Array.from(first[n]).join(", ") + " }";
+  }).join("\n") + "\n\n" + NTS.map(function (n) {
+    return "FOLLOW(" + n + ") = { " + Array.from(follow[n]).join(", ") + " }";
+  }).join("\n");
+
+  /* ---------- the shift/reduce machine ---------- */
+  const tapeEl = $("#tape"), stackEl = $("#stack"), outEl = $("#out"), askEl = $("#ask"),
+    choicesEl = $("#choices"), fbEl = $("#fb"), scoreEl = $("#score"), statEl = $("#statline"), miniEl = $("#minitable");
+
+  const ACTIONS = [
+    { k: "s", label: "Shift" },
+    { k: "r", p: 1, label: "Reduce E \u2192 E + T" },
+    { k: "r", p: 2, label: "Reduce E \u2192 T" },
+    { k: "r", p: 3, label: "Reduce T \u2192 T * F" },
+    { k: "r", p: 4, label: "Reduce T \u2192 F" },
+    { k: "r", p: 5, label: "Reduce F \u2192 id" },
+    { k: "acc", label: "Accept" },
+    { k: "err", label: "Error" }
+  ];
+
+  let S = null;
+  function reset(input) {
+    S = { toks: input.split(/\s+/), i: 0, st: [0], out: [], done: false, tries: 0, ok: 0, asked: false, missed: false };
+    fbEl.hidden = true;
+    render();
+  }
+  function top() { return S.st[S.st.length - 1]; }
+  function look() { return S.toks[S.i] == null ? "$" : S.toks[S.i]; }
+  function cell() { return table[top()][look()]; }
+
+  function render() {
+    tapeEl.innerHTML = S.toks.map(function (t, i) {
+      return '<span class="tk' + (i < S.i ? " past" : i === S.i ? " now" : "") + '">' + esc(t) + "</span>";
+    }).join("");
+    stackEl.innerHTML = S.st.map(function (s, i) {
+      return '<span class="st' + (i === S.st.length - 1 ? " top" : "") + '">' + s + "</span>";
+    }).join("");
+    outEl.innerHTML = S.out.length
+      ? S.out.map(function (p, i) { return '<span class="rd">' + (i + 1) + ". " + esc(prodTxt(p)) + "</span>"; }).join("")
+      : '<span class="none">none yet</span>';
+    miniEl.innerHTML = tableHTML(S.done ? -1 : top(), S.done ? null : look(), true);
+    statEl.textContent = "stack height " + S.st.length + " · " + S.out.length + " reduction" + (S.out.length === 1 ? "" : "s");
+    scoreEl.textContent = S.tries ? "first try: " + S.ok + "/" + S.tries : "";
+    askEl.innerHTML = S.done ? "" : "State <b>" + top() + "</b>, lookahead <code>" + esc(look()) + "</code> — what does the cell say?";
+    choicesEl.querySelectorAll("button").forEach(function (b) { b.disabled = S.done; });
+  }
+
+  function apply(a) {
+    if (a.t === "s") { S.st.push(a.to); S.i++; }
+    else if (a.t === "r") {
+      const n = P[a.p][1].length;
+      S.st.length = S.st.length - n;
+      const g = trans[top()][P[a.p][0]];
+      S.st.push(g);
+      S.out.push(a.p);
+    } else if (a.t === "acc") { S.done = true; }
+    else if (a.t === "err") { S.done = true; }
+  }
+
+  function feedback(txt, ok) {
+    fbEl.hidden = false;
+    fbEl.className = "fb " + (ok ? "ok" : "no");
+    fbEl.innerHTML = txt;
+  }
+
+  function choose(act) {
+    if (S.done) return;
+    const c = cell();
+    const good = c ? (c.t === act.k && (c.t !== "r" || c.p === act.p)) : act.k === "err";
+    if (!S.asked) { S.tries++; S.asked = true; }
+    if (good) {
+      if (!S.missed) S.ok++;
+      S.missed = false; S.asked = false;
+      apply(c || { t: "err" });
+      const name = c ? (c.t === "s" ? "shift to state " + c.to : c.t === "r" ? "reduce by " + prodTxt(c.p) : c.t === "acc" ? "accept" : "error") : "error";
+      feedback("Right — " + name + ".", true);
+      render();
+      if (S.done) feedback(c && c.t === "acc" ? "Accepted. The stack holds <b>" + top() + "</b> and the lookahead is <code>$</code> — that is the acceptance proof the paper wants." : "No action in this cell: the string dies here. In a real compiler the error handler would skip the offending token (panic mode) and carry on.", c && c.t === "acc");
+    } else {
+      S.missed = true;
+      const truth = c ? "the cell says <b>" + cellTxt(c) + "</b> — " + (c.t === "s" ? "shift to state " + c.to : "reduce by " + prodTxt(c.p)) : "the cell is <b>empty</b> — no action, so the string is in error";
+      feedback("Not that one. For state " + top() + " on <code>" + esc(look()) + "</code>, " + truth + ".", false);
+    }
+  }
+
+  choicesEl.innerHTML = ACTIONS.map(function (a) {
+    return '<button class="ch" data-k="' + a.k + '" data-p="' + (a.p || 0) + '">' + a.label + "</button>";
+  }).join("");
+  choicesEl.addEventListener("click", function (e) {
+    const b = e.target.closest(".ch");
+    if (b) choose({ k: b.dataset.k, p: +b.dataset.p });
+  });
+  document.querySelectorAll(".preset").forEach(function (b) {
+    b.addEventListener("click", function () { reset(b.dataset["in"]); });
+  });
+  $("#pReset").addEventListener("click", function () { reset("id + id * id"); });
+  $("#pShow").addEventListener("click", function () {
+    if (S.done) return;
+    const c = cell() || { t: "err" };
+    apply(c);
+    S.asked = false;
+    feedback(c.t === "err" ? "No entry — error." : "Applied " + (c.t === "s" ? "shift " + c.to : c.t === "r" ? "reduce " + prodTxt(c.p) : "accept") + ".", true);
+    render();
+  });
+  $("#pAuto").addEventListener("click", function () {
+    if (S.auto) return;
+    S.auto = true;
+    (function step() {
+      if (!S || S.done) { if (S) S.auto = false; return; }
+      const c = cell() || { t: "err" };
+      apply(c);
+      render();
+      if (!S.done) setTimeout(step, 650);
+      else {
+        S.auto = false;
+        feedback(c.t === "acc"
+          ? "Accepted — the whole string reduced to E with the lookahead at <code>$</code>."
+          : "No action in that cell, so the string is in error. The error handler would skip the bad token and carry on.", c.t === "acc");
+      }
+    })();
+  });
+
+  reset("id + id * id");
+})();
+</script>
+</body>
+</html>
