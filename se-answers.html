@@ -737,7 +737,7 @@ function card(q) {
   const score = (a.logic || a.how)
     ? `<div class="score">${a.logic ? `<p><b>What is being tested.</b> ${esc(a.logic)}</p>` : ""}${a.how ? `<p><em>How to write it.</em> ${esc(a.how)}</p>` : ""}</div>`
     : "";
-  return `<article class="card" data-id="${q.id}">
+  return `<article class="card" id="${q.id}" data-id="${q.id}">
     <div class="row">
       <span class="tag">U${a.u || "?"}</span>
       <span class="tag m">${q.marks} marks</span>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<title>Predicted CDC paper · CSIT 6th Sem</title>
+<meta name="description" content="A ranked bet on the 12 compiler questions, each answered to the marks." />
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  .tonight{list-style:none;counter-reset:tn;margin:14px 0 26px;padding:0;display:grid;gap:9px;max-width:760px}
+  .tonight li{counter-increment:tn;display:grid;grid-template-columns:34px 58px 1fr;gap:10px;align-items:baseline;
+    padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+  .tonight li::before{content:counter(tn);font-variant-numeric:tabular-nums;font-weight:650;color:var(--acc);font-size:13px}
+  .tonight .tm{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .tonight b{font-weight:600}
+  @media (max-width:520px){.tonight li{grid-template-columns:26px 1fr}.tonight .tm{grid-column:2;order:-1;font-size:12px}}
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font:15.5px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:24px 20px 80px;
+    transition:background-color .25s ease,color .25s ease}
+  .wrap{max-width:900px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:600 13px/1 inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+    border-radius:9px;padding:9px 12px;cursor:pointer;min-height:36px;display:inline-flex;gap:6px;align-items:center}
+  button:hover{border-color:var(--line-hover)}
+  button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+  .lede{margin:18px 0 10px;color:var(--mut);font-size:14.5px;max-width:76ch;text-wrap:pretty}
+  .lede b{color:var(--txt);font-weight:600}
+  .honest{border:1px solid var(--warn);background:var(--panel2);border-radius:10px;
+    padding:12px 14px;font-size:13.5px;color:var(--txt);line-height:1.5;margin:0 0 22px}
+  .honest b{color:var(--warn)}
+  h2.grp{margin:30px 0 4px;font-size:17px;letter-spacing:-.01em}
+  h2.grp em{font-style:normal;color:var(--dim);font-weight:500;font-size:13px;margin-left:8px}
+  .gsum{margin:0 0 14px;color:var(--dim);font-size:13px}
+  .odds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0 0 8px}
+  .od{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}
+  .on{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ob{flex:none;width:84px;height:5px;background:var(--panel2);border-radius:3px;overflow:hidden}
+  .ob i{display:block;height:100%;background:var(--acc);opacity:.8}
+  .ov{flex:none;width:30px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px}
+  .oddsLab{margin:26px 0 10px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;
+    break-inside:avoid;page-break-inside:avoid}
+  .qh{display:flex;gap:8px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+  .qn{font:700 12px/1 ui-monospace,SFMono-Regular,monospace;background:var(--acc-weak);color:var(--acc);
+    border:1px solid var(--acc-line);border-radius:6px;padding:4px 7px}
+  .qm{font:600 11px/1 inherit;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+  .qg{margin-left:auto;font-size:11.5px;color:var(--dim)}
+  .q h2{font-size:16.5px;margin:0 0 10px;line-height:1.4;letter-spacing:-.01em;text-wrap:pretty}
+  .why{font-size:13px;color:var(--mut);margin:0 0 6px;background:var(--panel2);
+    border-left:2px solid var(--info);padding:8px 10px;border-radius:0 6px 6px 0;line-height:1.45}
+  .why b{color:var(--info);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-right:5px}
+  .plan{font-size:12.5px;color:var(--dim);margin:0 0 12px}
+  .plan b{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-right:5px}
+  .ans{font-size:14.8px;line-height:1.6;text-wrap:pretty}
+  .ans p{margin:0 0 9px}
+  .ans ul,.ans ol{margin:0 0 9px;padding-left:21px}
+  .ans li{margin:3px 0}
+  .ans b,.ans strong{font-weight:650}
+  .ans .h{display:inline-block;font-weight:650;margin:9px 0 3px}
+  .fig{margin:12px 0 6px}
+  .fig svg{width:100%;height:auto;max-height:300px;color:var(--txt)}
+  .fig figcaption{font-size:11.5px;color:var(--dim);margin-top:4px;text-align:center}
+  .twist{font-size:12.8px;color:var(--txt);background:var(--panel2);border-left:2px solid var(--warn);
+    border-radius:0 6px 6px 0;padding:8px 10px;margin:12px 0 0;line-height:1.45}
+  .twist b{color:var(--warn);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-right:5px}
+  .src{margin:8px 0 0;font-size:11.5px;color:var(--dim)}
+  body.tucked .ans,body.tucked .fig{display:none}
+  table.alts{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 4px}
+  table.alts th{text-align:left;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--dim);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.alts td{padding:7px 8px;border-bottom:1px solid var(--line);color:var(--mut)}
+  table.alts td.c{text-align:right;white-space:nowrap;color:var(--dim)}
+  table.alts code{font-size:12px;color:var(--acc)}
+  .skip{margin:26px 0 0;font-size:13px;color:var(--mut);background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.5}
+  .skip b{color:var(--txt)}
+  footer{margin:30px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);
+    font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:700px){
+    body{padding:18px 14px 60px}
+    h1{font-size:23px}
+    .odds{grid-template-columns:1fr}
+    .acts{width:100%;justify-content:flex-end}
+    .q{padding:14px}
+  }
+  @media print{
+    @page{size:A4;margin:12mm 11mm}
+    html,body{background:#fff;color:#000}
+    body{padding:0;font-size:9.6pt}
+    .wrap{max-width:none}
+    header.top{border-bottom:1px solid #bbb;padding-bottom:6px;margin-bottom:8px}
+    h1{font-size:16pt}
+    .acts,footer,.plan{display:none}
+    .lede{font-size:9pt;color:#333;margin:6px 0 8px}
+    .honest{font-size:8.6pt;padding:7px 8px;margin-bottom:10px;border-color:#b45309}
+    .oddsLab{display:none}
+    .odds{display:none}
+    h2.grp{font-size:11.5pt;margin:12px 0 4px}
+    .gsum{font-size:8.2pt;margin-bottom:6px}
+    .q{border:1px solid #d5d8d2;border-radius:6px;padding:7px 9px;margin-bottom:7px}
+    .q h2{font-size:10.2pt;margin-bottom:6px}
+    .why{font-size:8.2pt;padding:5px 6px;background:#f7f9fa;border-left:2px solid #0b6fa4}
+    .why b,.twist b{font-size:6.4pt}
+    .ans{font-size:9pt;line-height:1.42}
+    .fig svg{max-height:190px}
+    .twist{font-size:8.2pt;padding:5px 6px;background:#f7f7f4;border-left:2px solid #b45309}
+    .src{display:none}
+    body.tucked .ans,body.tucked .fig{display:block}
+    table.alts{font-size:8.4pt}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+</defs></svg>
+<div class="wrap">
+<header class="top">
+  <div>
+    <p class="eyebrow">CSIT 6th sem · CSC376 · Compiler Design and Construction</p>
+    <h1>Predicted CDC paper <span>— 12 questions, answered</span></h1>
+  </div>
+  <div class="acts">
+    <button type="button" id="hide" aria-pressed="false">Hide answers</button>
+    <button type="button" id="theme" aria-label="Toggle theme">
+      <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button type="button" onclick="window.print()">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>
+      Print
+    </button>
+  </div>
+</header>
+
+<p class="lede">The twelve slots below are the <b>highest-probability questions</b> across the eight CDC papers in the bank (92 questions). Three topics have been asked in <b>every single paper</b>: bottom-up parsing, lexical analysis and code optimisation. Those are your Group A.</p>
+
+<div class="honest"><b>Read this first.</b> This is a ranked bet from past papers, not a leak. The marks are not in guessing the wording — they are in the method. Every question here is solved by a procedure you can memorise: build the item sets, build the table, build the quadruples, draw the frame. Practise the procedure on one example tonight and the reworded version costs you nothing.</div>
+
+<p class="oddsLab">How often the topic has actually been asked, out of 8 papers</p>
+<div class="odds"><div class="od"><span class="on">Bottom-up parsing (SLR/LR)</span><span class="ob"><i style="width:100%"></i></span><span class="ov">8/8</span></div><div class="od"><span class="on">Lexical analysis & DFA</span><span class="ob"><i style="width:100%"></i></span><span class="ov">8/8</span></div><div class="od"><span class="on">Code optimisation</span><span class="ob"><i style="width:100%"></i></span><span class="ov">8/8</span></div><div class="od"><span class="on">Intermediate code</span><span class="ob"><i style="width:88%"></i></span><span class="ov">7/8</span></div><div class="od"><span class="on">Syntax-directed translation</span><span class="ob"><i style="width:88%"></i></span><span class="ov">7/8</span></div><div class="od"><span class="on">Top-down parsing</span><span class="ob"><i style="width:75%"></i></span><span class="ov">6/8</span></div><div class="od"><span class="on">Compiler phases</span><span class="ob"><i style="width:75%"></i></span><span class="ov">6/8</span></div><div class="od"><span class="on">Code generation</span><span class="ob"><i style="width:75%"></i></span><span class="ov">6/8</span></div><div class="od"><span class="on">Type checking</span><span class="ob"><i style="width:63%"></i></span><span class="ov">5/8</span></div><div class="od"><span class="on">Run-time environments</span><span class="ob"><i style="width:50%"></i></span><span class="ov">4/8</span></div><div class="od"><span class="on">FIRST / FOLLOW</span><span class="ob"><i style="width:50%"></i></span><span class="ov">4/8</span></div><div class="od"><span class="on">Symbol table</span><span class="ob"><i style="width:38%"></i></span><span class="ov">3/8</span></div></div>
+
+<h2 class="grp" style="margin-top:30px">Tonight, in this order</h2>
+<p class="gsum">Ninety minutes, five procedures. Each one is a skill you can rehearse on paper, not a passage to read.</p>
+<ol class="tonight">
+  <li><span class="tm">25 min</span><span>Write one SLR table by hand — <b>cdc-37</b>. Augment, item sets, ACTION / GOTO, then say where the conflict went.</span></li>
+  <li><span class="tm">20 min</span><span>One regex through NFA to DFA — <b>cdc-27</b> then <b>cdc-72</b>. Subset construction until the state table closes.</span></li>
+  <li><span class="tm">20 min</span><span>Three-address code and quadruples for one arithmetic statement — <b>cdc-89</b>. Then read <b>cdc-26</b> for backpatching.</span></li>
+  <li><span class="tm">15 min</span><span>Draw the activation record once from memory — <b>cdc-21</b> — and list the symbol-table structures — <b>cdc-20</b>.</span></li>
+  <li><span class="tm">10 min</span><span>Skim the phase diagram and the optimisation techniques — <b>cdc-16</b>, <b>cdc-56</b>. Two figures, no new ideas.</span></li>
+</ol>
+<p class="gsum" style="margin-top:-10px">Three hours instead of ninety minutes? Add FIRST/FOLLOW (<b>cdc-30</b>), the annotated parse tree (<b>cdc-53</b>), register allocation by graph colouring (<b>cdc-35</b>) and the codegen factors (<b>cdc-92</b>).</p>
+
+<h2 class="grp">Group A <em>3 questions · answer any two · 10 marks each</em></h2>
+<p class="gsum">Three of the three most frequent topics in the subject. Twenty of your sixty marks sit here.</p>
+<div id="paperA"></div>
+
+<h2 class="grp">Group B <em>9 questions · answer any eight · 5 marks each</em></h2>
+<p class="gsum">Nine given, eight answered — so you can drop the one you like least. Read all nine before you start writing.</p>
+<div id="paperB"></div>
+
+<h2 class="grp" style="margin-top:34px">If the paper swaps a question</h2>
+<p class="gsum">Same topic, different wording, or the neighbouring slot — the next most likely in each position.</p>
+<table class="alts">
+<tr><th>Card</th><th>Question</th><th style="text-align:right">Marks</th><th style="text-align:right">Last asked</th></tr>
+<tr><td><code>cdc-52</code></td><td>Construct the SLR parse table</td><td class="c">10</td><td class="c">2075</td></tr><tr><td><code>cdc-61</code></td><td>Construct the LR(1) parse table</td><td class="c">10</td><td class="c">2080</td></tr><tr><td><code>cdc-82</code></td><td>LR(0) vs LR(1), then the LR(1) table</td><td class="c">10</td><td class="c">2078</td></tr><tr><td><code>cdc-13</code></td><td>LR(0) vs SLR(1) vs LR(1), with failures</td><td class="c">10</td><td class="c">Model Set II</td></tr><tr><td><code>cdc-1</code></td><td>Important states, augmented RE, RE → DFA</td><td class="c">10</td><td class="c">2082</td></tr><tr><td><code>cdc-72</code></td><td>DFA for (ε + 0)*10</td><td class="c">10</td><td class="c">2076</td></tr><tr><td><code>cdc-27</code></td><td>RE → NFA by Thompson's construction</td><td class="c">10</td><td class="c">Model Set I</td></tr><tr><td><code>cdc-40</code></td><td>Phases of a compiler in brief</td><td class="c">5</td><td class="c">2081</td></tr><tr><td><code>cdc-32</code></td><td>Advantages of 3AC; quadruples and triples</td><td class="c">5</td><td class="c">Model Set I</td></tr><tr><td><code>cdc-26</code></td><td>Backpatching, with 3AC for a boolean expr</td><td class="c">10</td><td class="c">Model Set I</td></tr><tr><td><code>cdc-53</code></td><td>SDD + annotated parse tree for (5*3+2)*5</td><td class="c">10</td><td class="c">2075</td></tr><tr><td><code>cdc-15</code></td><td>S-attributed vs L-attributed definitions</td><td class="c">10</td><td class="c">Model Set II</td></tr><tr><td><code>cdc-23</code></td><td>Flow graph and basic blocks</td><td class="c">5</td><td class="c">Model Set II</td></tr><tr><td><code>cdc-22</code></td><td>Peephole optimisation techniques</td><td class="c">5</td><td class="c">Model Set II</td></tr><tr><td><code>cdc-35</code></td><td>Register allocation by graph colouring</td><td class="c">5</td><td class="c">Model Set I</td></tr><tr><td><code>cdc-54</code></td><td>Static vs dynamic type checking</td><td class="c">10</td><td class="c">2075</td></tr><tr><td><code>cdc-57</code></td><td>Activation record, caller and callee duties</td><td class="c">10</td><td class="c">2075</td></tr><tr><td><code>cdc-73</code></td><td>Shift-reduce parsing of (x+x)*a</td><td class="c">10</td><td class="c">2076</td></tr><tr><td><code>cdc-19</code></td><td>Operator-precedence relations</td><td class="c">5</td><td class="c">Model Set II</td></tr><tr><td><code>cdc-17</code></td><td>Macro vs procedure, macro expansion</td><td class="c">5</td><td class="c">Model Set II</td></tr>
+</table>
+
+<p class="skip"><b>What I would not spend the night on:</b> macros (Model Set II only), operator-precedence relations (Model Set II only), the error handler (2076 only) and the dangling-else ambiguity question (Model Set I only). They are all answered in the bank if the paper surprises you — but with bottom-up parsing, lexical analysis and optimisation accounting for 260 of the 695 marks, that is where an hour buys the most.</p>
+
+<footer>
+  <span>Built from 8 papers · 92 questions · 17 topics · answers from <code>data/answers.js</code></span>
+  <span><a href="./cdc-answers.html">CDC answer bank</a> · <a href="./cram.html">Last minute</a></span>
+</footer>
+</div>
+
+<noscript><p style="padding:20px">This page needs JavaScript to render the answers.</p></noscript>
+<script src="./data/qbank.js"></script>
+<script src="./data/answers.js"></script>
+<script>
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* ---------------- figure primitives ---------------- */
+const TX = (x, y, s, o = {}) =>
+  `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-size="${o.size || 11.5}"` +
+  ` font-weight="${o.w || 500}" fill="currentColor" fill-opacity="${o.op == null ? .95 : o.op}">${esc(s)}</text>`;
+const BX = (x, y, w, h, o = {}) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx == null ? 7 : o.rx}" fill="${o.fill || "none"}"` +
+  ` stroke="currentColor" stroke-opacity="${o.op == null ? .45 : o.op}" stroke-width="${o.sw || 1.2}"` +
+  `${o.dash ? ' stroke-dasharray="5 4"' : ""}/>`;
+const LN = (x1, y1, x2, y2, o = {}) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor"` +
+  ` stroke-opacity="${o.op == null ? .45 : o.op}" stroke-width="${o.sw || 1.2}"` +
+  `${o.dash ? ' stroke-dasharray="5 4"' : ""}${o.arrow ? ' marker-end="url(#ah)"' : ""}/>`;
+const EL = (cx, cy, rx, ry, o = {}) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${o.fill || "none"}" stroke="currentColor"` +
+  ` stroke-opacity=".45" stroke-width="1.2"/>`;
+const FIG = (w, h, inner, cap) =>
+  `<figure class="fig"><svg viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img" aria-label="${esc(cap)}">${inner}</svg>` +
+  `<figcaption>${esc(cap)}</figcaption></figure>`;
+
+function actor(x, y, name, flip) {
+  const s = flip ? -1 : 1;
+  return `<g stroke="currentColor" stroke-opacity=".6" stroke-width="1.3" fill="none">
+    <circle cx="${x}" cy="${y - 14}" r="6.5"/>
+    <path d="M${x} ${y - 7.5}v13M${x - 8} ${y - 1}h16M${x} ${y + 5.5}l${-6 * s} 9M${x} ${y + 5.5}l${6 * s} 9"/>
+  </g>${TX(x, y + 30, name, { size: 11 })}`;
+}
+
+/* ---------------- figure library ---------------- */
+
+
+const CDC_FIGS = {};
+CDC_FIGS.phases = () => {
+  const W = 720, H = 268, bw = 190, bh = 46, r1 = 34, r2 = 152;
+  const xs = [16, 265, 514];
+  let g = "";
+  const l1 = ["Lexical analysis", "Syntax analysis", "Semantic analysis"];
+  const l2 = ["Intermediate code", "Code optimisation", "Code generation"];
+  l1.forEach((l, i) => { g += BX(xs[i], r1, bw, bh); g += TX(xs[i] + bw / 2, r1 + 28, l, { size: 11.5, w: 550 }); });
+  l2.forEach((l, i) => { g += BX(xs[2 - i], r2, bw, bh); g += TX(xs[2 - i] + bw / 2, r2 + 28, l, { size: 11.5, w: 550 }); });
+  g += LN(xs[0] + bw, r1 + bh / 2, xs[1], r1 + bh / 2, { arrow: true, op: .5 });
+  g += LN(xs[1] + bw, r1 + bh / 2, xs[2], r1 + bh / 2, { arrow: true, op: .5 });
+  const cx = xs[2] + bw / 2;
+  g += LN(cx, r1 + bh, cx, r2, { arrow: true, op: .5 });
+  g += LN(xs[2], r2 + bh / 2, xs[1] + bw, r2 + bh / 2, { arrow: true, op: .5 });
+  g += LN(xs[1], r2 + bh / 2, xs[0] + bw, r2 + bh / 2, { arrow: true, op: .5 });
+  g += TX(xs[0] + bw / 2, r1 - 9, "source program", { size: 10, op: .6 });
+  g += TX(xs[0] + bw / 2, r2 + bh + 18, "target code", { size: 10, op: .6 });
+  g += BX(16, r1 + bh + 14, 200, 36, { dash: true });
+  g += TX(116, r1 + bh + 37, "symbol table · error handler", { size: 9.6, op: .7 });
+  return FIG(W, H, g, "Six phases — each hands its output to the next; symbol table and error handler are shared");
+};
+CDC_FIGS.actrec = () => {
+  const W = 430, H = 300, x = 110, w = 250, h = 27, gap = 6, top = 22;
+  const rows = ["Return value", "Actual parameters", "Control link (saved FP)", "Access link", "Saved machine state", "Local data", "Temporaries"];
+  let g = "";
+  rows.forEach((r, i) => {
+    const y = top + i * (h + gap);
+    g += BX(x, y, w, h, { rx: 4 });
+    g += TX(x + w / 2, y + h / 2 + 4, r, { size: 10.8, w: 500 });
+  });
+  const y0 = top + h / 2, y1 = top + rows.length * (h + gap) - gap - h / 2;
+  g += LN(78, y1 + 8, 78, y0 - 8, { arrow: true, op: .45 });
+  g += TX(78, y0 - 14, "high", { size: 9.4, op: .55 });
+  g += TX(78, y1 + 24, "low", { size: 9.4, op: .55 });
+  g += TX(110 + 125, top - 8, "one frame per call, pushed on the run-time stack", { size: 9.6, op: .55 });
+  return FIG(W, H, g, "Activation record — one per invocation, pushed on the run-time stack");
+};
+
+/* ---------------- answer formatting ---------------- */
+function formatAnswer(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  let html = "", list = null;
+  const close = () => { if (list) { html += "</" + list + ">"; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { close(); continue; }
+    const bullet = line.match(/^[•\-–]\s*(.+)$/);
+    const num = line.match(/^(\d+)[.)]\s+(.+)$/);
+    const head = line.match(/^([A-Z][A-Za-z0-9 ()/&,'\-]{2,40}):$/);
+    if (bullet) {
+      if (list !== "ul") { close(); html += "<ul>"; list = "ul"; }
+      html += "<li>" + inline(bullet[1]) + "</li>";
+    } else if (num) {
+      if (list !== "ol") { close(); html += "<ol>"; list = "ol"; }
+      html += "<li>" + inline(num[2]) + "</li>";
+    } else if (head) {
+      close(); html += `<span class="h">${esc(head[1])}</span>`;
+    } else {
+      close(); html += "<p>" + inline(line) + "</p>";
+    }
+  }
+  close();
+  return html;
+}
+function inline(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+
+
+var PRED = [{"id":"cdc-37","g":"A","n":1,"fig":"","t":"Give an example of a reduce-reduce conflict. Construct the SLR parsing table for the grammar given below.","why":"Bottom-up parsing appears in 8 of 8 papers — 105 marks, the single largest block in the subject. A parse-table construction has been set every year.","twist":"If it says LR(1) or LALR instead of SLR, same method with lookahead sets; the conflict paragraph changes, the table layout does not."},{"id":"cdc-50","g":"A","n":2,"fig":"","t":"List the major tasks carried out in the lexical analysis phase. Convert the given NFA to a DFA.","why":"Lexical analysis and DFA construction: 8 of 8 papers, 90 marks. Every paper asks for one automaton conversion.","twist":"If it gives a regular expression rather than an NFA, run Thompson's construction first, then subset construction — and name the important states and followpos."},{"id":"cdc-56","g":"A","n":3,"fig":"","t":"Define code optimization. Discuss any three code optimization techniques with examples.","why":"Code optimisation: 8 of 8 papers. The wording alternates between 'any three techniques' and 'loop optimisation'.","twist":"If it names loop optimisation, give the three loop techniques (code motion, strength reduction, unrolling) with the same example style."},{"id":"cdc-30","g":"B","n":4,"fig":"","t":"Compute FIRST and FOLLOW for all non-terminals of the given grammar.","why":"FIRST/FOLLOW in 4 of 8 papers, always as a 5-mark computation.","twist":"If the grammar has nullable non-terminals, say so explicitly — that is where most of the marks are lost."},{"id":"cdc-28","g":"B","n":5,"fig":"","t":"What is recursive descent parsing? Write a recursive descent parser for the given grammar.","why":"Top-down parsing in 6 of 8 papers.","twist":"If it asks for an LL(1) table instead, remove left recursion first, then build the table."},{"id":"cdc-67","g":"B","n":6,"fig":"","t":"Describe syntax-directed translation with an example.","why":"Syntax-directed translation in 7 of 8 papers, 65 marks.","twist":"If it asks for S-attributed vs L-attributed, keep the example and add the inherited-attribute comparison."},{"id":"cdc-16","g":"B","n":7,"fig":"phases","t":"Draw the detailed block diagram of a compiler showing all phases, with the input and output of each phase. Explain.","why":"Compiler phases in 6 of 8 papers — the cheapest five marks on the paper.","twist":"If it says 'phases in brief' with no diagram asked, still draw the row of boxes; it carries two marks."},{"id":"cdc-89","g":"B","n":8,"fig":"","t":"Define three-address code. Write down the quadruples for a = -b * (c + d) / e.","why":"Intermediate code in 7 of 8 papers, 75 marks.","twist":"If it asks for triples or indirect triples, same operands, different table layout — one extra column each."},{"id":"cdc-21","g":"B","n":9,"fig":"actrec","t":"Draw and explain the complete structure of an activation record with all its components.","why":"Run-time environments in 4 of 8 papers; the activation-record drawing is the usual 5-mark.","twist":"If it asks for caller and callee responsibilities, keep the frame and add the two lists beside it."},{"id":"cdc-20","g":"B","n":10,"fig":"","t":"What is a symbol table? Compare the different data structures used to implement it.","why":"Symbol table in 3 of 8 papers, always as a 5-mark.","twist":"If it asks for typical entries instead, list name, type, kind, scope, offset and size, one line each."},{"id":"cdc-92","g":"B","n":11,"fig":"","t":"Discuss the factors affecting target code generation.","why":"Code generation in 6 of 8 papers.","twist":"If it asks for register allocation, that is graph colouring — a different 5-mark answer, card cdc-35."},{"id":"cdc-12","g":"B","n":12,"fig":"","t":"Why do we need to check types? Distinguish between a DAG and a syntax tree.","why":"Type checking in 5 of 8 papers.","twist":"If it asks static vs dynamic checking, keep the first half and swap the second for the two-column comparison."}];
+var Q = {}; (window.QBANK || []).forEach(function (q) { if (q.s === "cdc") Q[q.id] = q; });
+var A = window.ANSWERS || {};
+function plan(t, m) {
+  var s = t.toLowerCase();
+  if (/slr|lr\(1\)|parse table|item set/.test(s)) return "augment grammar 1 · item sets 3 · table 4 · conflict note 1 · acceptance demo 1";
+  if (/nfa|dfa|automaton|lexical/.test(s)) return "task list 2 · construction 3 · state table 3 · minimisation or note 2";
+  if (/optimi/.test(s)) return "definition 1 · three techniques 6 · one example each 2 · effect 1";
+  if (/first|follow/.test(s)) return "FIRST sets 2 · FOLLOW sets 2 · nullability note 1";
+  if (m >= 10) return "definition 1 · method 5 · worked example 2 · limitation 1 · judgement 1";
+  return "definition 1 · three points 3 · example 1";
+}
+function card(p) {
+  var q = Q[p.id] || { q: "" };
+  var a = (A[p.id] || {}).ans || "";
+  var marks = p.g === "A" ? 10 : 5;
+  var fig = (p.fig && CDC_FIGS[p.fig]) ? CDC_FIGS[p.fig]() : "";
+  var h = "";
+  h += '<article class="q" id="q' + p.n + '">';
+  h += '<div class="qh"><span class="qn">Q' + p.n + '</span><span class="qm">' + marks + ' marks</span><span class="qg">Group ' + p.g + '</span></div>';
+  h += '<h2>' + esc(p.t) + '</h2>';
+  h += '<p class="why"><b>Why this one</b>' + esc(p.why) + '</p>';
+  h += '<p class="plan"><b>Mark plan</b> ' + plan(p.t, marks) + '</p>';
+  h += '<div class="ans">' + formatAnswer(a) + '</div>';
+  h += fig;
+  h += '<p class="twist"><b>If they twist it</b>' + esc(p.twist) + '</p>';
+  h += '<p class="src">source card: <a href="./cdc-answers.html#' + p.id + '">' + p.id + '</a> · <a href="./cdc-answers.html">CDC answers</a></p>';
+  h += '</article>';
+  return h;
+}
+var A_ = PRED.filter(function (p) { return p.g === "A"; });
+var B_ = PRED.filter(function (p) { return p.g === "B"; });
+document.getElementById("paperA").innerHTML = A_.map(card).join("");
+document.getElementById("paperB").innerHTML = B_.map(card).join("");
+document.getElementById("hide").addEventListener("click", function () {
+  var on = document.body.classList.toggle("tucked");
+  this.setAttribute("aria-pressed", on ? "true" : "false");
+  this.textContent = on ? "Show answers" : "Hide answers";
+});
+document.getElementById("theme").addEventListener("click", function () {
+  var cur = document.documentElement.getAttribute("data-theme");
+  var next = cur === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("csit6.theme", next); } catch (e) {}
+});
+</script>
+</body>
+</html>
