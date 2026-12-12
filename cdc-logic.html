@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CSIT 6" />
+<title>CDC logic · why each question exists</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+    --r:14px;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:26px 20px 80px;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .eyebrow{margin:0 0 6px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:29px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,.ghost{
+    font:600 13.5px/1 inherit;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  }
+  button:hover,.ghost:hover{border-color:var(--line-hover);text-decoration:none}
+  button[aria-pressed="true"]{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+
+  .lede{max-width:70ch;color:var(--mut);font-size:15px;line-height:1.6;margin:14px 0 0}
+
+  /* how to use */
+  .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0}
+  .how div{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:11px 13px}
+  .how b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+  .how p{margin:0;font-size:13.4px;line-height:1.5;color:var(--mut)}
+
+  /* sticky control bar */
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;
+    border-bottom:1px solid var(--line);margin:18px 0 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .uchips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px;scrollbar-width:thin}
+  .uchips button{font-size:12.5px;padding:7px 11px;min-height:32px;white-space:nowrap;color:var(--mut)}
+  .uchips button[aria-pressed="true"]{color:var(--acc)}
+  .search{flex:1 1 240px}
+  .search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    color:var(--txt);font:14px/1.4 inherit;padding:9px 12px;min-height:38px}
+  .search input::placeholder{color:var(--dim)}
+  .prog{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;margin-left:auto}
+  .prog b{color:var(--acc);font-weight:650}
+
+  /* unit block */
+  .ub{margin:26px 0 0}
+  .ub>h2{position:sticky;top:96px;z-index:6;margin:0;padding:10px 0 9px;background:var(--bg);
+    border-bottom:1px solid var(--line);font-size:16.5px;letter-spacing:-.01em;
+    display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+  .ub>h2 .w{color:var(--dim);font-weight:500;font-size:12.5px}
+  .ub>h2 .rk{margin-left:auto;font-size:11.5px;color:var(--dim);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+
+  .model{border:1px solid var(--line);border-left:3px solid var(--acc-line);border-radius:0 12px 12px 0;
+    background:var(--panel);padding:14px 16px;margin:14px 0 6px}
+  .model .hook{margin:0 0 8px;font-size:13.4px;color:var(--dim);font-style:italic;line-height:1.5}
+  .model .one{margin:0;font-size:15.5px;line-height:1.55;color:var(--txt);font-weight:550}
+  .model details{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+  .model summary{cursor:pointer;font-size:12.5px;color:var(--mut);font-weight:600;list-style:none;display:inline-flex;gap:6px;align-items:center}
+  .model summary::-webkit-details-marker{display:none}
+  .model summary::before{content:"▸";color:var(--dim);font-size:10px}
+  .model details[open] summary::before{content:"▾"}
+  .model details p{margin:8px 0 0;font-size:13.8px;line-height:1.62;color:var(--mut);max-width:76ch}
+  .gate p{margin:8px 0 0}
+  .gate .gq{font-weight:600;color:var(--txt);font-size:14px}
+  .gate .ga{font-size:13.8px;color:var(--mut);line-height:1.6}
+  .keys{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 0}
+  .keys span{font-size:11.8px;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--mut)}
+
+  /* question cards */
+  .qlist{margin:10px 0 0}
+  .q{border:1px solid var(--line);border-radius:11px;background:var(--panel);margin:0 0 8px;overflow:hidden;scroll-margin-top:110px}
+  .q[hidden]{display:none}
+  .q.solid{border-color:var(--acc-line);background:var(--panel)}
+  .qh{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;
+    padding:12px 13px;cursor:pointer;font:inherit;color:var(--txt);min-height:0;border-radius:0}
+  .qh:hover{background:var(--panel2)}
+  .qm{flex:0 0 auto;font:650 11.5px/1 inherit;padding:4px 7px;border-radius:6px;
+    background:var(--acc-weak);color:var(--acc);border:1px solid var(--acc-line);margin-top:2px}
+  .qt{flex:1 1 auto;font-size:14.6px;line-height:1.45;font-weight:550}
+  .qy{flex:0 0 auto;font-size:11.5px;color:var(--dim);margin-top:4px;white-space:nowrap}
+  .qa{padding:0 14px 13px;border-top:1px solid var(--line)}
+  .lbl{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);font-weight:650;margin:11px 0 5px}
+  .why p{margin:0;font-size:13.9px;line-height:1.6;color:var(--mut);max-width:74ch}
+  .howto{margin:0;font-size:13.9px;line-height:1.6;color:var(--mut);max-width:74ch}
+  .sk ol{margin:0;padding-left:20px;font-size:14px;line-height:1.62;color:var(--txt)}
+  .sk li{margin:2px 0}
+  .qact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .qact .solid{font-size:12.5px;padding:6px 10px;min-height:0}
+  .q.solid .solid{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  .qact a{font-size:12.5px}
+
+  footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+
+  /* drill */
+  .drill{position:fixed;inset:0;z-index:50;background:rgba(4,6,9,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+  .drill[hidden]{display:none}
+  .dpanel{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;
+    max-height:90vh;overflow:auto;padding:18px 20px 20px}
+  .dhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .dhead .n{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .dhead .x{margin-left:auto;font-size:12px;padding:5px 9px;min-height:0}
+  .dmeta{margin:0 0 7px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  .dq{margin:0;font-size:17px;line-height:1.5;font-weight:600;text-wrap:pretty}
+  #dreveal{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+  #dsk{margin:0;padding-left:20px;font-size:14.4px;line-height:1.65}
+  .dacts{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .dacts button{padding:9px 14px}
+  .dacts .ok{border-color:var(--acc-line);color:var(--acc)}
+  .dacts .no{border-color:#5a3030;color:var(--bad)}
+  .dend{margin-top:12px;font-size:14px;line-height:1.6;color:var(--mut)}
+  .dend b{color:var(--txt)}
+
+  @media (max-width:760px){
+    body{padding:18px 14px 70px}
+    h1{font-size:24px}
+    .how{grid-template-columns:minmax(0,1fr)}
+    .bar{position:static}
+    .ub>h2{position:static;font-size:15.5px}
+    .q{scroll-margin-top:170px}
+    .qt{font-size:14px}
+    .qy{display:none}
+    .dpanel{padding:15px}
+    .dq{font-size:15.5px}
+  }
+  @media print{
+    .bar,.acts,.qact,.how,.drill{display:none}
+    .qa{display:block!important}
+    .q{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">CSC376 · Compiler Design and Construction · all 92</p>
+      <h1>Why each question <span>exists</span></h1>
+    </div>
+    <div class="acts">
+      <a class="ghost" href="cdc-predict.html">Paper</a>
+      <a class="ghost" href="cdc-answers.html">Answers</a>
+      <a class="ghost" href="cdc-lab.html">Lab</a>
+      <a class="ghost" href="index.html">Center</a>
+      <button id="theme" aria-label="Toggle light and dark mode" title="Toggle light / dark">
+        <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="lede">The answer bank is what you write. This page is <b>why</b> it is being asked and the <b>four bullets</b> that carry the marks — one model per unit, then every question reduced to its skeleton. Nothing here is new content: it is the same 92 answers, stripped to what your hand has to produce.</p>
+
+  <div class="how">
+    <div><b>1 · Learn the unit, 10 min</b><p>Read the model and the six key terms for one unit. Answer the gate question out loud before you open it.</p></div>
+    <div><b>2 · Walk the questions, 20 min</b><p>Open a question, read <em>why</em>, then say the skeleton from memory. Open it to check. Mark the ones you could not.</p></div>
+    <div><b>3 · Drill 10, 10 min</b><p>The drill takes 10 questions from whatever is on screen. Space reveals, 1 and 2 grade. Shaky ones come back.</p></div>
+  </div>
+
+  <div class="bar">
+    <div class="uchips" id="uchips" role="group" aria-label="Filter by unit"></div>
+    <div class="search"><input id="q" type="search" placeholder="Search 92 questions, e.g. SLR, activation, peephole…" aria-label="Search questions" /></div>
+    <button id="shaky" aria-pressed="false">Shaky only</button>
+    <button id="drillBtn">Drill 10</button>
+    <span class="prog" id="prog"></span>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    <span id="foot"></span>
+    <span><a href="cdc-answers.html">Full answers</a> · <a href="cdc-predict.html">Predicted paper</a> · <a href="cdc-lab.html">Chapter lab</a> · <a href="cram.html">Last minute</a></span>
+  </footer>
+</div>
+
+<div class="drill" id="drill" hidden>
+  <div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dq">
+    <div class="dhead">
+      <span class="n" id="dcount"></span>
+      <button class="x" id="dclose">Esc</button>
+    </div>
+    <p class="dmeta" id="dmeta"></p>
+    <p class="dq" id="dq"></p>
+    <div id="dreveal" hidden>
+      <span class="lbl">Skeleton — say it, then check</span>
+      <ol id="dsk"></ol>
+    </div>
+    <div class="dacts" id="dacts">
+      <button id="dshow">Show skeleton <span style="color:var(--dim)">space</span></button>
+      <button class="ok" id="dok" hidden>Got it <span style="color:var(--dim)">1</span></button>
+      <button class="no" id="dno" hidden>Not yet <span style="color:var(--dim)">2</span></button>
+    </div>
+    <div class="dend" id="dend" hidden></div>
+  </div>
+</div>
+
+<script src="data/qbank.js"></script>
+<script src="data/answers.js"></script>
+<script src="data/sure.js"></script>
+<script src="data/repeats.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // prose arrows, so the skeletons read the way you would write them
+  const clean = (s) => esc(String(s == null ? "" : s).replace(/->/g, "\u2192"));
+
+  const U = {};
+  (window.SURE && SURE.subjects && SURE.subjects.cdc ? SURE.subjects.cdc.units : []).forEach(function (u) { U[u.n] = u; });
+
+  const REP = {};
+  (window.REPEATS || []).forEach(function (r) {
+    if (r.s !== "cdc") return;
+    (r.ids || []).forEach(function (id) { REP[id] = Math.max(REP[id] || 0, r.count || 0); });
+  });
+
+  const ITEMS = (window.QBANK || [])
+    .filter(function (q) { return q.s === "cdc" && window.ANSWERS && ANSWERS[q.id]; })
+    .map(function (q) {
+      const a = ANSWERS[q.id];
+      return {
+        id: q.id, u: a.u, q: q.q, y: (q.y || "").replace(/^CDC /, ""), marks: q.marks,
+        why: a.logic || "", skel: a.skel || [], how: a.how || "", rep: REP[q.id] || 0
+      };
+    });
+
+  const UNITS = Object.keys(U).map(Number).sort(function (a, b) { return (U[a].rank || 99) - (U[b].rank || 99); });
+
+  /* ---------- state ---------- */
+  const KEY = "csit6.cdc.solid";
+  let solid = new Set();
+  try { solid = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { solid = new Set(); }
+  const save = function () {
+    try { localStorage.setItem(KEY, JSON.stringify([...solid])); } catch (e) {}
+  };
+  const state = { unit: "all", q: "", shaky: false };
+
+  /* ---------- render ---------- */
+  const list = document.getElementById("list");
+  const byUnit = {};
+  ITEMS.forEach(function (it) { (byUnit[it.u] = byUnit[it.u] || []).push(it); });
+
+  function qCard(it) {
+    const sk = it.skel.map(function (s) { return "<li>" + clean(s) + "</li>"; }).join("");
+    return '<article class="q' + (solid.has(it.id) ? " solid" : "") + '" id="' + it.id + '" data-id="' + it.id + '" data-u="' + it.u + '">' +
+      '<button class="qh" aria-expanded="false" aria-controls="a-' + it.id + '">' +
+        '<span class="qm">' + it.marks + "</span>" +
+        '<span class="qt">' + esc(it.q) + "</span>" +
+        '<span class="qy">' + esc(it.y.replace(/Question Bank /, "").replace("Model Set ", "M")) + (it.rep > 1 ? " · ×" + it.rep : "") + "</span>" +
+      "</button>" +
+      '<div class="qa" id="a-' + it.id + '" hidden>' +
+        '<span class="lbl">Why it exists</span><div class="why"><p>' + clean(it.why) + "</p></div>" +
+        '<span class="lbl">What to write, in order</span><div class="sk"><ol>' + sk + "</ol></div>" +
+        (it.how ? '<span class="lbl">How to attack it</span><p class="howto">' + clean(it.how) + "</p>" : "") +
+        '<div class="qact">' +
+          '<button class="solid" aria-pressed="' + (solid.has(it.id) ? "true" : "false") + '">' + (solid.has(it.id) ? "Solid ✓" : "I can write this") + "</button>" +
+          '<a href="cdc-answers.html#' + it.id + '">Full answer →</a>' +
+        "</div>" +
+      "</div></article>";
+  }
+
+  function unitBlock(n) {
+    const u = U[n] || { name: "Unit " + n, m: 0, share: 0, q: 0, rank: 99 };
+    const items = (byUnit[n] || []).slice().sort(function (a, b) { return b.marks - a.marks || b.rep - a.rep; });
+    if (!items.length) return "";
+    const keys = (u.keys || []).map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("");
+    return '<section class="ub" data-u="' + n + '">' +
+      "<h2>Unit " + n + " · " + esc(u.name) + '<span class="w">' + u.m + " marks · " + u.share + "% · " + items.length + " questions</span>" +
+        '<span class="rk">rank ' + (u.rank || "—") + "</span></h2>" +
+      '<div class="model">' +
+        '<p class="hook">' + clean(u.hook || "") + "</p>" +
+        '<p class="one">' + clean(u.one || u.idea || "") + "</p>" +
+        (u.idea ? '<details><summary>The long version</summary><p>' + clean(u.idea) + "</p></details>" : "") +
+        (u.gate ? '<details class="gate"><summary>Gate — answer this in one breath</summary>' +
+          '<p class="gq">' + clean(u.gate.q) + "</p><p class=\"ga\">" + clean(u.gate.a) + "</p></details>" : "") +
+        (keys ? '<div class="keys">' + keys + "</div>" : "") +
+      "</div>" +
+      '<div class="qlist">' + items.map(qCard).join("") + "</div>" +
+    "</section>";
+  }
+
+  list.innerHTML = UNITS.map(unitBlock).join("");
+
+  /* chips */
+  const chips = document.getElementById("uchips");
+  const marksOf = function (n) { return U[n] ? U[n].m : 0; };
+  chips.innerHTML = '<button data-u="all" aria-pressed="true">All · ' + ITEMS.length + "</button>" +
+    UNITS.map(function (n) {
+      return '<button data-u="' + n + '" aria-pressed="false">U' + n + " · " + marksOf(n) + "m</button>";
+    }).join("");
+  chips.addEventListener("click", function (e) {
+    const b = e.target.closest("button[data-u]");
+    if (!b) return;
+    state.unit = b.dataset.u;
+    [...chips.querySelectorAll("button")].forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    apply();
+  });
+
+  /* accordion + solid */
+  list.addEventListener("click", function (e) {
+    const s = e.target.closest("button.solid");
+    if (s) {
+      const card = s.closest(".q");
+      const id = card.dataset.id;
+      if (solid.has(id)) solid.delete(id); else solid.add(id);
+      save();
+      card.classList.toggle("solid", solid.has(id));
+      s.setAttribute("aria-pressed", String(solid.has(id)));
+      s.textContent = solid.has(id) ? "Solid ✓" : "I can write this";
+      paintProg();
+      return;
+    }
+    const h = e.target.closest(".qh");
+    if (!h) return;
+    const card = h.closest(".q");
+    const body = card.querySelector(".qa");
+    const open = h.getAttribute("aria-expanded") === "true";
+    h.setAttribute("aria-expanded", String(!open));
+    body.hidden = open;
+  });
+
+  /* search + filters */
+  const qEl = document.getElementById("q");
+  const shakyBtn = document.getElementById("shaky");
+  function apply() {
+    const needle = state.q.trim().toLowerCase();
+    let shown = 0;
+    [...list.querySelectorAll(".ub")].forEach(function (ub) {
+      const n = ub.dataset.u;
+      let any = 0;
+      [...ub.querySelectorAll(".q")].forEach(function (card) {
+        const it = ITEMS.find(function (x) { return x.id === card.dataset.id; });
+        const hay = (it.q + " " + it.why + " " + it.skel.join(" ")).toLowerCase();
+        let ok = true;
+        if (state.unit !== "all" && n !== state.unit) ok = false;
+        if (ok && needle && hay.indexOf(needle) === -1) ok = false;
+        if (ok && state.shaky && solid.has(it.id)) ok = false;
+        card.hidden = !ok;
+        if (ok) { any++; shown++; }
+      });
+      ub.hidden = any === 0;
+    });
+    document.getElementById("prog").innerHTML = "<b>" + solid.size + "</b> / " + ITEMS.length + " solid" + (shown !== ITEMS.length ? " · " + shown + " showing" : "");
+    document.getElementById("drillBtn").disabled = shown === 0;
+  }
+  qEl.addEventListener("input", function (e) { state.q = e.target.value; apply(); });
+  shakyBtn.addEventListener("click", function () {
+    state.shaky = !state.shaky;
+    shakyBtn.setAttribute("aria-pressed", String(state.shaky));
+    apply();
+  });
+
+  function paintProg() {
+    document.getElementById("prog").innerHTML = "<b>" + solid.size + "</b> / " + ITEMS.length + " solid";
+  }
+
+  /* theme */
+  document.getElementById("theme").addEventListener("click", function () {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("csit6.theme", next); } catch (e) {}
+  });
+
+  document.getElementById("foot").textContent =
+    ITEMS.length + " questions · " + UNITS.length + " units · built from the answer bank";
+
+  /* ---------- drill ---------- */
+  const drillEl = document.getElementById("drill");
+  const dq = document.getElementById("dq"), dmeta = document.getElementById("dmeta"),
+    dcount = document.getElementById("dcount"), dskEl = document.getElementById("dsk"),
+    dreveal = document.getElementById("dreveal"), dok = document.getElementById("dok"),
+    dno = document.getElementById("dno"), dshow = document.getElementById("dshow"),
+    dend = document.getElementById("dend"), dacts = document.getElementById("dacts");
+  let D = null;
+
+  function visibleIds() {
+    return [...list.querySelectorAll(".q")].filter(function (c) { return !c.hidden && !c.closest(".ub").hidden; })
+      .map(function (c) { return c.dataset.id; });
+  }
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function openDrill() {
+    const ids = shuffle(visibleIds()).slice(0, 10);
+    if (!ids.length) return;
+    D = { ids: ids, i: 0, right: 0, wrong: [], shown: false };
+    drillEl.hidden = false;
+    document.body.style.overflow = "hidden";
+    paintDrill();
+  }
+
+  function closeDrill() {
+    drillEl.hidden = true;
+    document.body.style.overflow = "";
+    D = null;
+  }
+
+  function findItem(id) { return ITEMS.find(function (x) { return x.id === id; }); }
+
+  function paintDrill() {
+    const it = findItem(D.ids[D.i]);
+    dcount.textContent = (D.i + 1) + " / " + D.ids.length;
+    dmeta.textContent = "Unit " + it.u + " · " + it.marks + " marks · " + it.y;
+    dq.textContent = it.q;
+    dskEl.innerHTML = it.skel.map(function (s) { return "<li>" + clean(s) + "</li>"; }).join("");
+    dreveal.hidden = true;
+    dshow.hidden = false;
+    dok.hidden = true;
+    dno.hidden = true;
+    dend.hidden = true;
+    dacts.hidden = false;
+    D.shown = false;
+  }
+
+  function reveal() {
+    if (!D || D.shown) return;
+    D.shown = true;
+    dreveal.hidden = false;
+    dshow.hidden = true;
+    dok.hidden = false;
+    dno.hidden = false;
+  }
+
+  function grade(ok) {
+    if (!D || !D.shown) return;
+    if (ok) D.right++; else D.wrong.push(D.ids[D.i]);
+    D.i++;
+    if (D.i >= D.ids.length) return finish();
+    paintDrill();
+  }
+
+  function finish() {
+    dq.textContent = "";
+    dmeta.textContent = "";
+    dcount.textContent = "done";
+    dreveal.hidden = true;
+    dacts.hidden = true;
+    dend.hidden = false;
+    const wrong = D.wrong.map(function (id) {
+      const it = findItem(id);
+      return '<a href="#' + id + '" data-open="' + id + '">' + esc(it.q.slice(0, 78)) + (it.q.length > 78 ? "…" : "") + "</a>";
+    }).join("<br>");
+    dend.innerHTML = "<b>" + D.right + " of " + D.ids.length + "</b> recalled without looking." +
+      (D.wrong.length ? "<br><br>Open these again:<br>" + wrong : "<br><br>All ten. Stop here and sleep.") +
+      '<div style="margin-top:14px"><button id="dagain">Drill 10 again</button></div>';
+    document.getElementById("dagain").addEventListener("click", function () { closeDrill(); openDrill(); });
+    dend.addEventListener("click", function (e) {
+      const a = e.target.closest("[data-open]");
+      if (!a) return;
+      e.preventDefault();
+      const id = a.dataset.open;
+      const card = document.getElementById(id);
+      closeDrill();
+      if (card) {
+        const ub = card.closest(".ub");
+        if (ub.hidden) { state.unit = "all"; state.q = ""; qEl.value = ""; apply(); }
+        card.scrollIntoView({ block: "center" });
+        const h = card.querySelector(".qh");
+        if (h.getAttribute("aria-expanded") !== "true") h.click();
+      }
+    });
+  }
+
+  document.getElementById("drillBtn").addEventListener("click", openDrill);
+  document.getElementById("dclose").addEventListener("click", closeDrill);
+  dshow.addEventListener("click", reveal);
+  dok.addEventListener("click", function () { grade(true); });
+  dno.addEventListener("click", function () { grade(false); });
+  drillEl.addEventListener("click", function (e) { if (e.target === drillEl) closeDrill(); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!D) return;
+    if (e.key === "Escape") { closeDrill(); return; }
+    if (e.key === " " || e.key === "Enter") {
+      if (!D.shown) { e.preventDefault(); reveal(); }
+      return;
+    }
+    if (e.key === "1") { e.preventDefault(); grade(true); }
+    if (e.key === "2") { e.preventDefault(); grade(false); }
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
