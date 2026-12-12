@@ -160,6 +160,17 @@
   }
 
   /* print: the revision sheet */
+  .ans p{max-width:74ch}
+  .card{scroll-margin-top:78px}
+  .rows{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .rows .r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 14px;align-items:baseline;padding:8px 12px;border-top:1px solid var(--line)}
+  .rows .r:first-child{border-top:0}
+  .rows .r b{font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acc);min-width:2em}
+  .rows .r span{font:12.6px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .rows .r span i{font-style:normal;color:var(--mut)}
+  .rows .r em{font:12.2px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-style:normal;color:var(--mut);text-align:right;justify-self:end;overflow-wrap:anywhere}
+  @media (max-width:560px){.rows .r{grid-template-columns:auto minmax(0,1fr)}.rows .r em{grid-column:2;justify-self:start;text-align:left}}
+
   @media print{
     :root{--bg:#fff;--panel:#fff;--panel2:#fff;--txt:#000;--mut:#222;--dim:#444;--line:#bbb}
     html[data-theme="light"],html[data-theme="dark"]{
@@ -417,15 +428,63 @@ function figuresFor(q) {
 /* mark plan per question */
 /* ---------------- answer formatting ---------------- */
 function formatAnswer(text) {
-  const lines = String(text || "").split(/\r?\n/);
-  let html = "", list = null;
-  const close = () => { if (list) { html += "</" + list + ">"; list = null; } };
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) { close(); continue; }
-    const bullet = line.match(/^[•\-–]\s*(.+)$/);
+  const src = String(text == null ? "" : text)
+    .replace(/->/g, "\u2192")
+    .replace(/[ \t]{3,}/g, "  ");
+  const lines = src.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  let html = "", list = null, rows = [];
+  const close = function () { if (list) { html += "</" + list + ">"; list = null; } };
+  const flush = function () { if (rows.length) { html += '<div class="rows">' + rows.join("") + "</div>"; rows = []; } };
+  const cell = function (s) { return inline(s); };
+
+  const isRow = function (l) {
+    if (/^[A-Z] \([^)]*\)\s*:\s*/.test(l)) return true;
+    if (!/^(?:I|State\s*)?\d+\s*:\s*/.test(l)) return false;
+    return /\u2192/.test(l) || /\bgoto\b/.test(l) || /\breduce\b/.test(l) || /\baccept\b/.test(l) || /\bs\d+\b/.test(l);
+  };
+  const row = function (l) {
+    let m = l.match(/^([A-Z]) \(([^)]*)\)\s*:\s*(.+)$/);
+    if (m) return '<div class="r"><b>' + esc(m[1]) + "</b><span><i>" + esc(m[2]) + "</i> " + cell(m[3]) + "</span></div>";
+    m = l.match(/^((?:I|State\s*)?\d+)\s*:\s*(.+)$/);
+    if (!m) return "";
+    let body = m[2], gotos = "";
+    const parts = body.split(/\s{2,}goto\s+/);
+    if (parts.length > 1) { body = parts[0]; gotos = parts.slice(1).join(" goto "); }
+    return '<div class="r"><b>' + esc(m[1]) + "</b><span>" + cell(body) + "</span>" +
+      (gotos ? "<em>goto " + cell(gotos) + "</em>" : "") + "</div>";
+  };
+
+  const para = function (line) {
+    const enumMarks = line.match(/\((?:[1-4]|i{1,3}|iv|v|vi)\)/g) || [];
+    if (enumMarks.length >= 2 && line.length > 160 && !/#define|#include/.test(line) &&
+        /\((?:1|i)\)/.test(line) && !/\((?:[1-4]|i{1,3}|iv|v|vi)\)\s*\(/.test(line)) {
+      const bits = line.split(/\s*\((?:[1-4]|i{1,3}|iv|v|vi)\)\s*/);
+      const intro = bits.shift().replace(/\s+$/, "");
+      return (intro ? "<p>" + inline(intro) + "</p>" : "") + "<ol>" +
+        bits.map(function (b) { return "<li>" + inline(b.replace(/[;,]\s*$/, "")) + "</li>"; }).join("") + "</ol>";
+    }
+    const parts = line.split(/(?<=[.!?])\s+(?=[A-Z\u201c(])/);
+    const out = [];
+    let cur = "";
+    for (const s of parts) {
+      if (!cur) { cur = s; continue; }
+      const short = (cur + " " + s).length < 300 && cur.split(/[.!?]\s/).length < 3 && !/(?:e\.g|i\.e|etc|Fig|No|vs)\.$/.test(cur);
+      if (short) cur += " " + s;
+      else { out.push(cur); cur = s; }
+    }
+    if (cur) out.push(cur);
+    return out.map(function (p) { return "<p>" + inline(p) + "</p>"; }).join("");
+  };
+
+  for (const line of lines) {
+    const bullet = line.match(/^[\u2022\-\u2013]\s*(.+)$/);
     const num = line.match(/^(\d+)[.)]\s+(.+)$/);
     const head = line.match(/^([A-Z][A-Za-z0-9 ()/&,'\-]{2,40}):$/);
+    if (!bullet && !num && isRow(line)) {
+      const r = row(line);
+      if (r) { close(); rows.push(r); continue; }
+    }
+    flush();
     if (bullet) {
       if (list !== "ul") { close(); html += "<ul>"; list = "ul"; }
       html += "<li>" + inline(bullet[1]) + "</li>";
@@ -433,19 +492,18 @@ function formatAnswer(text) {
       if (list !== "ol") { close(); html += "<ol>"; list = "ol"; }
       html += "<li>" + inline(num[2]) + "</li>";
     } else if (head) {
-      close(); html += `<span class="h">${esc(head[1])}</span>`;
+      close(); html += '<span class="h">' + esc(head[1]) + "</span>";
     } else {
-      close(); html += "<p>" + inline(line) + "</p>";
+      close(); html += para(line);
     }
   }
-  close();
+  flush(); close();
   return html;
 }
 function inline(s) {
   return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 }
 
-/* mark plan per question */
 function markPlan(q) {
   const t = q.q.toLowerCase();
   if (/slr|lr\(1\)|lalr|parse table/.test(t)) return "augmented grammar <b>1</b> · item sets <b>3</b> · ACTION / GOTO <b>4</b> · conflict note <b>1</b> · acceptance demo <b>1</b>";
