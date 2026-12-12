@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="CSIT 6" />
-<title>CDC lab · one program, nine zooms</title>
+<title>CDC lab · one click per chapter</title>
 <script>
   (function () {
     try {
@@ -188,12 +188,8 @@
     a{color:#000}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
-
+  /* ---------- shared lab scaffolding ---------- */
   .lede{max-width:72ch;color:var(--mut);font-size:15.5px;line-height:1.6;margin:14px 0 18px}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
-  .tabs button{font:inherit;font-size:14px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--mut);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
-  .tabs button:hover{color:var(--txt)}
-  .tabs button[aria-selected="true"]{color:var(--txt);border-color:var(--acc);background:var(--acc-weak)}
   .pane{display:none}
   .pane.on{display:block}
   .stage{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px}
@@ -246,7 +242,7 @@
   .fb{margin-top:14px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);font-size:14px;line-height:1.55}
   .fb.ok{border-color:#2f9e6b}
   .fb.no{border-color:#c0504d}
-  .score{margin-left:auto;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .score{margin-left:auto;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;background:none;border:0;border-radius:0;padding:0}
   .isets{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
   .iset{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--panel)}
   .iset h4{margin:0 0 7px;font-size:13.5px;color:var(--acc);font-variant-numeric:tabular-nums}
@@ -257,16 +253,59 @@
   table.quad{border-collapse:collapse;width:100%;font:12.8px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   table.quad th,table.quad td{border:1px solid var(--line);padding:6px 10px;text-align:center}
   table.quad thead th{background:var(--panel2);color:var(--mut);font-size:11.5px}
-  @media (max-width:760px){.labgrid{grid-template-columns:minmax(0,1fr);gap:20px}table.slr{min-width:380px}.stage{padding:13px}.tabs button{font-size:13px;padding:6px 11px}.stagebar .qref{margin-left:0;width:100%}}
-  @media print{.tabs,.choices,.rowbtns,.stagebar{display:none}.pane{display:block!important}}
-</style>
+  @media (max-width:760px){.labgrid{grid-template-columns:minmax(0,1fr);gap:20px}.stage{padding:13px}.stagebar .qref{margin-left:0;width:100%}}
+  @media print{.choices,.rowbtns,.stagebar,.tabs,.acts{display:none}.pane:not(.on){display:none}}
+  /* ---------- chapter lab ---------- */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}
+  .tabs::-webkit-scrollbar{height:6px}
+  .tabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+  .unithead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 8px}
+  .unithead h2{font-size:17.5px;margin:0}
+  .unithead .share{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .sub{font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--dim);margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .box{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:15px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);cursor:pointer}
+  .chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-weak);font-weight:600}
+  .kv{display:grid;grid-template-columns:78px minmax(0,1fr);gap:5px 12px;font-size:13.4px;line-height:1.6;margin:0}
+  .kv dt{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding-top:3px}
+  .kv dd{margin:0;overflow-wrap:anywhere}
+  .cap .mono{text-transform:none;letter-spacing:0}
+  .mono{font:12.8px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  #t5type{max-width:130px}
+  .scin{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);min-width:120px}
+  .badge{display:inline-block;font:12.2px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:4px 9px;border:1px solid var(--line);border-radius:7px;margin:0 6px 6px 0;background:var(--panel2)}
+  .badge.on{border-color:var(--acc);color:var(--acc)}
+  .tog{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);cursor:pointer;margin-right:14px}
+  .sel{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--txt)}
+  table.sym,table.quad{border-collapse:collapse;width:100%;font:12.6px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  table.sym th,table.sym td,table.quad th,table.quad td{border:1px solid var(--line);padding:6px 9px;text-align:left;color:var(--txt)}
+  table.sym thead th,table.quad thead th{background:var(--panel2);color:var(--mut);font-size:11.4px;text-transform:uppercase;letter-spacing:.06em}
+  table.sym tr.empty td{color:var(--dim);font-style:italic}
+  table.sym td.scp{color:var(--dim);font-size:11.4px;vertical-align:top;white-space:nowrap}
+  .frames{display:flex;flex-direction:column;gap:10px}
+  .frame{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:9px 12px}
+  .frame.top{border-color:var(--acc)}
+  .frame .fh{font-weight:650;font-size:13.5px;margin-bottom:7px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .frame .kv{grid-template-columns:60px minmax(0,1fr);gap:2px 10px;font-size:12.7px;line-height:1.5}
+  .frame .kv dt{font-size:10px;padding-top:2px}
+  .frame .tag{font:10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--acc)}
+  #scLog{white-space:pre-wrap;overflow-wrap:anywhere}
+  .tape .tk.cur{outline:2px solid var(--acc);outline-offset:1px}
+  .tape .tk .sp{opacity:.45}
+  .marks{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--panel2);padding:14px 16px;margin-top:18px}
+  .marks h4{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--dim);font-weight:600}
+  .marks ol{margin:0;padding-left:20px;font-size:14px;line-height:1.7}
+  .marks p{margin:9px 0 0;font-size:13px;color:var(--mut);line-height:1.6}
+  @media (max-width:760px){.unithead h2{font-size:16px}.kv{grid-template-columns:70px minmax(0,1fr)}.box{padding:12px}}</style>
 </head>
 <body>
+
 <div class="wrap">
   <header class="top">
     <div>
-      <p class="eyebrow">CSC376 · Compiler Design and Construction · interactive lab</p>
-      <h1>One program, <span>nine zooms</span></h1>
+      <p class="eyebrow">CSC376 · Compiler Design and Construction · chapter lab</p>
+      <h1>One thing to <span>click</span> per chapter</h1>
     </div>
     <div class="acts">
       <a class="ghost" href="cdc-predict.html">Paper</a>
@@ -279,13 +318,19 @@
     </div>
   </header>
 
-  <p class="lede">Every unit in this subject is a zoom on one line of code. Walk the line first, then drive the parser yourself — the table below is the same one you have to build by hand in Group A.</p>
+  <p class="lede">Nine chapters, nine toys. Each one is the smallest machine that produces the thing the chapter is actually about — so the answer you write tomorrow is the thing you just watched happen.</p>
 
   <nav class="tabs" id="tabs" role="tablist">
-    <button role="tab" data-p="spine" aria-selected="true">1 · The spine</button>
-    <button role="tab" data-p="parser" aria-selected="false">2 · Shift / reduce</button>
-    <button role="tab" data-p="items" aria-selected="false">3 · Item sets</button>
-    <button role="tab" data-p="table" aria-selected="false">4 · The table</button>
+    <button role="tab" data-p="spine" aria-selected="true">Spine</button>
+    <button role="tab" data-p="u1" aria-selected="false">1 · Phases</button>
+    <button role="tab" data-p="u2" aria-selected="false">2 · Scan + parse</button>
+    <button role="tab" data-p="u3" aria-selected="false">3 · SDT</button>
+    <button role="tab" data-p="u4" aria-selected="false">4 · Types</button>
+    <button role="tab" data-p="u5" aria-selected="false">5 · Symbol table</button>
+    <button role="tab" data-p="u6" aria-selected="false">6 · Runtime</button>
+    <button role="tab" data-p="u7" aria-selected="false">7 · 3AC</button>
+    <button role="tab" data-p="u8" aria-selected="false">8 · Codegen</button>
+    <button role="tab" data-p="u9" aria-selected="false">9 · Optimise</button>
   </nav>
 
   <section class="pane on" id="p-spine">
@@ -303,7 +348,53 @@
     </div>
   </section>
 
-  <section class="pane" id="p-parser">
+  <section class="pane" id="p-u1">
+    <div class="unithead"><h2>Unit 1 · The phases</h2><span class="share">60 marks over 8 papers · 9%</span></div>
+    <p class="cap">The line being compiled is <span class="mono">position = initial + rate * 60</span>. Click a station.</p>
+    <div class="chips" id="u1chips"></div>
+    <div class="box" id="u1panel" style="margin-top:12px"></div>
+    <div class="marks">
+      <h4>Turn it into marks</h4>
+      <ol>
+        <li>Draw the six phases left to right with an arrow between each — 4 marks.</li>
+        <li>Under each, one line of <b>input → output</b>, using the same example line all the way through — 4 marks.</li>
+        <li>Hang the symbol table on the side with arrows from scanner, parser and semantic analyser; put the error handler across every phase — 2 marks.</li>
+      </ol>
+      <p>Examiner sentence: “The symbol table is used by every phase after lexical analysis; the error handler is invoked from every phase and passes information back to the parser.”</p>
+    </div>
+  </section>
+
+  <section class="pane" id="p-u2">
+    <div class="unithead"><h2>Unit 2 · Lexical and syntax analysis</h2><span class="share">275 marks · 40% — the chapter that carries the paper</span></div>
+
+    <p class="sub" style="border-top:0;padding-top:0;margin-top:4px">A · the scanner is a DFA that can back up one character</p>
+    <div class="box">
+      <div class="rowbtns">
+        <input id="scInput" class="scin" value="if x1 <= 12.5" aria-label="Source text to scan" spellcheck="false">
+        <button class="preset" data-sc="a = b * c + b * c">a = b * c + b * c</button>
+        <button class="preset" data-sc="while x2 >= 40 do">while x2 &gt;= 40 do</button>
+        <button class="ghostb" id="scNext">Next character</button>
+        <button class="ghostb" id="scReset">Reset</button>
+      </div>
+      <p class="cap">Input — the character under the head is boxed</p>
+      <div class="tape" id="scIn"></div>
+      <div class="labgrid" style="margin-top:16px">
+        <div>
+          <p class="cap">State</p>
+          <div id="scState"></div>
+          <p class="cap" style="margin-top:14px">Buffer</p>
+          <div id="scBuf" class="tape"></div>
+          <p class="cap" style="margin-top:14px">Tokens emitted</p>
+          <div id="scTape" class="tape"></div>
+        </div>
+        <div>
+          <p class="cap">Why the state changed</p>
+          <pre class="code" id="scLog" style="max-height:250px;overflow:auto"></pre>
+        </div>
+      </div>
+    </div>
+
+    <p class="sub">B · the parser is a table plus a stack</p>
     <div class="stage">
       <div class="rowbtns">
         <span class="lbl">Input</span>
@@ -336,24 +427,238 @@
         <span class="score" id="score"></span>
       </div>
     </div>
+
+    <details class="box" style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:13.5px;color:var(--mut)">The item sets and the full table — what you construct by hand in Group A</summary>
+      <div class="isets" id="isets" style="margin-top:12px"></div>
+      <div class="scroll" id="fulltable" style="margin-top:14px"></div>
+      <pre class="code" id="ff" style="margin-top:12px"></pre>
+    </details>
+
+    <div class="marks">
+      <h4>Turn it into marks</h4>
+      <ol>
+        <li><b>Scanner (5):</b> token = (name, attribute); attribute is a symbol-table pointer for identifiers, the value for constants. Longest match, then retract one character — that is why <span class="mono">&lt;=</span> beats <span class="mono">&lt;</span>.</li>
+        <li><b>Parser (10):</b> grammar → FIRST/FOLLOW → LR(0) item sets with closure and goto → ACTION/GOTO table → step-by-step stack trace ending in <em>accept</em>.</li>
+        <li>Say <em>why</em> bottom-up beats top-down in one line: it postpones the decision until the handle is on the stack, so left recursion is fine.</li>
+      </ol>
+    </div>
   </section>
 
-  <section class="pane" id="p-items">
-    <p class="cap" style="margin-bottom:10px">Every LR(0) item set for E → E + T | T, T → T * F | F, F → id. Check the closure of your I0 against this.</p>
-    <div class="isets" id="isets"></div>
+  <section class="pane" id="p-u3">
+    <div class="unithead"><h2>Unit 3 · Syntax-directed translation</h2><span class="share">70 marks · 10%</span></div>
+    <p class="cap">The tree for <span class="mono">3 * 4 + 2</span>. Press <b>Evaluate next</b> — values only ever come from below.</p>
+    <div class="labgrid">
+      <div class="box" style="display:flex;justify-content:center" id="t3svg"></div>
+      <div>
+        <div class="box">
+          <p class="cap">Rule about to fire</p>
+          <p class="mono" id="t3rule" style="margin:0">press Evaluate next</p>
+          <p class="note" id="t3val" style="margin-top:12px">Nothing has a value yet. A synthesized attribute is computed from the children, so the first value appears at the bottom left.</p>
+        </div>
+        <div class="rowbtns" style="margin-top:12px">
+          <button class="ghostb" id="t3next">Evaluate next</button>
+          <button class="ghostb" id="t3reset">Reset</button>
+        </div>
+        <div class="marks" style="margin-top:14px">
+          <h4>Turn it into marks</h4>
+          <ol>
+            <li><b>SDD</b> = grammar + attributes + rules. <b>SDT</b> = the same rules with side effects written into the production.</li>
+            <li><b>Synthesized</b> comes from children (this tree). <b>Inherited</b> comes from parent or siblings — needed for declarations and type propagation.</li>
+            <li>Draw the annotated tree with the value beside each node; state the evaluation order is a bottom-up (post-order) walk.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="pane" id="p-table">
-    <p class="cap" style="margin-bottom:10px">ACTION and GOTO, computed from the item sets and FOLLOW. This is the SLR table the paper asks you to construct.</p>
-    <div class="scroll" id="fulltable"></div>
-    <p class="legend">s<em>n</em> shift to state n · r<em>p</em> reduce by production p · acc accept · a blank cell is a syntax error</p>
-    <p class="cap" style="margin-top:16px">FIRST and FOLLOW</p>
-    <pre class="code" id="ff"></pre>
+  <section class="pane" id="p-u4">
+    <div class="unithead"><h2>Unit 4 · Type checking</h2><span class="share">50 marks · 7%</span></div>
+    <p class="cap">Change a variable's type and watch the checker re-derive the whole expression. Try making one of them <span class="mono">bool</span>.</p>
+    <div class="labgrid" style="align-items:flex-start">
+      <div class="box" style="display:flex;justify-content:center" id="t4svg"></div>
+      <div>
+        <div class="box">
+          <p class="cap">Declarations</p>
+          <div class="rowbtns" id="t4env"></div>
+          <p class="cap" style="margin-top:14px">Verdict</p>
+          <p id="t4verdict" style="margin:0;font-size:14px;line-height:1.6"></p>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <p class="cap">Rules the checker used</p>
+          <pre class="code" id="t4rules" style="margin:0"></pre>
+        </div>
+        <div class="marks" style="margin-top:14px">
+          <h4>Turn it into marks</h4>
+          <ol>
+            <li>Define a <b>type expression</b>, then give the rules: arithmetic needs numeric operands, result is the wider type (int ⊑ real); assignment needs compatibility; calls need matching arity and types.</li>
+            <li><b>Static</b> (compile time, this chapter) vs <b>dynamic</b> (run time) — one line each, and say why static is cheaper.</li>
+            <li>Show coercion as an inserted conversion node, not as a silent change.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-u5">
+    <div class="unithead"><h2>Unit 5 · The symbol table</h2><span class="share">25 marks · 4%</span></div>
+    <p class="cap">Insert names, open a scope, then look a name up — the answer tells you which scope won.</p>
+    <div class="labgrid">
+      <div class="box">
+        <div class="rowbtns">
+          <input id="t5name" class="scin" placeholder="name" aria-label="Name" spellcheck="false">
+          <input id="t5type" class="scin" placeholder="type" value="int" aria-label="Type" spellcheck="false">
+          <button class="ghostb" id="t5insert">Insert</button>
+          <button class="ghostb" id="t5lookup">Look up</button>
+          <button class="ghostb" id="t5open">Open scope</button>
+          <button class="ghostb" id="t5close">Close scope</button>
+        </div>
+        <p class="cap">Table — innermost scope first</p>
+        <div class="scroll" id="t5table"></div>
+        <p id="t5msg" class="note" style="margin-top:12px"></p>
+      </div>
+      <div>
+        <div class="box">
+          <p class="cap">What one row holds</p>
+          <p class="note" style="margin:0">name (lexeme) · type / type expression · kind (variable, function, constant, parameter) · scope depth · storage class · offset in the activation record · size.</p>
+        </div>
+        <div class="marks" style="margin-top:12px">
+          <h4>Turn it into marks</h4>
+          <ol>
+            <li>List the operations: <b>insert, lookup, set attribute, enter scope, exit scope</b>.</li>
+            <li>Three implementations with one trade-off each: linear list (simple, slow), hash table (fast, needs a good hash), balanced tree (ordered, O(log n)).</li>
+            <li>Scope rule in one line: search from the innermost scope outward, stop at the first match — that is shadowing.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-u6">
+    <div class="unithead"><h2>Unit 6 · Run-time environments</h2><span class="share">30 marks · 4%</span></div>
+    <p class="cap">Step through <span class="mono">main → f(3) → g(4)</span> and watch frames pile up and unwind.</p>
+    <div class="labgrid">
+      <div>
+        <div class="rowbtns">
+          <button class="ghostb" id="t6step">Step</button>
+          <button class="ghostb" id="t6reset">Reset</button>
+        </div>
+        <div id="t6stack" class="frames"></div>
+      </div>
+      <div>
+        <div class="box">
+          <p class="cap">What just happened</p>
+          <p id="t6note" class="note" style="margin:0"></p>
+        </div>
+        <div class="marks" style="margin-top:12px">
+          <h4>Turn it into marks</h4>
+          <ol>
+            <li>Draw one activation record and label, top to bottom: actual parameters · return value · control link · access link · saved machine state · locals · temporaries.</li>
+            <li><b>Control link</b> points to the caller's frame; <b>access link</b> points to the lexically enclosing frame — only different for nested procedures.</li>
+            <li>Calling sequence: caller pushes parameters and return address, callee saves registers and allocates locals; return reverses it. Say stack for recursion, heap for data whose lifetime is unknown.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-u7">
+    <div class="unithead"><h2>Unit 7 · Intermediate code</h2><span class="share">75 marks · 11%</span></div>
+    <p class="cap">Flatten <span class="mono">a = b * c + b * c</span> one node at a time. Each emission writes a line and a row.</p>
+    <div class="labgrid">
+      <div class="box">
+        <p class="cap">Three-address code</p>
+        <pre class="code" id="t7code" style="margin:0;min-height:110px"></pre>
+        <div class="rowbtns" style="margin-top:12px">
+          <button class="ghostb" id="t7step">Emit next</button>
+          <button class="ghostb" id="t7reset">Reset</button>
+        </div>
+        <label class="tog" style="margin-top:6px"><input type="checkbox" id="t7reuse"> reuse an identical subexpression</label>
+        <p class="note" id="t7note" style="margin-top:10px"></p>
+      </div>
+      <div>
+        <div class="box">
+          <p class="cap">The same code as quadruples</p>
+          <div class="scroll" id="t7quad"></div>
+        </div>
+        <div class="marks" style="margin-top:12px">
+          <h4>Turn it into marks</h4>
+          <ol>
+            <li>Definition: at most one operator per instruction, three addresses (two operands, one result) — that is why it is easy to retarget.</li>
+            <li>Draw the quadruple table with columns op · arg1 · arg2 · result; then say how a triple differs (result is the position) and an indirect triple (a pointer table, so instructions can move).</li>
+            <li>Generation is a post-order walk: children first, then one instruction per interior node.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-u8">
+    <div class="unithead"><h2>Unit 8 · Code generation</h2><span class="share">60 marks · 9%</span></div>
+    <p class="cap">Each three-address instruction becomes one or two machine instructions. Watch the register table fill.</p>
+    <div class="labgrid">
+      <div class="box">
+        <p class="cap">Assembly emitted so far</p>
+        <pre class="code" id="t8asm" style="margin:0;min-height:130px"></pre>
+        <div class="rowbtns" style="margin-top:12px">
+          <button class="ghostb" id="t8step">Next instruction</button>
+          <button class="ghostb" id="t8reset">Reset</button>
+        </div>
+        <p class="note" id="t8note" style="margin-top:10px"></p>
+      </div>
+      <div>
+        <div class="box">
+          <p class="cap">Register descriptors — what each register holds now</p>
+          <div class="scroll" id="t8regs"></div>
+        </div>
+        <div class="marks" style="margin-top:12px">
+          <h4>Turn it into marks</h4>
+          <ol>
+            <li>Two descriptors: <b>register descriptor</b> (what a register holds) and <b>address descriptor</b> (where a name currently lives).</li>
+            <li><b>getReg</b> picks a register: prefer one holding a dead value, else one holding a value already in memory, else spill.</li>
+            <li>One worked example like this one beats three paragraphs — show the instruction, the register table after it, and one spill if you can.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-u9">
+    <div class="unithead"><h2>Unit 9 · Code optimisation</h2><span class="share">50 marks · 7%</span></div>
+    <p class="cap">Switch the passes on in order. Nine instructions become seven — and you can say exactly which line each pass killed.</p>
+    <div class="box">
+      <div class="rowbtns" id="t9toggles">
+        <label class="tog"><input type="checkbox" id="p-fold"> constant folding + propagation</label>
+        <label class="tog"><input type="checkbox" id="p-cse"> common-subexpression elimination</label>
+        <label class="tog"><input type="checkbox" id="p-dce"> dead-code elimination</label>
+      </div>
+      <div class="labgrid" style="margin-top:12px">
+        <div>
+          <p class="cap">Basic block</p>
+          <pre class="code" id="t9code" style="margin:0"></pre>
+        </div>
+        <div>
+          <p class="cap">Removed or rewritten by the passes</p>
+          <pre class="code" id="t9gone" style="margin:0;min-height:90px"></pre>
+          <p class="statline" id="t9count"></p>
+        </div>
+      </div>
+      <p class="note" id="t9note" style="margin-top:12px"></p>
+    </div>
+    <div class="marks" style="margin-top:14px">
+      <h4>Turn it into marks</h4>
+      <ol>
+        <li>Divide the program into <b>basic blocks</b> (leaders: first instruction, any target of a jump, any instruction after a jump) and draw the flow graph — 3 marks.</li>
+        <li>Build the <b>DAG</b> for a block: identical subexpressions merge, constants fold — 4 marks.</li>
+        <li>Name the passes and give one line each: CSE, constant folding, copy propagation, dead-code elimination, peephole, loop-invariant code motion, strength reduction — 3 marks.</li>
+      </ol>
+    </div>
   </section>
 </div>
 <noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
 
 <script>
+
 (function () {
   "use strict";
   const $ = (s) => document.querySelector(s);
@@ -370,15 +675,17 @@
   });
 
   /* ---------- tabs ---------- */
+  const TABS = ["spine", "u1", "u2", "u3", "u4", "u5", "u6", "u7", "u8", "u9"];
   const tabs = document.querySelectorAll("#tabs button");
-  const panes = { spine: $("#p-spine"), parser: $("#p-parser"), items: $("#p-items"), table: $("#p-table") };
+  const panes = {};
+  TABS.forEach(function (k) { const el = document.getElementById("p-" + k); if (el) panes[k] = el; });
   tabs.forEach(function (b) {
     b.addEventListener("click", function () {
       tabs.forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
       Object.keys(panes).forEach(function (k) { panes[k].classList.toggle("on", k === b.dataset.p); });
+      if (b.dataset.p !== "spine") window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
-
   /* ---------- tiny svg helpers ---------- */
   const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const tx = (x, y, s, o) => {
@@ -734,7 +1041,533 @@
   });
 
   reset("id + id * id");
-})();
+  /* ================= UNIT 1 · phases ================= */
+  const U1 = [
+    { k: "lex", t: "Lexical analysis", io: ["characters: position = initial + rate * 60", "tokens: id1 = id2 + id3 * num(60)"],
+      body: "Blanks and comments are discarded, the digits are folded into one constant, and each new name is entered in the symbol table once. The parser never sees characters again.",
+      exam: "The scanner returns a token stream - each token a pair (token name, attribute), where the attribute is a symbol-table pointer for identifiers and the value itself for constants." },
+    { k: "syn", t: "Syntax analysis", io: ["tokens", "a parse tree: assignment → id1 = ( id2 + ( id3 * 60 ) )"],
+      body: "The parser proves the token order legal with a stack and a table, then builds the tree. Precedence comes from the grammar, not from the order the tokens arrived in.",
+      exam: "The parser reports syntax errors and produces a tree whose structure encodes precedence and associativity." },
+    { k: "sem", t: "Semantic analysis", io: ["parse tree", "annotated tree - types attached, int converted to real"],
+      body: "Names are resolved against the symbol table and types are checked. Where 60 meets a real, a conversion node is inserted instead of silently mixing types.",
+      exam: "Type checking inserts explicit conversions, so the back end never has to guess." },
+    { k: "icg", t: "Intermediate code generation", io: ["annotated tree", "t1 = rate * 60;  t2 = initial + t1;  position = t2"],
+      body: "The tree is flattened into three-address code - one operator per instruction. This is the last phase that is machine-independent.",
+      exam: "Three-address code is the boundary: everything before it is analysis, everything after it is synthesis." },
+    { k: "opt", t: "Optimisation", io: ["three-address code", "shorter three-address code - same result"],
+      body: "Common subexpressions merge, constants fold, dead code disappears. Optimisation never changes what the program computes, only how much work it does.",
+      exam: "Optimisation is optional in principle and expected in practice; it must preserve meaning." },
+    { k: "gen", t: "Code generation", io: ["optimised three-address code", "LOAD R1, rate;  MUL R1, 60;  ADD R1, initial;  STORE position, R1"],
+      body: "Instructions are selected and registers assigned. This is the first machine-dependent phase.",
+      exam: "Code generation maps each three-address instruction to machine instructions and allocates registers." }
+  ];
+  const U1X = {
+    sym: { k: "sym", t: "Symbol table", io: ["every declaration and use", "rows: name, type, kind, scope, offset"],
+      body: "Not a phase - a data structure that runs alongside. The scanner inserts names, the parser and semantic analyser read and annotate them, code generation reads offsets.",
+      exam: "The symbol table is shared by all phases; each phase adds or reads a different attribute." },
+    err: { k: "err", t: "Error handler", io: ["a bad token or a bad tree", "a diagnostic, then recovery so the rest can still be checked"],
+      body: "Invoked from every phase. Lexical errors discard a character; syntax errors panic and skip to a synchronising token; semantic errors are reported and checking continues.",
+      exam: "One error should not produce a cascade - the handler recovers so later phases still run." }
+  };
+  const u1chips = document.getElementById("u1chips"), u1panel = document.getElementById("u1panel");
+  const U1ALL = U1.concat([U1X.sym, U1X.err]);
+  let u1cur = "lex";
+  function drawU1() {
+    u1chips.innerHTML = U1ALL.map(function (e) {
+      return '<button class="chip" data-u1="' + e.k + '" aria-pressed="' + (e.k === u1cur) + '">' + e.t + "</button>";
+    }).join("");
+    const e = U1ALL.filter(function (x) { return x.k === u1cur; })[0];
+    u1panel.innerHTML =
+      '<dl class="kv"><dt>input</dt><dd class="mono">' + esc(e.io[0]) + "</dd>" +
+      '<dt>output</dt><dd class="mono">' + esc(e.io[1]) + "</dd></dl>" +
+      '<p class="note" style="margin-top:12px">' + esc(e.body) + "</p>" +
+      '<p class="note" style="margin-top:10px;color:var(--acc)">' + esc(e.exam) + "</p>";
+  }
+  u1chips.addEventListener("click", function (ev) {
+    const b = ev.target.closest("[data-u1]");
+    if (b) { u1cur = b.dataset.u1; drawU1(); }
+  });
+  drawU1();
+
+  /* ================= UNIT 2A · scanner ================= */
+  const SCN = { src: "if x1 <= 12.5", i: 0, st: "start", buf: "", toks: [], lines: [], done: false };
+  const scIn = document.getElementById("scIn"), scState = document.getElementById("scState"),
+    scBuf = document.getElementById("scBuf"), scTape = document.getElementById("scTape"), scLog = document.getElementById("scLog");
+  const REL = ["<=", ">=", "==", "!="];
+  const KW = ["if", "else", "while", "for", "do", "int", "float", "char", "return", "void"];
+
+  function scReset(v) {
+    if (v != null) { SCN.src = v; document.getElementById("scInput").value = v; }
+    SCN.i = 0; SCN.st = "start"; SCN.buf = ""; SCN.toks = []; SCN.done = false;
+    SCN.lines = ["state start, head on the first character."];
+    scRender();
+  }
+  function scRender() {
+    scIn.innerHTML = SCN.src.split("").map(function (c, i) {
+      return '<span class="tk' + (i === SCN.i ? " cur" : i < SCN.i ? " past" : "") + '">' + (c === " " ? "<span class=\"sp\">&middot;</span>" : esc(c)) + "</span>";
+    }).join("");
+    scState.innerHTML = '<span class="badge">' + SCN.st + "</span>" +
+      '<span class="badge' + (SCN.buf ? " on" : "") + '">' + (SCN.buf ? esc(SCN.buf) : "-") + "</span>" +
+      '<span class="badge">' + SCN.i + " / " + SCN.src.length + "</span>";
+    scBuf.innerHTML = SCN.buf ? '<span class="tk em">' + esc(SCN.buf) + "</span>" : '<span class="note" style="margin:0">empty</span>';
+    scTape.innerHTML = SCN.toks.length
+      ? SCN.toks.map(function (t) { return '<span class="tk em">' + esc(t) + "</span>"; }).join("")
+      : '<span class="note" style="margin:0">none yet</span>';
+    scLog.textContent = SCN.lines.slice(-7).join("\n");
+  }
+  function emit(txt) { SCN.toks.push(txt); SCN.lines.push("accept → " + txt); }
+
+  function scStep() {
+    if (SCN.done) return;
+    if (SCN.i >= SCN.src.length && SCN.st === "start") {
+      SCN.toks.push("$"); SCN.lines.push("end of input → emit $, the end marker."); SCN.done = true; scRender(); return;
+    }
+    const ch = SCN.src[SCN.i] || "";
+    const L = function (c) { return /[A-Za-z_]/.test(c); };
+    const D = function (c) { return /[0-9]/.test(c); };
+    let msg = "";
+    if (SCN.st === "start") {
+      if (/\s/.test(ch)) { msg = "'" + (ch === " " ? "blank" : ch) + "' is whitespace → stay in start, discard it."; SCN.i++; }
+      else if (L(ch)) { SCN.st = "id"; SCN.buf = ch; SCN.i++; msg = "letter '" + ch + "' → state id, buffer '" + ch + "'."; }
+      else if (D(ch)) { SCN.st = "num"; SCN.buf = ch; SCN.i++; msg = "digit '" + ch + "' → state num."; }
+      else if ("+-*/=<>!".indexOf(ch) !== -1) { SCN.st = "op"; SCN.buf = ch; SCN.i++; msg = "operator '" + ch + "' → state op: the next character decides if it is a two-character relop."; }
+      else { msg = "'" + ch + "' has no transition → lexical error, discard it."; SCN.i++; }
+    } else if (SCN.st === "id") {
+      if (L(ch) || D(ch)) { SCN.buf += ch; SCN.i++; msg = "'" + ch + "' keeps state id, buffer '" + SCN.buf + "'."; }
+      else {
+        const w = KW.indexOf(SCN.buf) !== -1;
+        emit(w ? "<kw, " + SCN.buf + ">" : "<id, ptr(" + SCN.buf + ")>");
+        msg = "'" + (ch === " " ? "blank" : ch) + "' is not a letter → id ends. Retract that character and go back to start.";
+        SCN.st = "start"; SCN.buf = "";
+      }
+    } else if (SCN.st === "num") {
+      if (D(ch)) { SCN.buf += ch; SCN.i++; msg = "'" + ch + "' is a digit, stay in num."; }
+      else if (ch === ".") { SCN.buf += ch; SCN.i++; SCN.st = "frac"; msg = "'.' → state frac, this number has a fraction."; }
+      else { emit("<num, " + SCN.buf + ">"); msg = "'" + (ch === " " ? "blank" : ch) + "' ends the number → retract, back to start."; SCN.st = "start"; SCN.buf = ""; }
+    } else if (SCN.st === "frac") {
+      if (D(ch)) { SCN.buf += ch; SCN.i++; msg = "digit after the point, stay in frac."; }
+      else { emit("<num, " + SCN.buf + ">"); msg = "fraction ends at '" + (ch === " " ? "blank" : ch) + "' → retract, back to start."; SCN.st = "start"; SCN.buf = ""; }
+    } else if (SCN.st === "op") {
+      if (REL.indexOf(SCN.buf + ch) !== -1) {
+        SCN.buf += ch; SCN.i++;
+        emit("<relop, " + SCN.buf + ">");
+        msg = "'" + SCN.buf + "' is a two-character relop → accept as one token. That is longest match.";
+        SCN.st = "start"; SCN.buf = "";
+      } else {
+        emit("<op, " + SCN.buf + ">");
+        msg = "'" + ch + "' does not extend '" + SCN.buf + "' → accept the single operator and retract.";
+        SCN.st = "start"; SCN.buf = "";
+      }
+    }
+    SCN.lines.push(msg);
+    scRender();
+  }
+  document.getElementById("scNext").addEventListener("click", scStep);
+  document.getElementById("scReset").addEventListener("click", function () { scReset(null); });
+  document.getElementById("scInput").addEventListener("change", function (e) { scReset(e.target.value); });
+  document.querySelectorAll("[data-sc]").forEach(function (b) {
+    b.addEventListener("click", function () { scReset(b.dataset.sc); });
+  });
+  scReset(null);
+
+  /* ================= UNIT 3 · SDT ================= */
+  const T3 = {
+    pos: [[230, 40], [150, 110], [320, 110], [95, 180], [320, 180], [55, 250], [150, 250], [55, 320]],
+    sym: ["E", "E", "T", "T", "F", "T", "F", "F"],
+    leaf: { 4: "2", 6: "4", 7: "3" },
+    rule: ["E → E + T", "E → T", "T → F", "T → T * F", "F → num", "T → F", "F → num", "F → num"],
+    kid: [[1, 2], [3], [4], [5, 6], [], [7], [], []],
+    order: [7, 5, 6, 3, 1, 4, 2, 0],
+    vals: {},
+    k: 0
+  };
+  const t3svg = document.getElementById("t3svg"), t3rule = document.getElementById("t3rule"), t3val = document.getElementById("t3val");
+  function drawT3() {
+    let s = "";
+    T3.kid.forEach(function (kids, a) {
+      kids.forEach(function (b) {
+        s += '<line x1="' + T3.pos[a][0] + '" y1="' + (T3.pos[a][1] + 15) + '" x2="' + T3.pos[b][0] + '" y2="' + (T3.pos[b][1] - 15) +
+          '" stroke="currentColor" stroke-opacity=".32" stroke-width="1.3"/>';
+      });
+    });
+    T3.sym.forEach(function (sym, i) {
+      const x = T3.pos[i][0], y = T3.pos[i][1], on = T3.vals[i] != null;
+      s += '<g class="nd3" data-i="' + i + '" style="cursor:pointer">' +
+        '<circle cx="' + x + '" cy="' + y + '" r="16" fill="' + (on ? "var(--acc-weak)" : "none") + '" stroke="' + (on ? "var(--acc)" : "currentColor") +
+        '" stroke-opacity="' + (on ? 1 : .42) + '" stroke-width="1.4"/>' +
+        '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">' + sym + "</text>" +
+        (on ? '<text x="' + x + '" y="' + (y + 33) + '" text-anchor="middle" font-size="11.5" font-weight="650" fill="var(--acc)">' + T3.vals[i] + "</text>"
+            : T3.leaf[i] != null ? '<text x="' + x + '" y="' + (y + 33) + '" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".55">' + T3.leaf[i] + "</text>" : "") +
+        "</g>";
+    });
+    t3svg.innerHTML = '<svg viewBox="0 0 400 380" style="width:100%;max-width:400px;height:auto" role="img">' + s + "</svg>";
+  }
+  function t3Eval(i) {
+    const sym = T3.sym[i], kids = T3.kid[i];
+    if (T3.leaf[i] != null) { T3.vals[i] = Number(T3.leaf[i]); return "F → num { F.val = num.value } = " + T3.vals[i]; }
+    if (sym === "E" && kids.length === 2) { T3.vals[i] = T3.vals[kids[0]] + T3.vals[kids[1]]; return "E → E + T { E.val = E1.val + T.val } = " + T3.vals[kids[0]] + " + " + T3.vals[kids[1]] + " = " + T3.vals[i]; }
+    if (sym === "T" && kids.length === 2) { T3.vals[i] = T3.vals[kids[0]] * T3.vals[kids[1]]; return "T \u2192 T * F { T.val = T1.val \u00d7 F.val } = " + T3.vals[kids[0]] + " \u00d7 " + T3.vals[kids[1]] + " = " + T3.vals[i]; }
+    T3.vals[i] = T3.vals[kids[0]];
+    return sym + " → " + (sym === "E" ? "T { E.val = T.val }" : "F { T.val = F.val }") + " = copies " + T3.vals[i];
+  }
+  function t3Next() {
+    if (T3.k >= T3.order.length) {
+      t3rule.textContent = "done - root value " + T3.vals[0];
+      t3val.textContent = "Every value came from below: 3 \u00d7 4 = 12, then 12 + 2 = 14. That is a synthesized attribute, and the walk is post-order.";
+      return;
+    }
+    const i = T3.order[T3.k++];
+    const txt = t3Eval(i);
+    t3rule.textContent = txt;
+    t3val.textContent = "Rule: " + T3.rule[i] + (T3.vals[0] != null ? " - root so far: " + T3.vals[0] : "");
+    drawT3();
+  }
+  document.getElementById("t3next").addEventListener("click", t3Next);
+  document.getElementById("t3reset").addEventListener("click", function () {
+    T3.vals = {}; T3.k = 0; t3rule.textContent = "press Evaluate next";
+    t3val.textContent = "Nothing has a value yet. A synthesized attribute is computed from the children, so the first value appears at the bottom left.";
+    drawT3();
+  });
+  t3svg.addEventListener("click", function (e) {
+    const g = e.target.closest(".nd3"); if (!g) return;
+    const i = +g.dataset.i;
+    t3rule.textContent = T3.rule[i];
+    t3val.textContent = T3.vals[i] != null
+      ? "Value " + T3.vals[i] + " - already computed from its children."
+      : T3.leaf[i] != null ? "Leaf: the value is the token itself." : "No value yet - its children must be evaluated first.";
+  });
+  drawT3();
+
+  /* ================= UNIT 4 · types ================= */
+  const T4 = { env: { x: "int", y: "real", z: "int" },
+    pos: [[200, 44], [110, 118], [305, 118], [255, 190], [355, 190]],
+    label: ["+", "x", "*", "y", "z"], kid: [[1, 2], [], [3, 4], [], []] };
+  const t4svg = document.getElementById("t4svg"), t4verdict = document.getElementById("t4verdict"), t4rules = document.getElementById("t4rules");
+  document.getElementById("t4env").innerHTML = ["x", "y", "z"].map(function (v) {
+    return '<label class="tog">' + v + ' <select class="sel" data-v4="' + v + '">' +
+      ["int", "real", "bool"].map(function (t) { return '<option' + (T4.env[v] === t ? " selected" : "") + ">" + t + "</option>"; }).join("") +
+      "</select></label>";
+  }).join("");
+  function t4Check() {
+    const lines = [], err = [];
+    T4.types = {};
+    function typeOf(i) {
+      const lab = T4.label[i];
+      if (i === 1 || i === 3 || i === 4) {
+        const t = T4.env[lab];
+        T4.types[i] = t;
+        lines.push(lab + " : " + t + "   (from the declaration)");
+        return t;
+      }
+      const li = T4.kid[i][0], ri = T4.kid[i][1];
+      const a = typeOf(li), b = typeOf(ri);
+      if (a === "error" || b === "error") { T4.types[i] = "error"; return "error"; }
+      if (a === "bool" || b === "bool") {
+        T4.types[i] = "error";
+        err.push(lab + " applied to a bool - " + lab + " is arithmetic and bool is not numeric, so the check fails before code generation.");
+        return "error";
+      }
+      const r = (a === "real" || b === "real") ? "real" : "int";
+      if (a !== b) {
+        const narrow = a === "int" ? T4.label[li] : T4.label[ri];
+        lines.push(lab + ": " + narrow + " is int, the other operand is real → insert intToreal(" + narrow + ")");
+      }
+      T4.types[i] = r;
+      lines.push(lab + ": " + a + " " + lab + " " + b + " → " + r);
+      return r;
+    }
+    const top = typeOf(0);
+    t4rules.textContent = lines.join("\n");
+    drawT4();
+    if (err.length) {
+      t4verdict.innerHTML = '<b style="color:#c0504d">Type error - rejected before code generation.</b><br>' + esc(err[0]);
+    } else {
+      t4verdict.innerHTML = "Expression has type <b class=\"mono\">" + top + "</b>. " +
+        (top === "real" ? "An int operand was widened to real, so the result is real." : "Both operands are int, so no conversion is inserted.");
+    }
+  }
+  function drawT4() {
+    let s = "";
+    T4.kid.forEach(function (kids, a) {
+      kids.forEach(function (b) {
+        s += '<line x1="' + T4.pos[a][0] + '" y1="' + (T4.pos[a][1] + 15) + '" x2="' + T4.pos[b][0] + '" y2="' + (T4.pos[b][1] - 15) +
+          '" stroke="currentColor" stroke-opacity=".3" stroke-width="1.3"/>';
+      });
+    });
+    T4.label.forEach(function (lab, i) {
+      const x = T4.pos[i][0], y = T4.pos[i][1];
+      const ty = (T4.types || {})[i];
+      const bad = ty === "error";
+      s += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="' + (bad ? "none" : ty ? "var(--acc-weak)" : "none") +
+        '" stroke="' + (bad ? "#c0504d" : ty ? "var(--acc)" : "currentColor") + '" stroke-opacity="' + (ty ? 1 : .42) + '" stroke-width="1.4"/>' +
+        '<text x="' + x + '" y="' + (y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">' + lab + "</text>" +
+        (ty ? '<text x="' + x + '" y="' + (y + 34) + '" text-anchor="middle" font-size="11.5" font-weight="650" fill="' +
+          (bad ? "#c0504d" : "var(--acc)") + '">' + (bad ? "error" : ty) + "</text>" : "");
+    });
+    t4svg.innerHTML = '<svg viewBox="0 0 420 232" style="width:100%;max-width:430px;height:auto" role="img">' + s + "</svg>";
+  }
+  document.getElementById("t4env").addEventListener("change", function (e) {
+    const s = e.target.closest("[data-v4]"); if (!s) return;
+    T4.env[s.dataset.v4] = s.value; t4Check();
+  });
+  t4Check();
+
+  /* ================= UNIT 5 · symbol table ================= */
+  const T5 = { scopes: [{ name: "global", rows: [{ n: "a", t: "int", k: "var" }] }], msg: "One global scope, one name." };
+  const t5table = document.getElementById("t5table"), t5msg = document.getElementById("t5msg");
+  function drawT5() {
+    let h = '<table class="sym"><thead><tr><th>scope</th><th>name</th><th>type</th><th>kind</th><th>offset</th></tr></thead><tbody>';
+    let off = 0;
+    T5.scopes.forEach(function (sc, d) {
+      if (!sc.rows.length) {
+        h += '<tr class="empty"><td class="scp">scope ' + d + " · " + esc(sc.name) + '</td><td colspan="4">empty</td></tr>';
+        return;
+      }
+      sc.rows.forEach(function (r, i) {
+        off += 4;
+        h += "<tr>" +
+          (i === 0 ? '<td class="scp" rowspan="' + sc.rows.length + '">scope ' + d + " · " + esc(sc.name) + "</td>" : "") +
+          "<td><b>" + esc(r.n) + "</b></td><td>" + esc(r.t) + "</td><td>" + esc(r.k) + "</td><td>" + off + "</td></tr>";
+      });
+    });
+    t5table.innerHTML = h + "</tbody></table>";
+    t5msg.textContent = T5.msg;
+  }
+  function t5Insert() {
+    const n = document.getElementById("t5name").value.trim();
+    const t = document.getElementById("t5type").value.trim() || "int";
+    if (!n) { T5.msg = "Type a name first."; return drawT5(); }
+    const top = T5.scopes[T5.scopes.length - 1];
+    if (top.rows.some(function (r) { return r.n === n; })) { T5.msg = '"' + n + '" already exists in this scope - redeclaration error.'; return drawT5(); }
+    top.rows.push({ n: n, t: t, k: "var" });
+    T5.msg = "Inserted " + n + " : " + t + " at depth " + (T5.scopes.length - 1) + ". The scanner does this the first time it sees the name.";
+    document.getElementById("t5name").value = "";
+    drawT5();
+  }
+  function t5Lookup() {
+    const n = document.getElementById("t5name").value.trim();
+    if (!n) { T5.msg = "Type a name to look up."; return drawT5(); }
+    for (let d = T5.scopes.length - 1; d >= 0; d--) {
+      const r = T5.scopes[d].rows.filter(function (x) { return x.n === n; })[0];
+      if (r) {
+        T5.msg = '"' + n + '" found at depth ' + d + " (" + T5.scopes[d].name + "), type " + r.t +
+          (d < T5.scopes.length - 1 ? ". Deeper scopes had no such name, so the search walked outward - that is scope resolution." : ". It is in the innermost scope.");
+        return drawT5();
+      }
+    }
+    T5.msg = '"' + n + '" is not in any open scope - undeclared identifier, reported at the point of use.';
+    drawT5();
+  }
+  document.getElementById("t5insert").addEventListener("click", t5Insert);
+  document.getElementById("t5lookup").addEventListener("click", t5Lookup);
+  document.getElementById("t5open").addEventListener("click", function () {
+    T5.scopes.push({ name: "block " + T5.scopes.length, rows: [] });
+    T5.msg = "Entered scope " + (T5.scopes.length - 1) + ". Names inserted now shadow outward ones with the same spelling.";
+    drawT5();
+  });
+  document.getElementById("t5close").addEventListener("click", function () {
+    if (T5.scopes.length === 1) { T5.msg = "The global scope is never closed."; return drawT5(); }
+    T5.scopes.pop();
+    T5.msg = "Exited the scope - its rows are destroyed, and the outer declaration is visible again.";
+    drawT5();
+  });
+  document.getElementById("t5name").addEventListener("keydown", function (e) { if (e.key === "Enter") t5Insert(); });
+  drawT5();
+
+  /* ================= UNIT 6 · frames ================= */
+  const T6 = { step: 0, frames: [], notes: [
+    "main is running. One activation record: its parameters, its locals, its temporaries, and a saved copy of the registers it may clobber.",
+    "main calls f(3). The caller pushes the actual parameter and the return address; the callee pushes the old control link, saves registers, and allocates its locals. Access link = main, because f is not nested inside another procedure.",
+    "f calls g(4). A second frame goes on top. Control link = f, so when g returns the machine knows exactly where to resume. This is a stack because calls nest.",
+    "g returns 9. Its frame is popped whole; the return value is copied into f's temporary t3. Nothing of g survives except that value.",
+    "f returns 10 - frame popped, value lands in main's t1, and main continues at the saved return address.",
+    "Done. Two frames were pushed and two popped; no frame outlived its call, which is why a stack is enough."
+  ] };
+  const t6stack = document.getElementById("t6stack"), t6note = document.getElementById("t6note");
+  const F_MAIN = { name: "main", params: "-", ret: "-", ctrl: "-", access: "-", saved: "R1, R2", locals: "a, b", temps: "t1, t2" };
+  const F_F = { name: "f(n)", params: "n = 3", ret: "?", ctrl: "→ main, return to 1042", access: "→ main", saved: "R1", locals: "i, s", temps: "t3" };
+  const F_G = { name: "g(x)", params: "x = 4", ret: "?", ctrl: "→ f, return to 1180", access: "→ f", saved: "-", locals: "k", temps: "-" };
+  function drawT6() {
+    let fr;
+    if (T6.step === 0) fr = [F_MAIN];
+    else if (T6.step === 1) fr = [F_MAIN, F_F];
+    else if (T6.step === 2) fr = [F_MAIN, F_F, F_G];
+    else if (T6.step === 3) fr = [F_MAIN, Object.assign({}, F_F, { temps: "t3 = 9" })];
+    else fr = [T6.step === 4 ? Object.assign({}, F_MAIN, { temps: "t1 = 10" }) : F_MAIN];
+    t6stack.innerHTML = fr.slice().reverse().map(function (f, i) {
+      const top = i === 0;
+      return '<div class="frame' + (top ? " top" : "") + '"><div class="fh">' + esc(f.name) + (top ? '<span class="tag">top of stack</span>' : "") + "</div>" +
+        '<dl class="kv"><dt>params</dt><dd>' + esc(f.params) + "</dd>" +
+        "<dt>return</dt><dd>" + esc(f.ret) + "</dd>" +
+        "<dt>control</dt><dd>" + esc(f.ctrl) + "</dd>" +
+        "<dt>access</dt><dd>" + esc(f.access) + "</dd>" +
+        "<dt>saved</dt><dd>" + esc(f.saved) + "</dd>" +
+        "<dt>locals</dt><dd>" + esc(f.locals) + "</dd>" +
+        "<dt>temps</dt><dd>" + esc(f.temps) + "</dd></dl></div>";
+    }).join("");
+    t6note.textContent = T6.notes[Math.min(T6.step, T6.notes.length - 1)];
+  }
+  document.getElementById("t6step").addEventListener("click", function () { if (T6.step < 5) T6.step++; drawT6(); });
+  document.getElementById("t6reset").addEventListener("click", function () { T6.step = 0; drawT6(); });
+  drawT6();
+
+  /* ================= UNIT 7 · three-address code ================= */
+  const T7 = { k: 0, reuse: false, code: [], quads: [] };
+  const t7code = document.getElementById("t7code"), t7quad = document.getElementById("t7quad"), t7note = document.getElementById("t7note");
+  function t7Emit() {
+    const steps = T7.reuse
+      ? [["t1 = b * c", ["*", "b", "c", "t1"], "b * c is computed once."],
+         ["t2 = t1", ["=", "t1", "-", "t2"], "The second b * c is the same value, so t2 is a copy - common-subexpression elimination."],
+         ["t3 = t1 + t1", ["+", "t1", "t1", "t3"], "The addition now uses t1 twice; no second multiply exists."],
+         ["a = t3", ["=", "t3", "-", "a"], "The root assigns the final value."]]
+      : [["t1 = b * c", ["*", "b", "c", "t1"], "Leftmost multiply: the tree is flattened in post-order."],
+         ["t2 = b * c", ["*", "b", "c", "t2"], "The right subtree is identical, but this generator does not look back - so it computes it again."],
+         ["t3 = t1 + t2", ["+", "t1", "t2", "t3"], "The addition consumes the two temporary names, not the expressions."],
+         ["a = t3", ["=", "t3", "-", "a"], "The root assigns the final value."]];
+    if (T7.k >= steps.length) { t7note.textContent = "All four instructions emitted. Every instruction has one operator and three addresses - that is the definition of three-address code."; return; }
+    const s = steps[T7.k++];
+    T7.code.push(s[0]); T7.quads.push(s[1]);
+    t7Render(); t7note.textContent = s[2];
+  }
+  function t7Render() {
+    t7code.textContent = T7.code.length ? T7.code.join("\n") : "(nothing emitted yet)";
+    let h = '<table class="quad"><thead><tr><th>#</th><th>op</th><th>arg1</th><th>arg2</th><th>result</th></tr></thead><tbody>';
+    T7.quads.forEach(function (q, i) { h += "<tr><td>" + i + "</td><td>" + esc(q[0]) + "</td><td>" + esc(q[1]) + "</td><td>" + esc(q[2]) + "</td><td>" + esc(q[3]) + "</td></tr>"; });
+    t7quad.innerHTML = h + "</tbody></table>";
+  }
+  document.getElementById("t7step").addEventListener("click", t7Emit);
+  document.getElementById("t7reset").addEventListener("click", function () { T7.k = 0; T7.code = []; T7.quads = []; t7Render(); t7note.textContent = ""; });
+  document.getElementById("t7reuse").addEventListener("change", function (e) {
+    T7.reuse = e.target.checked; T7.k = 0; T7.code = []; T7.quads = [];
+    t7Render(); t7note.textContent = T7.reuse ? "Now the generator remembers identical right-hand sides." : "Back to the naive post-order walk.";
+  });
+  t7Render();
+
+  /* ================= UNIT 8 · code generation ================= */
+  const T8 = { k: 0, asm: [], regs: {}, steps: [
+    ["LOAD  R1, b", { R1: "b" }, "b is needed for the multiply, so load it into a register."],
+    ["MUL   R1, c", { R1: "t1" }, "R1 now holds t1; b is dead and its register copy can be reused."],
+    ["LOAD  R2, b", { R1: "t1", R2: "b" }, "The second multiply needs b again - but a simpler optimiser would have reused t1 instead of recomputing it."],
+    ["MUL   R2, c", { R1: "t1", R2: "t2" }, "Both operands of the add are now in registers, so the add needs no load."],
+    ["ADD   R1, R1, R2", { R1: "t3" }, "t1 and t2 die here; R1 now holds t3 and R2 is free."],
+    ["STORE a, R1", { R1: "t3" }, "The result leaves the register file. Six machine instructions for four three-address instructions."]
+  ] };
+  const t8asm = document.getElementById("t8asm"), t8regs = document.getElementById("t8regs"), t8note = document.getElementById("t8note");
+  function t8Render() {
+    t8asm.textContent = T8.asm.length ? T8.asm.join("\n") : "(no instructions yet)";
+    let h = '<table class="quad"><thead><tr><th>register</th><th>holds</th><th>live?</th></tr></thead><tbody>';
+    ["R1", "R2"].forEach(function (r) {
+      const v = T8.regs && T8.regs[r];
+      h += "<tr><td>" + r + "</td><td>" + (v ? esc(v) : "-") + "</td><td>" + (v ? "yes" : "free") + "</td></tr>";
+    });
+    t8regs.innerHTML = h + "</tbody></table>";
+  }
+  document.getElementById("t8step").addEventListener("click", function () {
+    if (T8.k >= T8.steps.length) { t8note.textContent = "Done. Four three-address instructions became six machine instructions."; return; }
+    const s = T8.steps[T8.k++];
+    T8.asm.push(s[0]); T8.regs = s[1]; t8note.textContent = s[2]; t8Render();
+  });
+  document.getElementById("t8reset").addEventListener("click", function () { T8.k = 0; T8.asm = []; T8.regs = {}; t8note.textContent = ""; t8Render(); });
+  t8Render();
+
+  /* ================= UNIT 9 · optimisation ================= */
+  const T9BASE = [
+    "t1 = 2 * 3",
+    "t2 = a + t1",
+    "t3 = a + 6",
+    "t4 = b * c",
+    "t5 = b * c",
+    "x  = t2 + t3",
+    "y  = t4 * t5",
+    "z  = t5 * 0",
+    "t6 = z + 1"
+  ];
+  const t9code = document.getElementById("t9code"), t9gone = document.getElementById("t9gone"),
+    t9count = document.getElementById("t9count"), t9note = document.getElementById("t9note");
+  const isTemp = function (s) { return /^t\d+$/.test(s); };
+  function names(line) { return (line || "").match(/[A-Za-z_]\w*/g) || []; }
+  function passFold(code) {
+    const gone = [], consts = {};
+    const out = code.map(function (line) {
+      const m = line.match(/^(\w+)\s*=\s*(\d+)\s*([*+\-])\s*(\d+)$/);
+      if (m) {
+        const v = m[3] === "*" ? +m[2] * +m[4] : m[3] === "+" ? +m[2] + +m[4] : +m[2] - +m[4];
+        consts[m[1]] = String(v);
+        gone.push(line + "   \u2192   " + m[1] + " = " + v);
+        return m[1] + " = " + v;
+      }
+      const z = line.match(/^(\w+)\s*=\s*(\w+)\s*\*\s*0$/);
+      if (z) { consts[z[1]] = "0"; gone.push(line + "   \u2192   " + z[1] + " = 0   (multiplication by zero)"); return z[1] + " = 0"; }
+      return line;
+    }).map(function (line) {
+      const ass = line.split("=");
+      if (ass.length !== 2) return line;
+      let rhs = ass[1];
+      Object.keys(consts).forEach(function (k) {
+        if (k === ass[0].trim()) return;
+        rhs = rhs.replace(new RegExp("\\b" + k + "\\b", "g"), consts[k]);
+      });
+      return ass[0].trim() + " = " + rhs.trim().replace(/\s+/g, " ");
+    });
+    return { code: out, gone: gone, note: "Folding replaces 2 * 3 with 6 and propagation pushes that constant into the later uses." };
+  }
+  function passCSE(code) {
+    const seen = {}, gone = [];
+    const out = code.map(function (line) {
+      const ass = line.split("=");
+      if (ass.length !== 2) return line;
+      const lhs = ass[0].trim(), rhs = ass[1].trim();
+      if (!/[*+\-]/.test(rhs)) return line;
+      const key = rhs.replace(/\s+/g, " ");
+      if (seen[key] && seen[key] !== lhs) {
+        gone.push(line + "   \u2192   " + lhs + " = " + seen[key] + "   (same right-hand side as " + seen[key] + ")");
+        return lhs + " = " + seen[key];
+      }
+      if (!seen[key]) seen[key] = lhs;
+      return line;
+    });
+    return { code: out, gone: gone, note: "Two lines with the same right-hand side become one computation plus a copy." };
+  }
+  function passDCE(code) {
+    const gone = [];
+    let cur = code.slice();
+    for (let round = 0; round < 6; round++) {
+      const uses = {};
+      cur.forEach(function (line) {
+        const ass = line.split("=");
+        const rhs = ass.length === 2 ? ass[1] : line;
+        names(rhs).forEach(function (n) { uses[n] = (uses[n] || 0) + 1; });
+      });
+      const keep = [];
+      let removed = false;
+      cur.forEach(function (line) {
+        const lhs = line.split("=")[0].trim();
+        if (isTemp(lhs) && !uses[lhs]) { gone.push(line + "   (result never used)"); removed = true; return; }
+        keep.push(line);
+      });
+      cur = keep;
+      if (!removed) break;
+    }
+    return { code: cur, gone: gone, note: "A temporary whose value is never read is dead; removing it can make the line that defined its input dead too, so the pass repeats until stable." };
+  }
+  function drawT9() {
+    const fold = document.getElementById("p-fold").checked;
+    const cse = document.getElementById("p-cse").checked;
+    const dce = document.getElementById("p-dce").checked;
+    let code = T9BASE.slice(), gone = [], notes = [];
+    if (fold) { const r = passFold(code); code = r.code; gone = gone.concat(r.gone); notes.push(r.note); }
+    if (cse) { const r = passCSE(code); code = r.code; gone = gone.concat(r.gone); notes.push(r.note); }
+    if (dce) { const r = passDCE(code); code = r.code; gone = gone.concat(r.gone); notes.push(r.note); }
+    t9code.textContent = code.join("\n");
+    t9gone.textContent = gone.length ? gone.join("\n") : "(nothing removed)";
+    t9count.textContent = T9BASE.length + " instructions \u2192 " + code.length + (gone.length ? " \u00b7 " + gone.length + " lines rewritten or removed" : "");
+    t9note.textContent = (notes.length ? notes.join(" ") : "All passes off: this is the block exactly as generated.") + (fold && dce ? " Note that once the constant is propagated into t2, the folded temporary t1 has no readers left, so dead-code elimination removes it as well." : "");
+  }
+  ["p-fold", "p-cse", "p-dce"].forEach(function (id) { document.getElementById(id).addEventListener("change", drawT9); });
+  drawT9();})();
+
+
 </script>
 </body>
 </html>
