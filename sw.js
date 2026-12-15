@@ -4,7 +4,7 @@
    deploy on the next visit. VERSION is rewritten by tools/deploy-site.mjs, so
    each deploy retires the previous cache. */
 
-const VERSION = "202612121631";
+const VERSION = "202612151732";
 const CACHE = "csit6-" + VERSION;
 
 const SHELL = [
@@ -22,6 +22,7 @@ const SHELL = [
   "./cdc-predict.html",
   "./cdc-lab.html",
   "./cdc-logic.html",
+  "./egov-cram.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
