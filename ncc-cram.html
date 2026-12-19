@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<title>NCC · the 24 that carry the paper</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+    --r:14px;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#c0392b; --info:#0b6fa4;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:26px 20px 80px;
+  }
+  .wrap{max-width:940px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .eyebrow{margin:0 0 6px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:29px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,.ghost{
+    font:600 13.5px/1 inherit;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;min-height:36px;text-decoration:none;
+  }
+  button:hover,.ghost:hover{border-color:var(--line-hover);text-decoration:none}
+  button[aria-pressed="true"]{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+
+  .lede{max-width:72ch;color:var(--mut);font-size:15px;line-height:1.6;margin:14px 0 0}
+  .lede b{color:var(--txt)}
+
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 0}
+  .box{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px}
+  .box h3{margin:0 0 8px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+  .box p{margin:0 0 7px;font-size:13.8px;line-height:1.55;color:var(--mut)}
+  .box p:last-child{margin-bottom:0}
+  .box b{color:var(--txt);font-weight:600}
+  .box.warn{border-left:3px solid var(--acc-line)}
+
+  .names{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:12px 14px}
+  .names h3{margin:0 0 8px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+  .nrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+  .nrow:last-child{margin-bottom:0}
+  .nrow em{font-style:normal;font-size:11.5px;color:var(--dim);min-width:86px;padding-top:3px}
+  .nrow span{font-size:12.3px;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--mut)}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;
+    border-bottom:1px solid var(--line);margin:20px 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto}
+  .chips button{font-size:12.5px;padding:7px 11px;min-height:32px;color:var(--mut)}
+  .chips button[aria-pressed="true"]{color:var(--acc)}
+  .prog{font-size:12.5px;color:var(--dim);margin-left:auto;font-variant-numeric:tabular-nums}
+
+  .q{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 10px;overflow:hidden}
+  .q[hidden]{display:none}
+  .qb{display:flex;gap:11px;align-items:flex-start;padding:13px 15px 11px;border-bottom:1px solid var(--line)}
+  .qm{flex:0 0 auto;font:650 11.5px/1 inherit;padding:5px 8px;border-radius:6px;
+    background:var(--acc-weak);color:var(--acc);border:1px solid var(--acc-line);margin-top:2px}
+  .qm.t5{background:transparent;color:var(--mut);border-color:var(--line)}
+  .qt{flex:1 1 auto;margin:0;font-size:15.4px;line-height:1.4;font-weight:600}
+  .qy{flex:0 0 auto;font-size:11.5px;color:var(--dim);margin-top:4px;white-space:nowrap}
+  .qbody{padding:11px 15px 14px}
+  .sk{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--dim)}
+  .sk b{color:var(--acc);font-weight:600;letter-spacing:.04em;font-size:10.5px;text-transform:uppercase}
+  .how{margin:0 0 11px;padding:8px 11px;border-left:2px solid var(--acc-line);border-radius:0 8px 8px 0;
+    background:var(--panel2);font-size:13px;line-height:1.55;color:var(--mut)}
+  .how b{display:block;margin-bottom:2px;color:var(--acc);font:600 10px/1.4 ui-monospace,monospace;
+    letter-spacing:.1em;text-transform:uppercase}
+  .split{display:inline-block;margin:0 0 8px;font:600 10.5px/1.5 ui-monospace,monospace;color:var(--dim);
+    background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:2px 7px}
+  .ans{font-size:14.6px;line-height:1.6;color:var(--txt)}
+  .ans p{margin:0 0 8px}
+  .ans ul{margin:0 0 8px;padding-left:17px}
+  .ans li{margin:3px 0}
+  .ans b{font-weight:620}
+  .ans .lbl{color:var(--acc)}
+  .ans pre{margin:0 0 9px;padding:10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);
+    overflow-x:auto;font:12.2px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--txt);
+    white-space:pre;tab-size:2}
+  .ans .num{font-weight:600;color:var(--acc);margin-right:2px}
+
+  footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+
+  @media (max-width:760px){
+    body{padding:18px 14px 70px}
+    h1{font-size:23px}
+    .grid2{grid-template-columns:minmax(0,1fr)}
+    .bar{position:static}
+    .qt{font-size:14.4px}
+    .qy{display:none}
+    .nrow em{min-width:100%;padding-top:0}
+    .ans pre{font-size:11.4px}
+  }
+  @media print{
+    :root{--bg:#fff;--panel:#fff;--panel2:#fff;--txt:#000;--mut:#222;--dim:#555;--line:#bbb;--acc:#000;--acc-weak:#fff;--acc-line:#bbb}
+    body{padding:0;font-size:10.5pt}
+    .bar,.acts,.names,.lede,.grid2{display:none!important}
+    .q{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}
+    .q[hidden]{display:block}
+    .ans pre{background:#f4f4f4}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">CSC378 · .NET Centric Computing · one night</p>
+      <h1>The 24 that <span>carry the paper</span></h1>
+    </div>
+    <div class="acts">
+      <a class="ghost" href="ncc-visual.html">Visuals</a>
+      <a class="ghost" href="index.html">Center</a>
+      <button id="print">Print</button>
+      <button id="theme" aria-label="Toggle light and dark mode" title="Toggle light / dark">
+        <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="lede">.NET is the <b>middle paper</b>: easier than Compiler, heavier than E-Gov. There are no derivations — every question is a definition, a named list and a short C# snippet. The paper is won by <b>retelling one chain</b>: HTTP is stateless → the ASP.NET Core pipeline runs → MVC builds the response → the database stores data → state techniques remember the user → security closes the holes → hosting runs it. These 24 questions cover the recurring core of 7 past papers, one card per hot topic.</p>
+
+  <div class="grid2">
+    <div class="box warn">
+      <h3>The paper, in numbers</h3>
+      <p><b>80 past questions · 7 papers · 490 marks.</b> <b>62 are 5-mark</b>, only <b>18 are 10-mark</b>.</p>
+      <p>Unit 1 (C# language) alone is <b>110 marks — 22%</b>. With Unit 4 (MVC, 70) that is a third of the paper before you reach the database.</p>
+      <p>Only one exact repeat in 80 questions — the topics recur in new clothes, so learn the shape, not a memorised paragraph.</p>
+    </div>
+    <div class="box">
+      <h3>How to write, exactly</h3>
+      <p><b>5 marks (4–5 min):</b> one definition line → four labelled bullets (or one 8–12 line program) → one closing line.</p>
+      <p><b>10 marks (9 min):</b> definition → five moves, each a heading/bullet with a line of detail → one worked program or diagram → one closing line.</p>
+      <p><b>The "Shape" line is the mark split.</b> Every bullet in it is worth one mark (or two on a 10-marker). Write one paragraph per bullet, in the same order.</p>
+    </div>
+  </div>
+
+  <div class="names">
+    <h3>The lists you must be able to write blind</h3>
+    <div class="nrow"><em>.NET stack</em><span>CTS</span><span>CLS</span><span>VES</span><span>Roslyn</span><span>MSIL + metadata</span><span>CLR: load, verify, JIT, GC</span></div>
+    <div class="nrow"><em>Pipeline</em><span>Kestrel</span><span>Middleware</span><span>Routing</span><span>Auth</span><span>Controller</span><span>Action result</span><span>Response</span></div>
+    <div class="nrow"><em>Action results</em><span>View</span><span>Json</span><span>Content</span><span>File</span><span>Redirect</span><span>Ok / NotFound / BadRequest / NoContent</span></div>
+    <div class="nrow"><em>DI lifetimes</em><span>Singleton</span><span>Scoped</span><span>Transient</span></div>
+    <div class="nrow"><em>ADO.NET</em><span>Connection</span><span>Command</span><span>Reader</span><span>Adapter</span><span>DataSet</span></div>
+    <div class="nrow"><em>State</em><span>Query string</span><span>Hidden field</span><span>Cookie</span><span>ViewData / ViewBag</span><span>TempData</span><span>Session</span><span>Cache</span></div>
+    <div class="nrow"><em>Attacks</em><span>SQL injection</span><span>XSS</span><span>CSRF</span><span>Open redirect</span><span>IDOR</span><span>Insecure deserialization</span></div>
+    <div class="nrow"><em>Deploy</em><span>dotnet publish</span><span>Kestrel / IIS + ANCM / Nginx / Docker</span><span>Env + HTTPS</span><span>Migrate</span><span>Health check</span></div>
+  </div>
+
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <span class="prog" id="prog"></span>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    <span id="foot"></span>
+    <span><a href="ncc-visual.html">Visuals</a> · <a href="index.html">Center</a></span>
+  </footer>
+</div>
+
+<script src="data/qbank.js"></script>
+<script src="data/answers.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* the recurring core: one card per hot topic, ordered by unit and by marks */
+  var PICK = [
+    { id: "ncc-13", note: "The C# class trio: one-line rule each, when to use each, then the Shape/Square program with CS0509." },
+    { id: "ncc-1",  note: "Lambda is a delegate literal; expression returns, statement uses braces — then the async file-read program and five benefits." },
+    { id: "ncc-27", note: "Four mini-answers in one 10-marker: collection vs generics, boxing, named vs positional attributes, custom exception." },
+    { id: "ncc-41", note: "Cross-unit sweep: partial class, sealed class, delegate vs event, deploy steps." },
+
+    { id: "ncc-15", note: "Three frameworks, Roslyn → MSIL → CLR, the CLI triad, four hosting models." },
+    { id: "ncc-5",  note: "The design logic of .NET: many languages, one runtime; CLI, MSIL, CLR, BCL, assemblies." },
+
+    { id: "ncc-18", note: "Draw the pipeline, then contrast traditional ASP.NET: Windows/IIS/System.Web vs cross-platform/NuGet." },
+    { id: "ncc-71", note: "Why stateless scales, then one EF Core insert with SaveChangesAsync." },
+
+    { id: "ncc-14", note: "Action result families, then the Product CRUD API: GET, POST 201, PUT 204, DELETE 204." },
+    { id: "ncc-28", note: "Controller naming and derivation, then Razor @model/@foreach and the request → action → view → HTML path." },
+    { id: "ncc-19", note: "Model binding sources + data annotations + ModelState.IsValid." },
+    { id: "ncc-66", note: "DI vs IoC container, three lifetimes, constructor injection and why it helps testing." },
+
+    { id: "ncc-3",  note: "ORM definition + five reasons, ADO.NET components, parameterised SELECT into a List<Book>." },
+    { id: "ncc-29", note: "EF advantages over ADO.NET, then INSERT and SELECT with SqlCommand parameters." },
+
+    { id: "ncc-32", note: "Client-side state: query string, hidden field, cookie, localStorage — and never store secrets in the wrong one." },
+    { id: "ncc-21", note: "ViewData vs TempData vs Session: one request vs one redirect vs the whole session; TempData for PRG messages." },
+
+    { id: "ncc-8",  note: "One jQuery submit handler: flag, trim/test, preventDefault, message — plus plugin and server re-check." },
+    { id: "ncc-23", note: "Angular vs React for an ASP.NET Core Web API SPA: one line each, then pros and cons." },
+
+    { id: "ncc-58", note: "Cookie uses + safe flags, the vulnerability list, and the XSS comment-box attack with its defence." },
+    { id: "ncc-45", note: "SQLi cause, the ' OR '1'='1 -- login bypass, and the parameterised fix." },
+    { id: "ncc-24", note: "Identity = users, roles, claims, hashed passwords; AddIdentity, middleware order, migrations, SignInManager." },
+
+    { id: "ncc-11", note: "VM vs container: hardware vs OS virtualisation, GB vs MB, boot time, density, isolation." },
+    { id: "ncc-25", note: "ANCM: native IIS module, web.config processPath, in-process w3wp vs out-of-process proxy to Kestrel." },
+    { id: "ncc-70", rep: 2, note: "Build/run/deploy sequence plus the concatenated-query SQLi program and parameterised fix." }
+  ];
+
+  var Q = {};
+  (window.QBANK || []).forEach(function (q) { Q[q.id] = q; });
+  var A = window.ANSWERS || {};
+
+  var esc = function (s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+
+  function inline(s) {
+    return esc(s).replace(/->/g, "\u2192").replace(/=>/g, "\u21d2");
+  }
+  function bullet(html) {
+    var m = html.match(/^([^:<]{2,42}):\s+(.*)$/);
+    if (!m) return html;
+    return '<b class="lbl">' + m[1] + ":</b> " + m[2];
+  }
+
+  /* code-line detector for the C# / HTML fragments inside the model answers */
+  function isCode(line) {
+    var t = line.trim();
+    if (!t) return false;
+    if (/^\s{2,}\S/.test(line)) return true;
+    if (/^<\/?[a-z!]/i.test(t)) return true;
+    if (/^[\[{(]/.test(t)) return true;
+    if (/[;{}]\s*$/.test(t)) return true;
+    if (/^(using|async|public|private|protected|static|var|string|int|bool|double|decimal|void|return|await|if|else|for|foreach|while|try|catch|throw|class|interface|sealed|abstract|namespace|builder|services|app|dotnet|SELECT|INSERT|UPDATE|DELETE|CREATE|function|\$\(|\(function|@model|@foreach|@if)\b/.test(t)) return true;
+    if (/^(GET|POST|PUT|DELETE)\s/.test(t)) return true;
+    return false;
+  }
+
+  /* prose + bullets + fenced code, keeping the answer's own order */
+  function render(ans) {
+    var lines = String(ans || "").split("\n"), out = [], list = null, code = null;
+    function flushList() { if (list) { out.push("<ul>" + list.join("") + "</ul>"); list = null; } }
+    function flushCode() {
+      if (code && code.length) out.push("<pre>" + esc(code.join("\n")) + "</pre>");
+      code = null;
+    }
+    function flush() { flushList(); flushCode(); }
+
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { flush(); return; }
+
+      if (code) {
+        if (isCode(raw)) { code.push(raw.replace(/\s+$/, "")); return; }
+        flushCode();
+      }
+
+      if (/^[\u2022\-\*]\s+/.test(line) && !isCode(raw)) {
+        if (!list) list = [];
+        list.push("<li>" + bullet(inline(line.replace(/^[\u2022\-\*]\s+/, ""))) + "</li>");
+        return;
+      }
+      flushList();
+
+      if (isCode(raw)) {
+        code = [raw.replace(/\s+$/, "")];
+        return;
+      }
+
+      if (/^\d+[.)]\s+/.test(line)) {
+        out.push('<p><span class="num">' + inline(line.match(/^\d+/)[0]) + ".</span> " +
+          bullet(inline(line.replace(/^\d+[.)]\s+/, ""))) + "</p>");
+        return;
+      }
+      out.push("<p>" + bullet(inline(line)) + "</p>");
+    });
+    flush();
+    return out.join("");
+  }
+
+  var ITEMS = PICK.filter(function (p) { return Q[p.id] && A[p.id]; }).map(function (p) {
+    var q = Q[p.id], a = A[p.id];
+    var skel = a.skel || [];
+    var per = skel.length ? (q.marks / skel.length) : 0;
+    var split = skel.length
+      ? q.marks + " marks \u00b7 " + skel.length + " shape moves \u00b7 about " +
+        (Math.round(per * 10) / 10) + " mark" + (per === 1 ? "" : "s") + " each"
+      : q.marks + " marks";
+    return {
+      id: p.id, u: a.u, marks: q.marks, rep: p.rep || 0, note: p.note,
+      q: q.q, skel: skel, how: a.how || "", split: split, ans: a.ans || ""
+    };
+  });
+
+  var list = document.getElementById("list");
+  list.innerHTML = ITEMS.map(function (it) {
+    return '<article class="q" id="' + it.id + '" data-m="' + it.marks + '" data-u="' + it.u + '">' +
+      '<div class="qb">' +
+        '<span class="qm' + (it.marks === 5 ? " t5" : "") + '">' + it.marks + "</span>" +
+        '<h2 class="qt">' + esc(it.q) + "</h2>" +
+        '<span class="qy">' + (it.rep > 1 ? "\u00d7" + it.rep : "unit " + it.u) + "</span>" +
+      "</div>" +
+      '<div class="qbody">' +
+        '<p class="sk"><b>Shape</b> &nbsp;' + esc(it.note) + " &nbsp;\u00b7&nbsp; " +
+          it.skel.map(function (s) { return inline(s); }).join(" \u2192 ") + "</p>" +
+        '<span class="split">' + esc(it.split) + "</span>" +
+        (it.how ? '<div class="how"><b>How to score it</b>' + inline(it.how) + "</div>" : "") +
+        '<div class="ans">' + render(it.ans) + "</div>" +
+      "</div></article>";
+  }).join("");
+
+  /* chips */
+  var state = { m: "all", u: "all" };
+  var chips = document.getElementById("chips");
+  var units = [];
+  ITEMS.forEach(function (i) { if (units.indexOf(i.u) < 0) units.push(i.u); });
+  units.sort();
+  chips.innerHTML = '<button data-k="all" data-v="all" aria-pressed="true">All \u00b7 ' + ITEMS.length + "</button>" +
+    '<button data-k="m" data-v="10" aria-pressed="false">10 marks \u00b7 ' + ITEMS.filter(function (i) { return i.marks === 10; }).length + "</button>" +
+    '<button data-k="m" data-v="5" aria-pressed="false">5 marks \u00b7 ' + ITEMS.filter(function (i) { return i.marks === 5; }).length + "</button>" +
+    units.map(function (u) {
+      return '<button data-k="u" data-v="' + u + '" aria-pressed="false">U' + u + "</button>";
+    }).join("");
+
+  function apply() {
+    var shown = 0;
+    ITEMS.forEach(function (it) {
+      var el = document.getElementById(it.id);
+      var ok = (state.m === "all" || String(it.marks) === state.m) &&
+               (state.u === "all" || String(it.u) === state.u);
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.getElementById("prog").textContent = shown + " of " + ITEMS.length + " showing";
+  }
+
+  chips.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-k]");
+    if (!b) return;
+    if (b.dataset.k === "all") { state.m = "all"; state.u = "all"; }
+    else { state[b.dataset.k] = b.dataset.v; }
+    Array.prototype.forEach.call(chips.querySelectorAll("button"), function (x) {
+      var on;
+      if (x.dataset.k === "all") on = (state.m === "all" && state.u === "all");
+      else if (x.dataset.k === "m") on = state.m === x.dataset.v;
+      else on = state.u === x.dataset.v;
+      x.setAttribute("aria-pressed", String(on));
+    });
+    apply();
+  });
+
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+
+  document.getElementById("theme").addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    var next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("csit6.theme", next); } catch (e) {}
+  });
+
+  document.getElementById("foot").textContent = ITEMS.length + " questions \u00b7 " +
+    ITEMS.reduce(function (a, b) { return a + b.marks; }, 0) + " marks of coverage \u00b7 from 7 past papers";
+
+  apply();
+})();
+</script>
+</body>
+</html>
