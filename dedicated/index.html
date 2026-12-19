@@ -20,7 +20,7 @@
   :root{
     --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
     --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
-    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc; --duel:#c4b5fd;
     --on-acc:#06231a; --line-hover:#31394a;
     --acc-weak:#0f1a17; --acc-line:#1f4a3d;
     --code:#0d1117; --shadow:none;
@@ -28,7 +28,7 @@
   html[data-theme="light"]{
     --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
     --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
-    --acc:#0e9f6e; --warn:#b45309; --bad:#b91c1c; --info:#0369a1;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#b91c1c; --info:#0369a1; --duel:#6d28d9;
     --on-acc:#ffffff; --line-hover:#c9d2c2;
     --acc-weak:#eafaf2; --acc-line:#b7e6d2;
     --code:#f2f4ee; --shadow:0 1px 2px rgba(20,30,22,.05),0 8px 24px -16px rgba(20,30,22,.25);
@@ -120,13 +120,13 @@
   .ministats b{display:block;font:700 15px ui-monospace,monospace;color:var(--txt);line-height:1.25}
   .ministats span{font-size:9.2px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);line-height:1.35;display:block}
 
-  .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
   .game{position:relative;display:flex;flex-direction:column;gap:7px;background:var(--panel);border:1px solid var(--line);
     border-radius:16px;padding:16px 15px 14px;text-decoration:none;color:var(--txt);overflow:hidden;
     transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:var(--shadow)}
   .game:hover{text-decoration:none;border-color:var(--line-hover);transform:translateY(-2px)}
   .game::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--gc,var(--acc));opacity:.85}
-  .g-boss{--gc:var(--bad)} .g-match{--gc:var(--info)} .g-seq{--gc:var(--warn)}
+  .g-boss{--gc:var(--bad)} .g-match{--gc:var(--info)} .g-seq{--gc:var(--warn)} .g-duel{--gc:var(--duel)}
   .gicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
     background:color-mix(in srgb,var(--gc) 12%,var(--panel2));border:1px solid color-mix(in srgb,var(--gc) 42%,var(--line));color:var(--gc)}
   .gicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -318,6 +318,48 @@
   .endsteps b{display:block;font-size:12.8px;color:var(--txt)}
   .endsteps span{color:var(--mut);font-size:12px}
 
+  /* ---------- duel (2P online) ---------- */
+  .duelgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 0 12px}
+  .dcard{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:9px;min-width:0}
+  .dcard h3{margin:0;font-size:17px;letter-spacing:-.01em}
+  .dcard p{margin:0;font-size:12.5px;line-height:1.55;color:var(--mut)}
+  .dcard label{font:600 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .dcard input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:9px 11px;font-family:inherit;font-size:13px;outline:none;min-height:38px}
+  .dcard input:focus{border-color:var(--acc)}
+  .dcard input#dCode{font:700 16px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+  .dcard .go,.dcard .ghost{width:100%;margin-top:auto}
+  .dnote{margin:0;font-size:11.5px;color:var(--dim);line-height:1.5}
+  .roomcode{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0}
+  .roomcode b{font:800 30px/1 ui-monospace,monospace;letter-spacing:.16em;color:var(--acc);background:var(--acc-weak);
+    border:1px solid var(--acc-line);border-radius:12px;padding:12px 16px}
+  .dstatus{display:flex;align-items:center;gap:8px;justify-content:center;font-size:12.5px;color:var(--mut);
+    text-align:center;line-height:1.5;margin:2px 0}
+  .dstatus .dotpulse{width:8px;height:8px;border-radius:50%;background:var(--warn);animation:pulse 1.2s infinite;flex:0 0 auto}
+  @keyframes pulse{50%{opacity:.22}}
+  .players{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch;margin:0 0 11px}
+  .pcard{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+  .pcard.me{border-color:var(--acc-line);background:color-mix(in srgb,var(--acc-weak) 55%,var(--panel))}
+  .pcard.turn{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 26%,transparent)}
+  .pname{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12.5px;font-weight:700;
+    margin:0 0 5px;line-height:1.35;overflow-wrap:anywhere}
+  .pname span{font:600 9px ui-monospace,monospace;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;flex:0 0 auto}
+  .phearts{font-size:13px;letter-spacing:1.5px;line-height:1;white-space:nowrap}
+  .phearts .on{color:var(--bad)} .phearts .off{color:var(--line-hover)}
+  .pmeta{margin:4px 0 0;font-size:10.5px;color:var(--dim);font-family:ui-monospace,monospace}
+  .vs{display:grid;place-items:center;font:800 10px ui-monospace,monospace;color:var(--dim);letter-spacing:.06em}
+  .dqwait{margin:11px 0 0;border:1px dashed var(--line);border-radius:11px;padding:11px 12px;text-align:center;
+    font-size:12.5px;color:var(--mut);line-height:1.55}
+  .dqwait.turn{border-style:solid;border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc);font-weight:600}
+  .dres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .dres > div{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 10px;
+    font-size:12px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+  .dres b{display:block;font-size:12.5px}
+  .dres .ok{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  .dres .no{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--panel2));color:var(--bad)}
+  .opt.sel{border-color:var(--acc);background:var(--acc-weak)}
+
   /* ---------- field guide ---------- */
   .guidebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
   .guidebar input{flex:1 1 240px;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--txt);
@@ -359,7 +401,8 @@
 
   @media (max-width:900px){
     .hero{grid-template-columns:1fr}
-    .games{grid-template-columns:1fr}
+    .games{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .duelgrid{grid-template-columns:1fr}
     .unitgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .decks{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -369,6 +412,7 @@
     body{padding:16px 13px 66px}
     h1{font-size:24px}
     .heroMain h2{font-size:27px}
+    .games{grid-template-columns:1fr}
     .unitgrid{grid-template-columns:1fr}
     .decks{grid-template-columns:1fr}
     .ggrid{grid-template-columns:1fr}
@@ -418,6 +462,7 @@
     <a class="tab" href="#boss">Boss Battle <em data-count="boss"></em></a>
     <a class="tab" href="#match">Match Maker <em data-count="match"></em></a>
     <a class="tab" href="#sequence">Sequence Sprint <em data-count="sequence"></em></a>
+    <a class="tab" href="#duel">Duel <em>2P</em></a>
     <a class="tab" href="#guide">Field Guide</a>
   </nav>
 
@@ -499,6 +544,7 @@
       xp: 0,
       boss: { games: 0, wins: 0, bestStreak: 0, bestScore: 0, correct: 0, wrong: 0 },
       match: { rounds: 0, bestTime: 0, totalCorrect: 0, totalWrong: 0 },
+      duel: { games: 0, wins: 0, losses: 0 },
       units: u, decks: {}, learned: {}
     };
   }
@@ -509,7 +555,7 @@
       if (!raw) return d;
       var s = JSON.parse(raw) || {};
       if (typeof s.xp === "number" && isFinite(s.xp) && s.xp >= 0) d.xp = Math.floor(s.xp);
-      ["boss", "match"].forEach(function (k) {
+      ["boss", "match", "duel"].forEach(function (k) {
         if (s[k] && typeof s[k] === "object") {
           for (var p in d[k]) {
             if (typeof s[k][p] === "number" && isFinite(s[k][p])) d[k][p] = s[k][p];
@@ -630,6 +676,7 @@
   var ICON_BOSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
   var ICON_MATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 007.1 0l2.1-2.1a5 5 0 00-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 00-7.1 0l-2.1 2.1a5 5 0 007.1 7.1l1.1-1.1"/></svg>';
   var ICON_SEQ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h8M4 17h5"/><path d="M16 13l4 3-4 3"/><path d="M14 4h6v4"/></svg>';
+  var ICON_DUEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><path d="M7 8.4V13M17 8.4V13"/><path d="M3.5 21c0-3.2 1.6-5 3.5-5s3.5 1.8 3.5 5"/><path d="M13.5 21c0-3.2 1.6-5 3.5-5s3.5 1.8 3.5 5"/></svg>';
 
   function unitMastery(u) {
     var boss = P.units[u] || { c: 0, w: 0 };
@@ -651,7 +698,7 @@
     var html = '<section class="hero"><div class="heroMain">' +
       '<p class="kicker">CSC378 &middot; exam arcade</p>' +
       '<h2>Stop memorising. <span>Play it until it clicks.</span></h2>' +
-      '<p class="lede">Three games built from the NCC question bank &mdash; <b>' + BOSS.length + ' boss questions</b>, <b>' + TERMS.length + ' term pairs</b> and <b>' + DECKS.length + ' process decks</b>. Every answer opens the <b>why</b>, so you learn the mechanism, not just the letter.</p>' +
+      '<p class="lede">Four games built from the NCC question bank &mdash; <b>' + BOSS.length + ' boss questions</b>, <b>' + TERMS.length + ' term pairs</b>, <b>' + DECKS.length + ' process decks</b> and a <b>2-player duel</b>. Every answer opens the <b>why</b>, so you learn the mechanism, not just the letter.</p>' +
       '<div class="cta"><a class="go big" href="#boss">Boss Battle &rarr;</a><a class="ghost big" href="#match">Match Maker</a><a class="ghost big" href="#sequence">Sequence Sprint</a></div>' +
     '</div>' +
     '<aside class="levelcard" aria-label="Your progress">' +
@@ -688,6 +735,13 @@
         '<p>Steps of a process are shuffled. Tap them in the right order &mdash; compile, request pipeline, EF Core, PRG, ADO.NET and deployment.</p>' +
         '<div class="gtags"><span>' + DECKS.length + ' decks</span><span>tap to order</span><span>' + cleared + '/' + DECKS.length + ' cleared</span></div>' +
         '<span class="gplay">' + (cleared ? cleared + ' of ' + DECKS.length + ' decks cleared &middot; Play &rarr;' : 'Pick a deck &rarr;') + '</span>' +
+      '</a>' +
+      '<a class="game g-duel" href="#duel">' +
+        '<span class="gicon">' + ICON_DUEL + '</span>' +
+        '<h4>Duel a friend</h4>' +
+        '<p>One room code, same 8 questions, each answer takes a life off your friend. Turn-based, so a slow connection is never a disadvantage.</p>' +
+        '<div class="gtags"><span>2 players</span><span>room code</span><span>online</span></div>' +
+        '<span class="gplay">' + (P.duel.wins || P.duel.losses ? P.duel.wins + 'W &middot; ' + P.duel.losses + 'L &middot; Duel &rarr;' : 'Challenge a friend &rarr;') + '</span>' +
       '</a>' +
     '</div>' +
 
@@ -1248,6 +1302,626 @@
   }
 
   /* =========================================================
+     DUEL — online 2-player, turn-based
+     Transport: ntfy.sh pub/sub (room = topic), ?relay=<url> override
+     Canonical match state = { seed, answers[{by,pick}], nextAt }
+     ========================================================= */
+  var RELAY = "https://ntfy.sh";
+  try {
+    var rq = new URLSearchParams(location.search).get("relay");
+    if (rq) RELAY = rq.replace(/\/+$/, "");
+  } catch (e) {}
+  var ROOM_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var DUEL_HP = 4, DUEL_QS = 8, DUEL_PTS = 10, DUEL_WIN = 25;
+  var DUEL = null;
+
+  function mySavedName() { try { return localStorage.getItem("csit6.arcade.name") || ""; } catch (e) { return ""; } }
+  function saveMyName(n) { try { localStorage.setItem("csit6.arcade.name", n); } catch (e) {} }
+
+  function newDuel() {
+    return {
+      phase: "lobby", code: "", role: "", topic: "", seed: 0, client: "",
+      hostName: "", guestName: "", name: mySavedName(),
+      answers: [], nextAt: 0, qs: [], es: null,
+      error: "", note: "", pendingCode: "", rematchReq: false,
+      xpEarned: 0, xpBonus: 0, heartbeat: null, syncTimer: null
+    };
+  }
+  function newClientId() { return "c" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function newSeed() { return Math.floor(Math.random() * 1e9); }
+  function newRoomCode() {
+    var s = "";
+    for (var i = 0; i < 6; i++) s += ROOM_CHARS.charAt(Math.floor(Math.random() * ROOM_CHARS.length));
+    return s;
+  }
+  function rng32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function seededShuffle(list, seed) {
+    var r = rng32(seed), a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(r() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ---------- relay ---------- */
+  function relaySend(topic, obj) {
+    if (!topic) return Promise.resolve(null);
+    try {
+      return fetch(RELAY + "/" + topic, {
+        method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(obj)
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function relayOpen(topic) {
+    var since = Math.floor(Date.now() / 1000) - 5;
+    var es = new EventSource(RELAY + "/" + topic + "/sse?since=" + since);
+    es.onmessage = function (e) {
+      var d, m;
+      try { d = JSON.parse(e.data); } catch (err) { return; }
+      if (!d || d.event !== "message" || typeof d.message !== "string") return;
+      try { m = JSON.parse(d.message); } catch (err) { return; }
+      duelReceive(m);
+    };
+    es.onopen = function () {
+      if (!DUEL) return;
+      /* the stream is live only now — re-announce so nothing sent during connect is missed */
+      if (DUEL.phase === "joining" && DUEL.topic) {
+        relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "join", role: "guest", name: DUEL.name });
+      } else if (DUEL.phase === "waiting" && DUEL.topic) {
+        relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "ping", role: "host" });
+      }
+      if (DUEL.note && DUEL.phase !== "lobby") {
+        DUEL.note = "";
+        if (currentView === "duel") renderDuel();
+      }
+    };
+    es.onerror = function () {
+      if (DUEL && DUEL.topic) {
+        DUEL.note = "Relay hiccup — reconnecting…";
+        if (currentView === "duel") renderDuel();
+      }
+    };
+    return es;
+  }
+
+  /* ---------- lifecycle ---------- */
+  function duelClose() {
+    if (!DUEL) return;
+    if (DUEL.es) { try { DUEL.es.close(); } catch (e) {} DUEL.es = null; }
+    if (DUEL.heartbeat) { clearInterval(DUEL.heartbeat); DUEL.heartbeat = null; }
+    if (DUEL.syncTimer) { clearInterval(DUEL.syncTimer); DUEL.syncTimer = null; }
+  }
+  function duelLeave(sendBye) {
+    if (!DUEL) return;
+    if (sendBye && DUEL.topic && DUEL.phase !== "lobby") {
+      relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "bye", role: DUEL.role });
+    }
+    var keep = DUEL.pendingCode;
+    duelClose();
+    DUEL = newDuel();
+    DUEL.pendingCode = keep || "";
+    if (currentView === "duel") renderDuel();
+  }
+  function startDuelTimers() {
+    if (!DUEL) return;
+    if (DUEL.heartbeat) clearInterval(DUEL.heartbeat);
+    DUEL.heartbeat = setInterval(function () {
+      if (DUEL && DUEL.topic) relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "ping", role: DUEL.role });
+    }, 5000);
+    if (DUEL.role === "host") {
+      if (DUEL.syncTimer) clearInterval(DUEL.syncTimer);
+      DUEL.syncTimer = setInterval(function () {
+        if (DUEL && DUEL.topic && DUEL.phase === "playing") sendSync();
+      }, 6000);
+    }
+  }
+  function sendSync() {
+    if (!DUEL || DUEL.role !== "host" || !DUEL.topic) return;
+    relaySend(DUEL.topic, {
+      v: 1, from: DUEL.client, t: "sync", role: "host", seed: DUEL.seed, phase: DUEL.phase,
+      answers: DUEL.answers.map(function (a) { return { by: a.by, pick: a.pick }; }), nextAt: DUEL.nextAt
+    });
+  }
+  function sendWelcome() {
+    if (!DUEL || DUEL.role !== "host" || !DUEL.topic) return;
+    if (!DUEL.seed) DUEL.seed = newSeed();
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "welcome", role: "host", name: DUEL.name, seed: DUEL.seed });
+  }
+
+  /* ---------- derived state ---------- */
+  function duelMyIndex() { return DUEL.role === "host" ? 0 : 1; }
+  function duelHP() {
+    var hp = [DUEL_HP, DUEL_HP];
+    DUEL.answers.forEach(function (a) { if (a.ok) hp[1 - a.by] = Math.max(0, hp[1 - a.by] - 1); });
+    return hp;
+  }
+  function duelScore() {
+    var sc = [0, 0];
+    DUEL.answers.forEach(function (a) { if (a.ok) sc[a.by] += DUEL_PTS; });
+    return sc;
+  }
+  function duelOtherName() {
+    if (!DUEL) return "your friend";
+    return DUEL.role === "host" ? (DUEL.guestName || "your friend") : (DUEL.hostName || "the host");
+  }
+  function duelDisplayName(i) {
+    if (!DUEL) return i === 0 ? "Host" : "Friend";
+    return i === 0 ? (DUEL.hostName || "Host") : (DUEL.guestName || "Friend");
+  }
+
+  /* ---------- phase changes ---------- */
+  function duelBegin() {
+    if (!DUEL) return;
+    if (!DUEL.seed) DUEL.seed = newSeed();
+    DUEL.qs = seededShuffle(BOSS, DUEL.seed).slice(0, Math.min(DUEL_QS, BOSS.length));
+    DUEL.answers = []; DUEL.nextAt = 0;
+    DUEL.xpEarned = 0; DUEL.xpBonus = 0;
+    DUEL.rematchReq = false; DUEL.error = "";
+    DUEL.phase = "playing";
+    if (currentView === "duel") renderDuel();
+  }
+  function hostStart() {
+    if (!DUEL || DUEL.role !== "host" || DUEL.phase !== "ready") return;
+    DUEL.seed = newSeed();
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "start", role: "host", seed: DUEL.seed });
+    duelBegin();
+  }
+  function hostRematch() {
+    if (!DUEL || DUEL.role !== "host" || DUEL.phase !== "over" || DUEL.result === -2) return;
+    DUEL.seed = newSeed();
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "rematch", role: "host", seed: DUEL.seed });
+    duelBegin();
+  }
+  function duelRequestRematch() {
+    if (!DUEL || DUEL.phase !== "over" || DUEL.rematchReq) return;
+    DUEL.rematchReq = true;
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "rematch-req", role: DUEL.role });
+    renderDuel();
+  }
+  function finishDuel() {
+    if (!DUEL || DUEL.phase !== "playing") return;
+    var hp = duelHP();
+    var w = hp[0] > hp[1] ? 0 : hp[1] > hp[0] ? 1 : -1;
+    DUEL.result = w;
+    DUEL.phase = "over";
+    var my = duelMyIndex();
+    P.duel.games = (P.duel.games || 0) + 1;
+    if (w === my) {
+      P.duel.wins = (P.duel.wins || 0) + 1;
+      DUEL.xpBonus = DUEL_WIN; DUEL.xpEarned += DUEL_WIN; P.xp += DUEL_WIN;
+    } else if (w >= 0) {
+      P.duel.losses = (P.duel.losses || 0) + 1;
+    }
+    save(); syncXP();
+    renderDuel();
+    if (w === my) { toast("Duel won! +" + DUEL_WIN + " XP"); sfx("win"); }
+    else if (w === -1) { sfx("tap"); }
+    else { sfx("lose"); }
+  }
+
+  /* ---------- actions ---------- */
+  function duelCreate() {
+    if (!DUEL) DUEL = newDuel();
+    var el = $("#dName");
+    var name = (el ? el.value : DUEL.name || "").trim().slice(0, 14) || DUEL.name || "Host";
+    DUEL.name = name; saveMyName(name);
+    duelClose();
+    DUEL.code = newRoomCode();
+    DUEL.topic = "ncc-arcade-" + DUEL.code.toLowerCase();
+    DUEL.role = "host"; DUEL.client = newClientId();
+    DUEL.hostName = name; DUEL.guestName = "";
+    DUEL.seed = 0; DUEL.answers = []; DUEL.nextAt = 0; DUEL.qs = [];
+    DUEL.xpEarned = 0; DUEL.xpBonus = 0; DUEL.rematchReq = false;
+    DUEL.error = ""; DUEL.note = ""; DUEL.pendingCode = "";
+    DUEL.phase = "waiting";
+    DUEL.es = relayOpen(DUEL.topic);
+    startDuelTimers();
+    renderDuel();
+  }
+  function duelJoin(rawCode) {
+    if (!DUEL) DUEL = newDuel();
+    var code = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    if (code.length !== 6) {
+      DUEL.error = "A room code is 6 characters — like ABC123.";
+      renderDuel();
+      return;
+    }
+    var el = $("#dName");
+    var name = (el ? el.value : DUEL.name || "").trim().slice(0, 14) || DUEL.name || "Friend";
+    DUEL.name = name; saveMyName(name);
+    duelClose();
+    DUEL.code = code;
+    DUEL.topic = "ncc-arcade-" + code.toLowerCase();
+    DUEL.role = "guest"; DUEL.client = newClientId();
+    DUEL.guestName = name; DUEL.hostName = "";
+    DUEL.seed = 0; DUEL.answers = []; DUEL.nextAt = 0; DUEL.qs = [];
+    DUEL.xpEarned = 0; DUEL.xpBonus = 0; DUEL.rematchReq = false;
+    DUEL.error = ""; DUEL.note = ""; DUEL.pendingCode = "";
+    DUEL.phase = "joining";
+    DUEL.es = relayOpen(DUEL.topic);
+    startDuelTimers();
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "join", role: "guest", name: name });
+    renderDuel();
+    var me = DUEL;
+    setTimeout(function () {
+      if (DUEL === me && me.phase === "joining") {
+        me.note = "No room answered yet. Check the code, and make sure your friend still has the room page open.";
+        if (currentView === "duel") renderDuel();
+      }
+    }, 8000);
+  }
+  function duelAnswer(i) {
+    if (!DUEL || DUEL.phase !== "playing") return;
+    var n = DUEL.answers.length;
+    var my = duelMyIndex();
+    if (n % 2 !== my) return;
+    if (n === 2 * DUEL.nextAt + 2) return;
+    var q = DUEL.qs[DUEL.nextAt];
+    if (!q || i < 0 || i > 3) return;
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "ans", role: DUEL.role, round: n, pick: i });
+    DUEL.answers.push({ by: my, pick: i, ok: i === q.a });
+    afterDuelAnswer();
+  }
+  function afterDuelAnswer() {
+    var n = DUEL.answers.length;
+    var my = duelMyIndex();
+    var last = DUEL.answers[n - 1];
+    if (last.by === my) {
+      if (last.ok) { DUEL.xpEarned += DUEL_PTS; awardXP(DUEL_PTS); sfx("ok"); }
+      else sfx("no");
+    } else if (last.ok) {
+      sfx("no");
+    }
+    renderDuel();
+  }
+  function duelOverNow() {
+    var hp = duelHP();
+    return hp[0] <= 0 || hp[1] <= 0 || DUEL.nextAt >= DUEL.qs.length;
+  }
+  function duelAdvance() {
+    if (!DUEL || DUEL.phase !== "playing") return;
+    var n = DUEL.answers.length;
+    if (n !== 2 * DUEL.nextAt + 2) return;
+    relaySend(DUEL.topic, { v: 1, from: DUEL.client, t: "next", role: DUEL.role, round: DUEL.nextAt });
+    DUEL.nextAt++;
+    if (duelOverNow()) finishDuel();
+    else renderDuel();
+  }
+  function copyText(txt, msg) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var worked = false;
+      try { worked = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(worked ? msg : "Copy failed — select the code and copy it");
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast(msg); sfx("tap"); }, fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
+  }
+  function duelInviteLink() {
+    try { return location.origin + location.pathname + "#duel/" + DUEL.code; }
+    catch (e) { return "#duel/" + DUEL.code; }
+  }
+
+  /* ---------- incoming messages ---------- */
+  function duelReceive(m) {
+    if (!m || m.v !== 1 || !DUEL || typeof m.t !== "string") return;
+    if (m.from && m.from === DUEL.client) return;
+    if (DUEL.phase === "lobby") return;
+    var t = m.t;
+    if (t === "bye") {
+      if (DUEL.phase === "waiting" || DUEL.phase === "joining" || DUEL.phase === "ready") {
+        if (DUEL.role === "host") { DUEL.guestName = ""; DUEL.phase = "waiting"; renderDuel(); }
+        return;
+      }
+      if (DUEL.phase === "playing" || DUEL.phase === "over") {
+        if (DUEL.phase === "over" && DUEL.result === -2) return;
+        DUEL.phase = "over"; DUEL.result = -2; DUEL.rematchReq = false;
+        renderDuel();
+      }
+      return;
+    }
+    if (t === "join" && DUEL.role === "host") {
+      DUEL.guestName = String(m.name || "Friend").slice(0, 14) || "Friend";
+      if (DUEL.phase === "waiting") DUEL.phase = "ready";
+      sendWelcome();
+      if (DUEL.phase === "ready") {
+        /* if the host was mid-game and the guest reconnected, push current state */
+        if (DUEL.answers.length) sendSync();
+        renderDuel();
+      }
+      return;
+    }
+    if (t === "welcome" && DUEL.role === "guest") {
+      DUEL.hostName = String(m.name || "Host").slice(0, 14) || "Host";
+      if (typeof m.seed === "number" && m.seed) DUEL.seed = m.seed;
+      if (DUEL.phase === "joining") { DUEL.phase = "ready"; DUEL.note = ""; renderDuel(); }
+      return;
+    }
+    if (t === "start") {
+      if (DUEL.role === "guest" && (DUEL.phase === "ready" || DUEL.phase === "joining")) {
+        if (typeof m.seed === "number") DUEL.seed = m.seed;
+        DUEL.hostName = DUEL.hostName || String(m.name || "Host");
+        duelBegin();
+      }
+      return;
+    }
+    if (t === "rematch") {
+      if ((DUEL.phase === "over" || DUEL.phase === "playing") && typeof m.seed === "number" && m.seed) {
+        DUEL.seed = m.seed;
+        duelBegin();
+      }
+      return;
+    }
+    if (t === "rematch-req" && DUEL.role === "host") {
+      if (DUEL.phase === "over") { DUEL.rematchReq = true; renderDuel(); }
+      return;
+    }
+    if (t === "ans") {
+      if (DUEL.phase !== "playing") return;
+      var n = DUEL.answers.length;
+      if (m.round !== n) return;
+      if (m.role !== (n % 2 === 0 ? "host" : "guest")) return;
+      var q = DUEL.qs[DUEL.nextAt];
+      if (!q || typeof m.pick !== "number" || m.pick < 0 || m.pick > 3) return;
+      DUEL.answers.push({ by: n % 2, pick: m.pick, ok: m.pick === q.a });
+      afterDuelAnswer();
+      return;
+    }
+    if (t === "next") {
+      if (DUEL.phase !== "playing") return;
+      if (m.round === DUEL.nextAt && DUEL.answers.length === 2 * DUEL.nextAt + 2) {
+        DUEL.nextAt++;
+        if (duelOverNow()) finishDuel();
+        else renderDuel();
+      }
+      return;
+    }
+    if (t === "sync" && DUEL.role === "guest" && DUEL.phase === "playing") {
+      if (m.seed !== DUEL.seed) return;
+      if (!Array.isArray(m.answers) || m.answers.length > DUEL.qs.length * 2) return;
+      if (m.answers.length <= DUEL.answers.length) return;
+      for (var i = 0; i < DUEL.answers.length; i++) {
+        if (!m.answers[i] || m.answers[i].by !== DUEL.answers[i].by || m.answers[i].pick !== DUEL.answers[i].pick) return;
+      }
+      for (var j = DUEL.answers.length; j < m.answers.length; j++) {
+        var by = j % 2;
+        if (m.answers[j].by !== by || typeof m.answers[j].pick !== "number") return;
+        var qq = DUEL.qs[Math.floor(j / 2)];
+        if (!qq || m.answers[j].pick < 0 || m.answers[j].pick > 3) return;
+        DUEL.answers.push({ by: by, pick: m.answers[j].pick, ok: m.answers[j].pick === qq.a });
+      }
+      if (typeof m.nextAt === "number" && m.nextAt > DUEL.nextAt) DUEL.nextAt = Math.min(m.nextAt, DUEL.qs.length);
+      if (DUEL.nextAt >= DUEL.qs.length) finishDuel();
+      else renderDuel();
+      return;
+    }
+    if (t === "ping" && DUEL.role === "host") {
+      if (DUEL.phase === "waiting" || DUEL.phase === "ready") sendWelcome();
+      else if (DUEL.phase === "playing") sendSync();
+      return;
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function viewDuel() {
+    if (!DUEL) DUEL = newDuel();
+    renderDuel();
+  }
+
+  function renderDuel() {
+    if (!DUEL) return;
+    var h;
+    if (DUEL.phase === "lobby") h = duelLobbyHtml();
+    else if (DUEL.phase === "waiting" || DUEL.phase === "joining" || DUEL.phase === "ready") h = duelRoomHtml();
+    else if (DUEL.phase === "playing") h = duelPlayHtml();
+    else h = duelEndHtml();
+    var n = DUEL.answers ? DUEL.answers.length : 0;
+    stage.innerHTML = '<div id="duelArena" data-phase="' + esc(DUEL.phase) + '" data-role="' + esc(DUEL.role) + '" data-n="' + n + '" data-next="' + (DUEL.nextAt || 0) + '">' + h + '</div>';
+  }
+
+  function duelLobbyHtml() {
+    var rec = P.duel || { games: 0, wins: 0, losses: 0 };
+    var pre = DUEL.pendingCode || "";
+    return '<div class="vhead"><h2>Duel a friend</h2><p>One room code, <b>the same ' + DUEL_QS + ' questions in the same order</b> for both of you. You each answer every question &mdash; a correct answer takes 1 life off your friend (<b>' + DUEL_HP + ' lives</b>). After you both answer, the <b>why</b> opens for both. Turn-based, so a slow connection is never a disadvantage. Needs internet; the solo games still work offline.</p></div>' +
+      '<div class="guidebar"><input id="dName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Your name (shown to your friend)" aria-label="Your name" value="' + esc(DUEL.name || "") + '"></div>' +
+      (DUEL.error ? '<p class="dstatus" style="color:var(--bad)">' + esc(DUEL.error) + '</p>' : '') +
+      '<div class="duelgrid">' +
+        '<div class="dcard"><h3>Create a room</h3>' +
+          '<p>You get a 6-character code and a one-tap invite link to send.</p>' +
+          '<button class="go" type="button" data-act="d-create">Create room</button>' +
+          '<p class="dnote">No account, nothing to install. Your friend just opens the link or types the code.</p>' +
+        '</div>' +
+        '<div class="dcard"><h3>Join a room</h3>' +
+          '<p>Type the code your friend sent you.</p>' +
+          '<label for="dCode">Room code</label>' +
+          '<input id="dCode" type="text" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABC123" aria-label="Room code" value="' + esc(pre) + '">' +
+          '<button class="go" type="button" data-act="d-join">Join room</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="dnote" style="text-align:center">Your duel record: <b>' + (rec.games || 0) + '</b> played &middot; <b>' + (rec.wins || 0) + 'W</b> &middot; <b>' + (rec.losses || 0) + 'L</b> &nbsp;·&nbsp; Prefer to drill alone? <a href="#boss">Play solo &rarr;</a></p>';
+  }
+
+  function duelRoomHtml() {
+    var host = DUEL.role === "host";
+    var joining = DUEL.phase === "joining";
+    var ready = DUEL.phase === "ready";
+    var status = joining
+      ? "Knocking on room " + esc(DUEL.code) + "…"
+      : ready
+        ? (host ? "Both here — start when you are ready." : "Both here — waiting for " + esc(DUEL.hostName || "the host") + " to start.")
+        : "Waiting for your friend to join…";
+    var h = '<div class="vhead"><h2>Duel a friend</h2><p>Share the code below. The room stays open while this page is open.</p></div>' +
+      '<div class="dcard" style="text-align:center">' +
+        '<p class="dnote" style="letter-spacing:.12em;text-transform:uppercase;font-family:ui-monospace,monospace">Room code</p>' +
+        '<div class="roomcode"><b id="roomCode">' + esc(DUEL.code) + '</b></div>' +
+        '<div class="roomcode">' +
+          '<button class="ghost tiny" type="button" data-act="d-copy">Copy code</button>' +
+          '<button class="ghost tiny" type="button" data-act="d-copy-link">Copy invite link</button>' +
+        '</div>' +
+        '<p class="dstatus"><span class="dotpulse"></span>' + status + '</p>' +
+        (DUEL.note ? '<p class="dnote" style="color:var(--warn)">' + esc(DUEL.note) + '</p>' : '') +
+        (ready ? '<div class="players" style="margin-top:6px">' +
+          '<div class="pcard' + (host ? " me" : "") + '"><div class="pname"><span>Host</span>' + esc(duelDisplayName(0)) + '</div><p class="pmeta">first to answer each question</p></div>' +
+          '<div class="vs">VS</div>' +
+          '<div class="pcard' + (!host ? " me" : "") + '"><div class="pname"><span>Guest</span>' + esc(duelDisplayName(1)) + '</div><p class="pmeta">answers second, same question</p></div>' +
+        '</div>' : '') +
+        (ready && host ? '<button class="go big" type="button" data-act="d-start" style="align-self:center;min-width:220px">Start the duel</button>' : '') +
+        (ready && !host ? '<p class="dnote">The host starts the duel. First question: who is the host? <b>' + esc(DUEL.hostName || "Host") + '</b>.</p>' : '') +
+        '<button class="ghost" type="button" data-act="d-leave" style="align-self:center;margin-top:4px">Leave room</button>' +
+      '</div>';
+    return h;
+  }
+
+  function duelPlayersHtml() {
+    var hp = duelHP(), sc = duelScore();
+    var n = DUEL.answers.length;
+    var my = duelMyIndex();
+    var review = n > 0 && n % 2 === 0 && n === 2 * DUEL.nextAt + 2;
+    var turn = n % 2;
+    function card(i) {
+      var cls = "pcard" + (i === my ? " me" : "") + (i === turn && !review ? " turn" : "");
+      var hearts = "";
+      for (var k = 0; k < DUEL_HP; k++) hearts += k < hp[i] ? '<span class="on">\u2665</span>' : '<span class="off">\u2661</span>';
+      return '<div class="' + cls + '" data-p="' + i + '">' +
+        '<div class="pname"><span>' + (i === my ? "You" : "Friend") + '</span>' + esc(duelDisplayName(i)) + '</div>' +
+        '<div class="phearts" aria-label="' + hp[i] + ' lives left">' + hearts + '</div>' +
+        '<p class="pmeta">' + sc[i] + ' pts &middot; ' + (i === 0 ? "host" : "guest") + '</p>' +
+      '</div>';
+    }
+    return '<div class="players">' + card(0) + '<div class="vs">VS</div>' + card(1) + '</div>';
+  }
+
+  function duelResBox(label, a, q) {
+    if (!a) return "";
+    return '<div class="' + (a.ok ? "ok" : "no") + '"><b>' + esc(label) + (a.ok ? " hit" : " missed") + '</b>' +
+      letter(a.pick) + '. ' + esc(q.o[a.pick]) + '</div>';
+  }
+
+  function duelQuestionHtml() {
+    var q = DUEL.qs[DUEL.nextAt];
+    if (!q) return "";
+    var n = DUEL.answers.length;
+    var my = duelMyIndex();
+    var own = n % 2 === 1 ? (DUEL.answers[n - 1].by === my ? DUEL.answers[n - 1] : null) : null;
+    var opp = n % 2 === 1 ? (DUEL.answers[n - 1].by !== my ? DUEL.answers[n - 1] : null) : null;
+    var review = n > 0 && n % 2 === 0 && n === 2 * DUEL.nextAt + 2;
+    var h = '<div class="qtop"><span class="utag">U' + q.u + ' &middot; ' + esc(unitName(q.u)) + '</span>' +
+      '<span class="qcount">Question ' + (DUEL.nextAt + 1) + ' / ' + DUEL.qs.length + '</span></div>' +
+      '<p class="qtext">' + esc(q.q) + '</p>';
+
+    if (review) {
+      var a0 = DUEL.answers[2 * DUEL.nextAt], a1 = DUEL.answers[2 * DUEL.nextAt + 1];
+      var pickLabel = function (a) {
+        if (a.by === my) return "You";
+        return duelOtherName();
+      };
+      return h +
+        '<div class="dres">' + duelResBox(pickLabel(a0), a0, q) + duelResBox(pickLabel(a1), a1, q) + '</div>' +
+        '<div class="fb ' + (a0.ok || a1.ok ? "ok" : "bad") + '" style="margin-top:10px">' +
+          '<p class="fbhead"><b>Correct: ' + letter(q.a) + ' &middot; ' + esc(q.o[q.a]) + '</b></p>' +
+          '<p class="why"><b>Why:</b> ' + esc(q.why) + '</p>' +
+          '<div class="fbfoot"><span>' + bossSourceChip(q) + '</span><button class="go" type="button" data-act="d-next">' +
+            ((function () { var hp = duelHP(); return hp[0] <= 0 || hp[1] <= 0 || DUEL.nextAt + 1 >= DUEL.qs.length; })() ? 'See the result &rarr;' : 'Next question &rarr;') + '</button></div>' +
+        '</div>';
+    }
+
+    var myTurn = n % 2 === my;
+    var opts = q.o.map(function (o, i) {
+      var cls = "opt";
+      if (!myTurn && own && own.pick === i) cls += " sel";
+      return '<button class="' + cls + '" type="button" data-act="d-opt" data-val="' + i + '"' + (myTurn ? "" : " disabled") + '>' +
+        '<span class="key">' + letter(i) + '</span><span>' + esc(o) + '</span></button>';
+    }).join("");
+    h += '<div class="opts">' + opts + '</div>';
+    if (myTurn) {
+      h += '<p class="dqwait turn">Your turn — answer to take a life off ' + esc(duelOtherName()) + '. The answer stays hidden until both of you answer.</p>';
+    } else if (own) {
+      h += '<p class="dqwait">Locked in. Waiting for ' + esc(duelOtherName()) + ' to answer the same question&hellip;</p>';
+    } else {
+      h += '<p class="dqwait">Waiting for ' + esc(duelOtherName()) + ' to answer&hellip;</p>';
+    }
+    return h;
+  }
+
+  function duelPlayHtml() {
+    return '<div class="vhead"><h2>Duel a friend</h2><p>Room <code>' + esc(DUEL.code) + '</code> &middot; ' + esc(duelDisplayName(0)) + ' vs ' + esc(duelDisplayName(1)) + '. Both answer every question; correct = 1 life off your friend.</p></div>' +
+      duelPlayersHtml() +
+      '<div class="qcard">' + duelQuestionHtml() + '</div>' +
+      (DUEL.note ? '<p class="dnote" style="text-align:center;margin-top:8px">' + esc(DUEL.note) + '</p>' : '') +
+      '<div style="text-align:center;margin-top:10px"><button class="ghost tiny" type="button" data-act="d-leave">Leave room</button></div>';
+  }
+
+  function duelEndHtml() {
+    if (DUEL.result === -2) {
+      return '<div class="vhead"><h2>Duel a friend</h2><p>Room <code>' + esc(DUEL.code) + '</code></p></div>' +
+        '<div class="endcard lose"><div class="endbadge">ROOM CLOSED</div><h3>Your friend left the room.</h3>' +
+        '<p class="endsub">Make a new room and send the fresh code &mdash; the old room code is dead.</p>' +
+        '<div class="endacts"><button class="go" type="button" data-act="d-new">New room</button><button class="ghost" type="button" data-act="d-leave">Back to lobby</button></div></div>';
+    }
+    var my = duelMyIndex();
+    var hp = duelHP(), sc = duelScore();
+    var w = DUEL.result;
+    var win = w === my, draw = w === -1;
+    var myAnswered = 0, myRight = 0, oppRight = 0;
+    DUEL.answers.forEach(function (a) {
+      if (a.by === my) { myAnswered++; if (a.ok) myRight++; }
+      else if (a.ok) oppRight++;
+    });
+    var missed = [];
+    DUEL.answers.forEach(function (a, i) {
+      if (a.by === my && !a.ok) missed.push({ q: DUEL.qs[Math.floor(i / 2)], pick: a.pick });
+    });
+    var review = missed.length === 0
+      ? '<p class="perfect">You did not miss a single question. Nothing to review.</p>'
+      : '<div class="missed"><h4>What you missed (' + missed.length + ')</h4><ul>' + missed.map(function (m) {
+          return '<li><p class="mq">' + esc(m.q.q) + '</p>' +
+            '<p class="ma">Correct: ' + letter(m.q.a) + ' &middot; ' + esc(m.q.o[m.q.a]) + '</p>' +
+            '<p class="mr" style="margin:0 0 4px;font-size:12.2px;color:var(--bad)">You picked: ' + letter(m.pick) + ' &middot; ' + esc(m.q.o[m.pick]) + '</p>' +
+            '<p class="mw">' + esc(m.q.why) + '</p></li>';
+        }).join("") + '</ul></div>';
+    var host = DUEL.role === "host";
+    var rematchBtn = host
+      ? '<button class="go" type="button" data-act="d-rematch">Rematch</button>'
+      : '<button class="go" type="button" data-act="d-rematch"' + (DUEL.rematchReq ? " disabled" : "") + '>' + (DUEL.rematchReq ? "Rematch requested" : "Request rematch") + '</button>';
+    return '<div class="endcard ' + (win ? "win" : draw ? "" : "lose") + '">' +
+      '<div class="endbadge">' + (draw ? "DRAW" : win ? "VICTORY" : "DEFEAT") + '</div>' +
+      '<h3>' + (draw ? "Dead even." : win ? "You win the duel!" : esc(duelOtherName()) + " wins this duel.") + '</h3>' +
+      '<p class="endsub">' + esc(duelDisplayName(0)) + ' vs ' + esc(duelDisplayName(1)) + ' &middot; ' + (draw ? "Both finished on " + hp[0] + " " + (hp[0] === 1 ? "life" : "lives") + "." : esc(duelDisplayName(w)) + " finished on " + hp[w] + " " + (hp[w] === 1 ? "life" : "lives") + ".") + '</p>' +
+      '<div class="stat4">' +
+        '<div class="sbox"><b>' + hp[my] + '</b><span>your lives</span></div>' +
+        '<div class="sbox"><b>' + hp[1 - my] + '</b><span>friend&rsquo;s lives</span></div>' +
+        '<div class="sbox"><b>' + myRight + '/' + myAnswered + '</b><span>your correct</span></div>' +
+        '<div class="sbox ok"><b>+' + DUEL.xpEarned + ' XP</b><span>earned</span></div>' +
+      '</div>' +
+      '<p class="earned">' + (DUEL.xpEarned - DUEL.xpBonus) + ' XP from your correct answers' + (DUEL.xpBonus ? ' + <b>' + DUEL.xpBonus + ' XP</b> for the win' : '') + '. Friend: ' + sc[1 - my] + ' pts, ' + oppRight + ' correct.</p>' +
+      (DUEL.rematchReq && host ? '<p class="dnote" style="color:var(--warn);margin-bottom:8px">' + esc(duelOtherName()) + ' wants a rematch.</p>' : '') +
+      review +
+      '<div class="endacts" style="margin-top:14px">' + rematchBtn +
+        '<button class="ghost" type="button" data-act="d-leave">Leave room</button>' +
+        '<a class="ghost" href="#home">Home</a>' +
+      '</div>' +
+      '<p class="dnote" style="margin-top:10px">' + (host ? (DUEL.rematchReq ? "Your friend asked for a rematch." : "A rematch gives both of you a fresh set of questions.") : "Only the host can start a rematch.") + '</p>' +
+    '</div>';
+  }
+
+  /* =========================================================
      FIELD GUIDE
      ========================================================= */
   function viewGuide() {
@@ -1323,13 +1997,23 @@
     else if (view === "boss") viewBoss();
     else if (view === "match") viewMatch();
     else if (view === "sequence") viewSequence();
+    else if (view === "duel") viewDuel();
     else if (view === "guide") viewGuide();
     syncXP();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   function route() {
-    var v = (location.hash || "").replace(/^#/, "");
+    var raw = (location.hash || "").replace(/^#/, "");
+    var seg = raw.split("/");
+    var v = seg[0] || "home";
+    if (v === "duel") {
+      if (!DUEL) DUEL = newDuel();
+      if (seg[1]) DUEL.pendingCode = String(seg[1]).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      if (v !== currentView) { var tel0 = $("#toast"); if (tel0) tel0.classList.remove("show"); }
+      render("duel");
+      return;
+    }
     if (["home", "boss", "match", "sequence", "guide"].indexOf(v) < 0) v = "home";
     if (v !== currentView) { var tel = $("#toast"); if (tel) tel.classList.remove("show"); }
     render(v);
@@ -1385,6 +2069,38 @@
         G.unit = val === "all" ? "all" : parseInt(val, 10);
         renderGuide();
         break;
+      case "d-create":
+        duelCreate();
+        break;
+      case "d-join":
+        var codeEl = $("#dCode");
+        duelJoin(codeEl ? codeEl.value : DUEL.pendingCode);
+        break;
+      case "d-copy":
+        if (DUEL && DUEL.code) copyText(DUEL.code, "Room code copied");
+        break;
+      case "d-copy-link":
+        if (DUEL && DUEL.code) copyText(duelInviteLink(), "Invite link copied");
+        break;
+      case "d-start":
+        hostStart();
+        break;
+      case "d-opt":
+        duelAnswer(parseInt(val, 10));
+        break;
+      case "d-next":
+        duelAdvance();
+        break;
+      case "d-rematch":
+        if (DUEL && DUEL.role === "host") hostRematch(); else duelRequestRematch();
+        break;
+      case "d-leave":
+        duelLeave(true);
+        break;
+      case "d-new":
+        duelLeave(true);
+        duelCreate();
+        break;
     }
   });
 
@@ -1393,9 +2109,19 @@
       G.q = e.target.value || "";
       if (currentView === "guide") renderGuide();
     }
+    if (e.target && e.target.id === "dCode") {
+      var pos = e.target.selectionStart;
+      e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      try { e.target.setSelectionRange(pos, pos); } catch (err) {}
+    }
   });
 
   document.addEventListener("keydown", function (e) {
+    if (currentView === "duel" && DUEL && e.key === "Enter" && e.target && e.target.id === "dCode") {
+      e.preventDefault();
+      duelJoin(e.target.value);
+      return;
+    }
     if (currentView !== "boss" || !B || (B.phase !== "ask" && B.phase !== "fb")) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var tag = e.target && e.target.tagName ? e.target.tagName : "";
@@ -1411,6 +2137,14 @@
   });
 
   window.addEventListener("hashchange", route);
+  window.addEventListener("beforeunload", function () {
+    if (DUEL && DUEL.topic && DUEL.phase !== "lobby") {
+      try {
+        var body = JSON.stringify({ v: 1, from: DUEL.client, t: "bye", role: DUEL.role });
+        if (navigator.sendBeacon) navigator.sendBeacon(RELAY + "/" + DUEL.topic, body);
+      } catch (e) {}
+    }
+  });
 
   /* ---------------------------------------------------------
      header / footer controls
