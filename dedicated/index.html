@@ -20,7 +20,7 @@
   :root{
     --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
     --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
-    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc; --duel:#c4b5fd;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc; --duel:#c4b5fd; --long:#fda4af;
     --on-acc:#06231a; --line-hover:#31394a;
     --acc-weak:#0f1a17; --acc-line:#1f4a3d;
     --code:#0d1117; --shadow:none;
@@ -28,7 +28,7 @@
   html[data-theme="light"]{
     --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
     --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
-    --acc:#0e9f6e; --warn:#b45309; --bad:#b91c1c; --info:#0369a1; --duel:#6d28d9;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#b91c1c; --info:#0369a1; --duel:#6d28d9; --long:#be123c;
     --on-acc:#ffffff; --line-hover:#c9d2c2;
     --acc-weak:#eafaf2; --acc-line:#b7e6d2;
     --code:#f2f4ee; --shadow:0 1px 2px rgba(20,30,22,.05),0 8px 24px -16px rgba(20,30,22,.25);
@@ -120,13 +120,13 @@
   .ministats b{display:block;font:700 15px ui-monospace,monospace;color:var(--txt);line-height:1.25}
   .ministats span{font-size:9.2px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);line-height:1.35;display:block}
 
-  .games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+  .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
   .game{position:relative;display:flex;flex-direction:column;gap:7px;background:var(--panel);border:1px solid var(--line);
     border-radius:16px;padding:16px 15px 14px;text-decoration:none;color:var(--txt);overflow:hidden;
     transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:var(--shadow)}
   .game:hover{text-decoration:none;border-color:var(--line-hover);transform:translateY(-2px)}
   .game::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--gc,var(--acc));opacity:.85}
-  .g-boss{--gc:var(--bad)} .g-match{--gc:var(--info)} .g-seq{--gc:var(--warn)} .g-duel{--gc:var(--duel)}
+  .g-boss{--gc:var(--bad)} .g-match{--gc:var(--info)} .g-seq{--gc:var(--warn)} .g-duel{--gc:var(--duel)} .g-long{--gc:var(--long)}
   .gicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
     background:color-mix(in srgb,var(--gc) 12%,var(--panel2));border:1px solid color-mix(in srgb,var(--gc) 42%,var(--line));color:var(--gc)}
   .gicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -359,6 +359,39 @@
   .dres .ok{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc)}
   .dres .no{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--panel2));color:var(--bad)}
   .opt.sel{border-color:var(--acc);background:var(--acc-weak)}
+  .opt.sel .key{border-color:var(--acc-line);color:var(--acc);background:var(--panel)}
+
+  /* ---------- long game (10-mark builder) ---------- */
+  .lmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 9px}
+  .lmark{font:700 10px ui-monospace,monospace;letter-spacing:.04em;color:var(--long);background:color-mix(in srgb,var(--long) 12%,var(--panel2));
+    border:1px solid color-mix(in srgb,var(--long) 38%,var(--line));border-radius:99px;padding:3px 8px;white-space:nowrap}
+  .lhint{margin:9px 0 0;font-size:11.8px;color:var(--dim);line-height:1.5}
+  .lbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:11px 0 0}
+  .lcount{font:600 11.5px ui-monospace,monospace;color:var(--dim)}
+  .lcount b{color:var(--txt)}
+  .lcount.full b{color:var(--acc)}
+  .shapeol{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .shapeol li{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;line-height:1.5;color:var(--txt)}
+  .shapeol li i{flex:0 0 19px;height:19px;border-radius:6px;display:grid;place-items:center;font:700 10px ui-monospace,monospace;font-style:normal;
+    border:1px solid var(--acc-line);color:var(--acc);background:var(--panel);margin-top:1px}
+  .shapeol li.missed{color:var(--mut)}
+  .shapeol li.missed i{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
+  .shapeol li em{font-style:normal;font:600 9px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;margin-left:5px;color:var(--dim)}
+  .lhow{margin:10px 0 0;font-size:12.2px;line-height:1.55;color:var(--mut)}
+  .lhow b{color:var(--acc)}
+  .lmodel{margin:10px 0 0;border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden}
+  .lmodel summary{cursor:pointer;padding:9px 11px;font-size:12.4px;font-weight:600;color:var(--txt);list-style:none;
+    display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lmodel summary::-webkit-details-marker{display:none}
+  .lmodel summary::after{content:"Show \25be";font:600 9.5px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);flex:0 0 auto}
+  .lmodel[open] summary::after{content:"Hide \25b4"}
+  .lmodel pre{margin:0;padding:0 12px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12.4px/1.62 ui-sans-serif,system-ui,sans-serif;color:var(--mut)}
+  .lmodel pre b{color:var(--txt)}
+  .lwrongs{margin:8px 0 0;padding:0 0 0 16px;font-size:12.2px;line-height:1.55;color:var(--bad)}
+  .lwrongs li{margin:2px 0}
+  @media (max-width:640px){
+    .shapeol li{font-size:12.2px}
+  }
 
   /* ---------- field guide ---------- */
   .guidebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
@@ -462,6 +495,7 @@
     <a class="tab" href="#boss">Boss Battle <em data-count="boss"></em></a>
     <a class="tab" href="#match">Match Maker <em data-count="match"></em></a>
     <a class="tab" href="#sequence">Sequence Sprint <em data-count="sequence"></em></a>
+    <a class="tab" href="#long">Long Game <em data-count="long"></em></a>
     <a class="tab" href="#duel">Duel <em>2P</em></a>
     <a class="tab" href="#guide">Field Guide</a>
   </nav>
@@ -482,6 +516,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="./quizdata.js"></script>
+<script src="./longdata.js"></script>
 <script>
 (function () {
   "use strict";
@@ -489,6 +524,7 @@
   var D = window.ARCADE_DATA;
   var stage = document.getElementById("stage");
   var TERMS = D.terms, BOSS = D.boss, DECKS = D.seq;
+  var LONG = (window.LONG_DATA || []);
   var UNITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   /* ---------------------------------------------------------
@@ -520,10 +556,11 @@
   function unitName(n) { return D.units[n] || ("Unit " + n); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
 
-  var TERMS_BY_UNIT = {}, BOSS_BY_UNIT = {};
+  var TERMS_BY_UNIT = {}, BOSS_BY_UNIT = {}, LONG_BY_UNIT = {};
   UNITS.forEach(function (u) {
     TERMS_BY_UNIT[u] = TERMS.filter(function (t) { return t.u === u; });
     BOSS_BY_UNIT[u] = BOSS.filter(function (q) { return q.u === u; });
+    LONG_BY_UNIT[u] = LONG.filter(function (q) { return q.u === u; });
   });
 
   /* the 24 ncc-cram.html anchor ids (PICK list there) */
@@ -545,6 +582,7 @@
       boss: { games: 0, wins: 0, bestStreak: 0, bestScore: 0, correct: 0, wrong: 0 },
       match: { rounds: 0, bestTime: 0, totalCorrect: 0, totalWrong: 0 },
       duel: { games: 0, wins: 0, losses: 0 },
+      long: { rounds: 0, questions: 0, perfect: 0, moves: 0, total: 0, best: 0 },
       units: u, decks: {}, learned: {}
     };
   }
@@ -555,7 +593,7 @@
       if (!raw) return d;
       var s = JSON.parse(raw) || {};
       if (typeof s.xp === "number" && isFinite(s.xp) && s.xp >= 0) d.xp = Math.floor(s.xp);
-      ["boss", "match", "duel"].forEach(function (k) {
+      ["boss", "match", "duel", "long"].forEach(function (k) {
         if (s[k] && typeof s[k] === "object") {
           for (var p in d[k]) {
             if (typeof s[k][p] === "number" && isFinite(s[k][p])) d[k][p] = s[k][p];
@@ -665,9 +703,11 @@
   function setTick(fn) { stopTick(); tickId = setInterval(fn, 150); }
 
   var bossUnit = "all";
+  var longUnit = "all";
   var B = null;
   var M = null;
   var S = null;
+  var L = null;
   var G = { q: "", unit: "all" };
 
   /* =========================================================
@@ -677,6 +717,7 @@
   var ICON_MATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 007.1 0l2.1-2.1a5 5 0 00-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 00-7.1 0l-2.1 2.1a5 5 0 007.1 7.1l1.1-1.1"/></svg>';
   var ICON_SEQ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h8M4 17h5"/><path d="M16 13l4 3-4 3"/><path d="M14 4h6v4"/></svg>';
   var ICON_DUEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><path d="M7 8.4V13M17 8.4V13"/><path d="M3.5 21c0-3.2 1.6-5 3.5-5s3.5 1.8 3.5 5"/><path d="M13.5 21c0-3.2 1.6-5 3.5-5s3.5 1.8 3.5 5"/></svg>';
+  var ICON_LONG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3"/><path d="M9 11h6M9 15h6M9 19h3"/></svg>';
 
   function unitMastery(u) {
     var boss = P.units[u] || { c: 0, w: 0 };
@@ -698,8 +739,8 @@
     var html = '<section class="hero"><div class="heroMain">' +
       '<p class="kicker">CSC378 &middot; exam arcade</p>' +
       '<h2>Stop memorising. <span>Play it until it clicks.</span></h2>' +
-      '<p class="lede">Four games built from the NCC question bank &mdash; <b>' + BOSS.length + ' boss questions</b>, <b>' + TERMS.length + ' term pairs</b>, <b>' + DECKS.length + ' process decks</b> and a <b>2-player duel</b>. Every answer opens the <b>why</b>, so you learn the mechanism, not just the letter.</p>' +
-      '<div class="cta"><a class="go big" href="#boss">Boss Battle &rarr;</a><a class="ghost big" href="#match">Match Maker</a><a class="ghost big" href="#sequence">Sequence Sprint</a></div>' +
+      '<p class="lede">Five games built from the NCC question bank &mdash; <b>' + BOSS.length + ' boss questions</b>, <b>' + TERMS.length + ' term pairs</b>, <b>' + DECKS.length + ' process decks</b>, <b>' + LONG.length + ' ten-mark shapes</b> and a <b>2-player duel</b>. Every answer opens the <b>why</b>, so you learn the mechanism, not just the letter.</p>' +
+      '<div class="cta"><a class="go big" href="#boss">Boss Battle &rarr;</a><a class="ghost big" href="#match">Match Maker</a><a class="ghost big" href="#sequence">Sequence Sprint</a><a class="ghost big" href="#long">Long Game &middot; 10 marks</a></div>' +
     '</div>' +
     '<aside class="levelcard" aria-label="Your progress">' +
       '<div class="lvhead"><span class="lvbadge" id="lvBadge">Lv 1</span><div><b id="lvTitle">Fresher</b><span id="lvXp">0 XP</span></div></div>' +
@@ -735,6 +776,13 @@
         '<p>Steps of a process are shuffled. Tap them in the right order &mdash; compile, request pipeline, EF Core, PRG, ADO.NET and deployment.</p>' +
         '<div class="gtags"><span>' + DECKS.length + ' decks</span><span>tap to order</span><span>' + cleared + '/' + DECKS.length + ' cleared</span></div>' +
         '<span class="gplay">' + (cleared ? cleared + ' of ' + DECKS.length + ' decks cleared &middot; Play &rarr;' : 'Pick a deck &rarr;') + '</span>' +
+      '</a>' +
+      '<a class="game g-long" href="#long">' +
+        '<span class="gicon">' + ICON_LONG + '</span>' +
+        '<h4>Long Game</h4>' +
+        '<p>The 18 ten-mark questions. Tap the ' + Math.min.apply(null, LONG.map(function (q) { return q.skel.length; })) + '&ndash;' + Math.max.apply(null, LONG.map(function (q) { return q.skel.length; })) + ' moves that belong in the answer &mdash; the rest are traps &mdash; then read the full model answer.</p>' +
+        '<div class="gtags"><span>' + LONG.length + ' long questions</span><span>pick ' + Math.min.apply(null, LONG.map(function (q) { return q.skel.length; })) + '&ndash;' + Math.max.apply(null, LONG.map(function (q) { return q.skel.length; })) + ' of 8</span><span>' + (P.long.questions || 0) + ' played</span></div>' +
+        '<span class="gplay">' + (P.long.questions ? P.long.perfect + ' clean &middot; ' + P.long.questions + ' played &middot; Play &rarr;' : 'Build a 10-marker &rarr;') + '</span>' +
       '</a>' +
       '<a class="game g-duel" href="#duel">' +
         '<span class="gicon">' + ICON_DUEL + '</span>' +
@@ -2089,6 +2137,204 @@
   }
 
   /* =========================================================
+     LONG GAME — build a 10-mark answer
+     Each question: 8 statements = the real shape moves (skel) + 3 traps.
+     Pick every real move, then read the shape in order + full model answer.
+     ========================================================= */
+  function longPool(unit) {
+    return LONG.filter(function (q) { return unit === "all" || q.u === unit; });
+  }
+  function startLong(unit) {
+    var pool = longPool(unit);
+    if (!pool.length) { unit = "all"; pool = longPool("all"); }
+    longUnit = unit;
+    var len = Math.min(3, pool.length);
+    var qs = shuffle(pool).slice(0, len);
+    L = {
+      unit: unit, roundLen: len, idx: 0, qs: qs, phase: "ask",
+      opts: [], need: 0, curHits: 0, curWrong: 0, curClean: false, curXp: 0,
+      xp: 0, hits: 0, totalMoves: 0, clean: 0
+    };
+    loadLongQuestion();
+    if (currentView === "long") renderLongArena();
+  }
+  function loadLongQuestion() {
+    var q = L.qs[L.idx];
+    var all = q.skel.map(function (t, i) { return { t: t, ok: true, pos: i + 1, pick: false }; })
+      .concat(q.wrong.map(function (t) { return { t: t, ok: false, pos: 0, pick: false }; }));
+    L.opts = shuffle(all);
+    L.need = q.skel.length;
+    L.phase = "ask";
+    L.curHits = 0; L.curWrong = 0; L.curClean = false; L.curXp = 0;
+  }
+  function longSelected() {
+    var n = 0;
+    if (L) L.opts.forEach(function (o) { if (o.pick) n++; });
+    return n;
+  }
+  function longToggle(i) {
+    if (!L || L.phase !== "ask") return;
+    var o = L.opts[i];
+    if (!o) return;
+    o.pick = !o.pick;
+    sfx("tap");
+    renderLongArena();
+  }
+  function longSubmit() {
+    if (!L || L.phase !== "ask") return;
+    var need = L.need, sel = longSelected();
+    if (sel !== need) return;
+    var hits = 0, wrong = 0;
+    L.opts.forEach(function (o) {
+      if (!o.pick) return;
+      if (o.ok) hits++; else wrong++;
+    });
+    var clean = hits === need && wrong === 0;
+    var xp = hits * 4 + (clean ? 10 : 0);
+    L.curHits = hits; L.curWrong = wrong; L.curClean = clean; L.curXp = xp;
+    L.phase = "fb";
+    L.xp += xp; L.hits += hits; L.totalMoves += need;
+    if (clean) L.clean++;
+    P.long.questions = (P.long.questions || 0) + 1;
+    P.long.moves = (P.long.moves || 0) + hits;
+    P.long.total = (P.long.total || 0) + need;
+    if (clean) P.long.perfect = (P.long.perfect || 0) + 1;
+    if (L.idx === 0) P.long.rounds = (P.long.rounds || 0) + 1;
+    save();
+    if (xp > 0) awardXP(xp);
+    if (clean) sfx("ok"); else if (hits > 0) sfx("tap"); else sfx("no");
+    renderLongArena();
+  }
+  function longNext() {
+    if (!L || L.phase !== "fb") return;
+    if (L.idx + 1 >= L.roundLen) {
+      L.phase = "end";
+      if (L.clean > (P.long.best || 0)) { P.long.best = L.clean; save(); }
+      if (L.clean === L.roundLen) sfx("win"); else sfx("tap");
+      renderLongArena();
+      return;
+    }
+    L.idx++;
+    loadLongQuestion();
+    renderLongArena();
+  }
+
+  function viewLong() {
+    var lo = Math.min.apply(null, LONG.map(function (q) { return q.skel.length; }));
+    var hi = Math.max.apply(null, LONG.map(function (q) { return q.skel.length; }));
+    stage.innerHTML = '<div class="vhead"><h2>Long Game</h2><p>The <b>' + LONG.length + ' ten-mark questions</b> from the paper. A 10-marker is a skeleton of <b>' + lo + '&ndash;' + hi + ' shape moves</b> &mdash; definition, mechanism, program or list, close. Each question shows 8 statements: pick the ones that belong to this answer (the rest are traps &mdash; real .NET facts that do not fit here), then read the shape in order and the <b>full model answer</b>. Keys <b>1&ndash;8</b> toggle, <b>Enter</b> checks.</p></div><div id="longArena"></div>';
+    if (!L || L.unit !== longUnit) startLong(longUnit); else renderLongArena();
+  }
+
+  function renderLongArena() {
+    var el = $("#longArena");
+    if (!el || !L) return;
+    el.innerHTML = longArenaHtml();
+  }
+
+  function longFiltersHtml() {
+    var h = '<div class="chips" role="group" aria-label="Long game unit filter">';
+    h += '<button class="chip" type="button" data-act="l-filter" data-val="all" aria-pressed="' + (longUnit === "all") + '">All units <small>' + LONG.length + '</small></button>';
+    UNITS.forEach(function (u) {
+      var n = LONG_BY_UNIT[u].length;
+      if (!n) return;
+      h += '<button class="chip" type="button" data-act="l-filter" data-val="' + u + '" title="' + esc(unitName(u)) + '" aria-pressed="' + (longUnit === u) + '">U' + u + ' <small>' + n + '</small></button>';
+    });
+    return h + '</div>';
+  }
+
+  function longArenaHtml() {
+    var body = L.phase === "end" ? longEndHtml() : '<div class="qcard">' + longQInnerHtml() + '</div>';
+    return longFiltersHtml() + body;
+  }
+
+  function longQInnerHtml() {
+    var q = L.qs[L.idx];
+    if (!q) return "";
+    var fb = L.phase === "fb";
+    var opts = L.opts.map(function (o, i) {
+      var cls = "opt", key = String(i + 1);
+      if (fb) {
+        if (o.ok) { cls += " right"; key = String(o.pos); }
+        else if (o.pick) { cls += " wrong"; key = "\u2715"; }
+        else { cls += " off"; key = "\u00b7"; }
+      } else if (o.pick) cls += " sel";
+      return '<button class="' + cls + '" type="button" data-act="l-opt" data-val="' + i + '"' +
+        (fb ? " disabled" : ' aria-pressed="' + (o.pick ? "true" : "false") + '"') + '>' +
+        '<span class="key">' + key + '</span><span>' + esc(o.t) + '</span></button>';
+    }).join("");
+    var html = '<div class="qtop">' +
+        '<span class="utag">U' + q.u + ' &middot; ' + esc(unitName(q.u)) + '</span>' +
+        '<span class="lmeta" style="margin:0"><span class="lmark">10 marks</span><span class="qcount">Question ' + (L.idx + 1) + ' / ' + L.roundLen + '</span></span>' +
+      '</div>' +
+      '<p class="qtext">' + esc(q.q) + '</p>';
+    if (!fb) {
+      html += '<p class="lhint" style="margin:-4px 0 10px">Pick all <b>' + L.need + '</b> moves that belong in this answer. The other <b>' + (L.opts.length - L.need) + '</b> are traps &mdash; true statements that do not answer this question.</p>';
+    }
+    html += '<div class="opts">' + opts + '</div>';
+    if (!fb) {
+      var sel = longSelected();
+      html += '<div class="lbar"><span class="lcount' + (sel === L.need ? " full" : "") + '">Selected <b>' + sel + '</b> / ' + L.need + '</span>' +
+        '<button class="go" type="button" data-act="l-submit"' + (sel === L.need ? "" : " disabled") + '>Check my moves</button></div>';
+    } else {
+      html += longFbHtml(q);
+    }
+    return html;
+  }
+
+  function longFbHtml(q) {
+    var clean = L.curClean;
+    var head = clean
+      ? '<b>Clean shape &mdash; all ' + L.need + ' moves, no traps.</b>'
+      : '<b>' + L.curHits + ' of ' + L.need + ' moves' + (L.curWrong ? " &middot; " + L.curWrong + " trap" + (L.curWrong > 1 ? "s" : "") + " picked" : "") + '</b>';
+    var shape = '<ol class="shapeol">' + q.skel.map(function (t, i) {
+      var hit = false;
+      L.opts.forEach(function (o) { if (o.ok && o.pos === i + 1) hit = o.pick; });
+      return '<li class="' + (hit ? "hit" : "missed") + '"><i>' + (i + 1) + '</i><span>' + esc(t) +
+        '<em>' + (hit ? "hit" : "missed") + '</em></span></li>';
+    }).join("") + '</ol>';
+    var chip = PICK[q.id]
+      ? '<a class="srcchip" href="../ncc-cram.html#' + q.id + '" title="Model answer in the NCC cram sheet">shape card &middot; ' + q.id + '</a>'
+      : '<span class="srcchip" title="Question id in the NCC bank">bank ref &middot; ' + q.id + '</span>';
+    var last = L.idx + 1 >= L.roundLen;
+    return '<div class="fb ' + (clean ? "ok" : "bad") + '">' +
+      '<p class="fbhead">' + head + '<span class="fbxp">+' + L.curXp + ' XP</span></p>' +
+      '<p class="why" style="margin:4px 0 0"><b>Shape in order:</b></p>' + shape +
+      '<p class="lhow"><b>How to score it:</b> ' + esc(q.how) + '</p>' +
+      '<details class="lmodel"><summary><span>Full model answer &middot; 10 marks</span></summary><pre>' + esc(q.ans) + '</pre></details>' +
+      '<div class="fbfoot"><span>' + chip + '</span><button class="go" type="button" data-act="l-next">' +
+        (last ? "Finish round &rarr;" : "Next question &rarr;") + '</button></div>' +
+    '</div>';
+  }
+
+  function longEndHtml() {
+    var pct = L.totalMoves ? Math.round(100 * L.hits / L.totalMoves) : 0;
+    var sweep = L.clean === L.roundLen;
+    var badge = sweep ? "CLEAN SWEEP" : pct >= 70 ? "STRONG SHAPE" : "KEEP BUILDING";
+    var cls = sweep ? "win" : (pct < 50 ? "lose" : "");
+    var title = sweep
+      ? (L.roundLen === 1 ? "Clean shape." : "Every shape clean.")
+      : L.hits + " of " + L.totalMoves + " moves found";
+    return '<div class="endcard ' + cls + '">' +
+      '<div class="endbadge">' + badge + '</div>' +
+      '<h3>' + title + '</h3>' +
+      '<p class="endsub">' + L.roundLen + ' ten-mark question' + (L.roundLen === 1 ? "" : "s") + ' &middot; ' + esc(L.unit === "all" ? "All units" : "Unit " + L.unit + " · " + unitName(L.unit)) + ' &middot; you checked the real moves against the mark scheme.</p>' +
+      '<div class="stat4">' +
+        '<div class="sbox ok"><b>+' + L.xp + ' XP</b><span>earned</span></div>' +
+        '<div class="sbox"><b>' + L.hits + '/' + L.totalMoves + '</b><span>moves hit</span></div>' +
+        '<div class="sbox"><b>' + L.clean + '/' + L.roundLen + '</b><span>clean shapes</span></div>' +
+        '<div class="sbox"><b>' + pct + '%</b><span>accuracy</span></div>' +
+      '</div>' +
+      '<p class="earned">Each real move pays 4 XP and a clean shape adds +10. Your best round: <b>' + (P.long.best || 0) + '</b> clean shape' + ((P.long.best || 0) === 1 ? "" : "s") + '. Now write one of them out from memory on paper &mdash; the shape is the mark split.</p>' +
+      '<div class="endacts" style="margin-top:12px">' +
+        '<button class="go" type="button" data-act="l-again">Play another round</button>' +
+        '<a class="ghost" href="../ncc-cram.html">Read all model answers</a>' +
+        '<a class="ghost" href="#home">Home</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* =========================================================
      FIELD GUIDE
      ========================================================= */
   function viewGuide() {
@@ -2164,6 +2410,7 @@
     else if (view === "boss") viewBoss();
     else if (view === "match") viewMatch();
     else if (view === "sequence") viewSequence();
+    else if (view === "long") viewLong();
     else if (view === "duel") viewDuel();
     else if (view === "guide") viewGuide();
     syncXP();
@@ -2181,7 +2428,7 @@
       render("duel");
       return;
     }
-    if (["home", "boss", "match", "sequence", "guide"].indexOf(v) < 0) v = "home";
+    if (["home", "boss", "match", "sequence", "long", "guide"].indexOf(v) < 0) v = "home";
     if (v !== currentView) { var tel = $("#toast"); if (tel) tel.classList.remove("show"); }
     render(v);
   }
@@ -2236,6 +2483,21 @@
         G.unit = val === "all" ? "all" : parseInt(val, 10);
         renderGuide();
         break;
+      case "l-filter":
+        startLong(val === "all" ? "all" : parseInt(val, 10));
+        break;
+      case "l-opt":
+        longToggle(parseInt(val, 10));
+        break;
+      case "l-submit":
+        longSubmit();
+        break;
+      case "l-next":
+        longNext();
+        break;
+      case "l-again":
+        startLong(L ? L.unit : longUnit);
+        break;
       case "d-create":
         duelCreate();
         break;
@@ -2287,6 +2549,29 @@
     if (currentView === "duel" && DUEL && e.key === "Enter" && e.target && e.target.id === "dCode") {
       e.preventDefault();
       duelJoin(e.target.value);
+      return;
+    }
+    if (currentView === "long" && L) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var tagL = e.target && e.target.tagName ? e.target.tagName : "";
+      if (tagL === "INPUT" || tagL === "TEXTAREA" || tagL === "SELECT") return;
+      if (e.target && e.target.closest && e.target.closest("summary")) return;
+      if (L.phase === "ask") {
+        var kL = String(e.key || ""), iL = "12345678".indexOf(kL);
+        if (iL >= 0 && kL.length === 1 && iL < L.opts.length) {
+          e.preventDefault();
+          longToggle(iL);
+        } else if (e.key === "Enter") {
+          if (tagL === "BUTTON" || tagL === "A") return;
+          if (longSelected() === L.need) { e.preventDefault(); longSubmit(); }
+        }
+      } else if (L.phase === "fb" && e.key === "Enter") {
+        if (tagL === "BUTTON" || tagL === "A") return;
+        e.preventDefault(); longNext();
+      } else if (L.phase === "end" && e.key === "Enter") {
+        if (tagL === "BUTTON" || tagL === "A") return;
+        e.preventDefault(); startLong(L.unit);
+      }
       return;
     }
     if (currentView !== "boss" || !B || (B.phase !== "ask" && B.phase !== "fb")) return;
@@ -2350,7 +2635,7 @@
     delete b.dataset.armed;
     b.textContent = "Reset progress";
     P = defaults(); save();
-    B = null; M = null; S = null; bossUnit = "all";
+    B = null; M = null; S = null; L = null; bossUnit = "all"; longUnit = "all";
     G = { q: "", unit: "all" };
     render(currentView);
     toast("Progress reset");
@@ -2364,6 +2649,7 @@
     var cb = $('[data-count="boss"]'); if (cb) cb.textContent = BOSS.length + " Q";
     var cm = $('[data-count="match"]'); if (cm) cm.textContent = TERMS.length + " terms";
     var cs = $('[data-count="sequence"]'); if (cs) cs.textContent = DECKS.length + " decks";
+    var cl = $('[data-count="long"]'); if (cl) cl.textContent = LONG.length + " long";
     route();
   })();
 
