@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="theme-color" content="#0a0c10" />
+<title>TW Arcade · CSC379 — cram Technical Writing by playing</title>
+<script>
+  (function () {
+    try {
+      var s = localStorage.getItem("csit6.theme");
+      if (!s) s = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", s);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#161a22; --line:#232936;
+    --txt:#e7eaf0; --mut:#9aa3b6; --dim:#8791a6;
+    --acc:#6ee7b7; --warn:#fbbf24; --bad:#f87171; --info:#7dd3fc; --long:#fda4af;
+    --on-acc:#06231a; --line-hover:#31394a;
+    --acc-weak:#0f1a17; --acc-line:#1f4a3d;
+    --code:#0d1117; --shadow:none;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f4; --panel:#ffffff; --panel2:#f1f4ec; --line:#e0e5da;
+    --txt:#141a17; --mut:#4f5a6d; --dim:#667080;
+    --acc:#0e9f6e; --warn:#b45309; --bad:#b91c1c; --info:#0369a1; --long:#be123c;
+    --on-acc:#ffffff; --line-hover:#c9d2c2;
+    --acc-weak:#eafaf2; --acc-line:#b7e6d2;
+    --code:#f2f4ee; --shadow:0 1px 2px rgba(20,30,22,.05),0 8px 24px -16px rgba(20,30,22,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 480px at 88% -12%, color-mix(in srgb,var(--acc) 11%,transparent), transparent 62%),
+      radial-gradient(760px 420px at -8% 8%, color-mix(in srgb,var(--info) 9%,transparent), transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--txt); position:relative; min-height:100vh;
+    font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    zoom:1.08;
+    -webkit-font-smoothing:antialiased;
+    padding:24px 20px 76px;
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .i-sun{display:none}
+  html[data-theme="light"] .i-moon{display:none}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    padding-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .eyebrow{margin:0 0 5px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.025em}
+  h1 span{color:var(--acc)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,.ghost,.go{
+    font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;text-decoration:none;
+  }
+  button:hover,.ghost:hover,.go:hover{border-color:var(--line-hover);text-decoration:none}
+  button:disabled{opacity:.55;cursor:default}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .go{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:700}
+  .go:hover{filter:brightness(1.06);border-color:transparent}
+  .ghost{background:var(--panel);color:var(--txt)}
+  .ghost.tiny{min-height:28px;padding:5px 9px;font-size:11px;border-radius:8px}
+  .go.big,.ghost.big{font-size:13px;padding:10px 15px;min-height:40px;border-radius:11px}
+  .xpPill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);
+    border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 12px;min-height:34px;white-space:nowrap}
+  .xpPill b{color:var(--acc);font:700 12px ui-monospace,monospace}
+  .xpPill .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);flex:0 0 auto}
+
+  .lede{max-width:78ch;color:var(--mut);font-size:13.8px;line-height:1.62;margin:13px 0 0}
+  .lede b{color:var(--txt)}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 16px;padding:0}
+  .tab{font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--mut);text-decoration:none;border:1px solid transparent;
+    border-radius:99px;padding:8px 12px;min-height:34px;display:inline-flex;align-items:center;gap:6px;background:transparent}
+  .tab:hover{color:var(--txt);border-color:var(--line);text-decoration:none}
+  .tab em{font-style:normal;font:600 9.5px ui-monospace,monospace;color:var(--dim)}
+  .tab[aria-current="page"]{color:var(--acc);border-color:var(--acc-line);background:var(--acc-weak)}
+  .tab[aria-current="page"] em{color:var(--acc)}
+
+  .sechead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:12px;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--dim);margin:24px 0 11px;font-weight:600}
+  .sechead .hint{font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px;color:var(--dim);opacity:.9}
+
+  /* ---------- home ---------- */
+  .hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr);gap:16px;align-items:stretch;margin:4px 0 6px}
+  .heroMain{padding:4px 2px 0}
+  .heroMain .kicker{margin:0 0 8px;font:600 10.5px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+  .heroMain h2{margin:0 0 10px;font-size:34px;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+  .heroMain h2 span{color:var(--acc)}
+  .heroMain .lede{margin:0 0 16px;font-size:14.5px;max-width:56ch}
+  .cta{display:flex;gap:8px;flex-wrap:wrap}
+  .levelcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 16px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+  .lvhead{display:flex;gap:11px;align-items:center}
+  .lvbadge{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--acc-weak);
+    border:1px solid var(--acc-line);color:var(--acc);font:800 13px ui-monospace,monospace;flex:0 0 auto}
+  .lvhead b{display:block;font-size:15px;line-height:1.15}
+  .lvhead span{font-size:11.5px;color:var(--dim);font-family:ui-monospace,monospace}
+  .bar{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:99px;transition:width .35s;
+    background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 55%,var(--info)))}
+  .lvhint{margin:0;font-size:11.8px;color:var(--dim);line-height:1.5}
+  .lvhint b{color:var(--mut)}
+  .ministats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:2px}
+  .ministats > div{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:7px 8px;min-width:0}
+  .ministats b{display:block;font:700 15px ui-monospace,monospace;color:var(--txt);line-height:1.25}
+  .ministats span{font-size:9.2px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);line-height:1.35;display:block}
+
+  .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .game{position:relative;display:flex;flex-direction:column;gap:7px;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:16px 15px 14px;text-decoration:none;color:var(--txt);overflow:hidden;
+    transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:var(--shadow)}
+  .game:hover{text-decoration:none;border-color:var(--line-hover);transform:translateY(-2px)}
+  .game::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--gc,var(--acc));opacity:.85}
+  .g-boss{--gc:var(--bad)} .g-match{--gc:var(--info)} .g-order{--gc:var(--warn)} .g-shape{--gc:var(--long)}
+  .gicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:color-mix(in srgb,var(--gc) 12%,var(--panel2));border:1px solid color-mix(in srgb,var(--gc) 42%,var(--line));color:var(--gc)}
+  .gicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .game h4{margin:0;font-size:17px;letter-spacing:-.02em}
+  .game p{margin:0;font-size:12.6px;line-height:1.55;color:var(--mut);flex:1}
+  .gtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+  .gtags span{font:600 9.5px ui-monospace,monospace;letter-spacing:.03em;color:var(--dim);border:1px solid var(--line);
+    background:var(--panel2);border-radius:99px;padding:3px 7px}
+  .gplay{margin-top:4px;font-weight:700;font-size:12.5px;line-height:1.3;color:var(--gc);display:flex;align-items:center;gap:5px}
+
+  .route{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:15px 16px;box-shadow:var(--shadow)}
+  .route h3{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+  .route > p{margin:0 0 10px;font-size:12.6px;color:var(--mut);line-height:1.55}
+  .route ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .route li{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:9px 11px;min-width:0}
+  .route li i{flex:0 0 auto;font:700 10px ui-monospace,monospace;font-style:normal;color:var(--acc);border:1px solid var(--acc-line);
+    background:var(--acc-weak);border-radius:99px;padding:3px 7px;margin-top:1px}
+  .route li div{min-width:0}
+  .route li b{display:block;font-size:12.8px;line-height:1.35}
+  .route li span{display:block;font-size:11.8px;line-height:1.5;color:var(--mut)}
+  .route .rn{grid-column:1/-1;border-style:dashed;background:transparent;font-size:12px;color:var(--dim)}
+
+  /* ---------- shared view bits ---------- */
+  .vhead{margin:2px 0 12px}
+  .vhead h2{margin:0 0 4px;font-size:21px;letter-spacing:-.015em;line-height:1.2}
+  .vhead p{margin:0;font-size:13px;line-height:1.55;color:var(--mut);max-width:78ch}
+  .vhead p b{color:var(--txt)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  .chip{font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.2;border:1px solid var(--line);background:var(--panel);
+    color:var(--mut);border-radius:99px;padding:6px 10px;min-height:30px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .chip:hover{border-color:var(--line-hover);color:var(--txt)}
+  .chip[aria-pressed="true"]{color:var(--acc);border-color:var(--acc-line);background:var(--acc-weak)}
+  .chip small{font:600 9.5px ui-monospace,monospace;opacity:.7}
+  .pill2{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);border:1px solid var(--line);
+    background:var(--panel);border-radius:99px;padding:6px 10px;min-height:31px;white-space:nowrap}
+  .pill2 b{font:700 11.5px ui-monospace,monospace;color:var(--txt)}
+  .utag{font:600 10px ui-monospace,monospace;letter-spacing:.03em;color:var(--info);
+    background:color-mix(in srgb,var(--info) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--info) 32%,var(--line));
+    border-radius:99px;padding:3px 8px;white-space:nowrap}
+
+  /* ---------- boss ---------- */
+  .hud{display:grid;grid-template-columns:1.15fr .85fr;gap:9px;margin:0 0 10px}
+  .hudbox{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:10px 12px;
+    display:flex;flex-direction:column;gap:7px;min-width:0}
+  .hudlab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .hudlab > span:first-child{font:600 9.5px ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+  .hudlab b{font:700 11.5px ui-monospace,monospace;color:var(--txt)}
+  .bosshp .hudlab b{color:var(--warn)}
+  .hudminis{display:flex;gap:4px 10px;font-size:11px;color:var(--dim);flex-wrap:wrap;line-height:1.45}
+  .hudminis b{font:700 11.5px ui-monospace,monospace;color:var(--txt)}
+  .hearts{font-size:15px;letter-spacing:2px;line-height:1;white-space:nowrap}
+  .hearts .on{color:var(--bad)}
+  .hearts .off{color:var(--line-hover)}
+  .qcard{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:15px 16px;box-shadow:var(--shadow)}
+  .qtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  .qcount{font:600 10.5px ui-monospace,monospace;color:var(--dim)}
+  .qyear{font:600 10px ui-monospace,monospace;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:3px 7px;white-space:nowrap}
+  .qtext{margin:0 0 12px;font-size:15.5px;line-height:1.5;font-weight:600;letter-spacing:-.005em;color:var(--txt)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{display:flex;align-items:flex-start;justify-content:flex-start;gap:9px;text-align:left;font-family:inherit;font-size:13px;
+    font-weight:500;line-height:1.45;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    padding:10px 11px;cursor:pointer;min-height:46px;transition:border-color .15s,background .15s,opacity .15s}
+  .opt:hover:not(:disabled){border-color:var(--line-hover);background:color-mix(in srgb,var(--acc) 5%,var(--panel2))}
+  .opt:disabled{cursor:default;opacity:1}
+  .opt .key{flex:0 0 20px;height:20px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);
+    background:var(--panel);font:700 10px ui-monospace,monospace;color:var(--dim);margin-top:1px}
+  .opt.right{border-color:var(--acc);background:var(--acc-weak)}
+  .opt.right .key{border-color:var(--acc-line);color:var(--acc);background:var(--panel)}
+  .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel2))}
+  .opt.wrong .key{border-color:var(--bad);color:var(--bad)}
+  .opt.off{opacity:.42}
+  .opt.sel{border-color:var(--acc);background:var(--acc-weak)}
+  .opt.sel .key{border-color:var(--acc-line);color:var(--acc);background:var(--panel)}
+  .fb{margin-top:11px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--panel2);animation:fbin .22s ease-out}
+  .fb.ok{border-color:var(--acc-line);background:var(--acc-weak)}
+  .fb.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--panel2))}
+  .fbhead{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin:0 0 5px;font-size:13px;line-height:1.45}
+  .fb.ok .fbhead b{color:var(--acc)}
+  .fb.bad .fbhead b{color:var(--bad)}
+  .fbxp{font:700 11.5px ui-monospace,monospace;color:var(--acc);white-space:nowrap}
+  .why{margin:0;font-size:13.2px;line-height:1.62;color:var(--mut)}
+  .why b{color:var(--txt)}
+  .fbfoot{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:10px}
+  .srcchip{display:inline-block;font:600 10px ui-monospace,monospace;color:var(--dim);text-decoration:none;
+    border:1px solid var(--line);border-radius:99px;padding:4px 8px;background:var(--panel);line-height:1.4}
+  a.srcchip:hover{color:var(--acc);border-color:var(--acc-line);text-decoration:none}
+  @keyframes fbin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- end cards ---------- */
+  .endcard{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px 18px;box-shadow:var(--shadow);
+    text-align:center;animation:fbin .28s ease-out}
+  .endcard.win{border-color:var(--acc-line)}
+  .endcard.lose{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+  .endbadge{display:inline-block;font:700 10px ui-monospace,monospace;letter-spacing:.16em;padding:5px 10px;border-radius:99px;
+    margin-bottom:9px;border:1px solid var(--acc-line);color:var(--acc);background:var(--acc-weak)}
+  .endcard.lose .endbadge{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line));
+    background:color-mix(in srgb,var(--bad) 10%,var(--panel2))}
+  .endcard h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em;line-height:1.2}
+  .endsub{margin:0 auto 14px;max-width:62ch;font-size:13.2px;line-height:1.6;color:var(--mut)}
+  .stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px;text-align:left}
+  .sbox{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 11px;min-width:0}
+  .sbox b{display:block;font:700 17px ui-monospace,monospace;color:var(--txt);white-space:nowrap;line-height:1.3}
+  .sbox span{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+  .sbox.ok b{color:var(--acc)}
+  .earned{margin:0 0 12px;font-size:12.5px;color:var(--dim)}
+  .earned b{color:var(--acc);font-family:ui-monospace,monospace}
+  .endacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .missed{text-align:left;border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+  .missed h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--warn);font-weight:600}
+  .missed ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .missed li{border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:10px 12px}
+  .mq{margin:0 0 5px;font-size:12.8px;line-height:1.5;font-weight:600;color:var(--txt)}
+  .ma{margin:0 0 4px;font-size:12.5px;line-height:1.5;color:var(--acc);font-weight:600}
+  .mw{margin:0;font-size:12.3px;line-height:1.58;color:var(--mut)}
+  .perfect{margin:10px 0 4px;font-size:12.8px;color:var(--acc);font-weight:600}
+
+  /* ---------- match maker ---------- */
+  .mhud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+  .mhud .ghost.tiny{margin-left:auto}
+  .matchhint{margin:0 0 11px;font-size:12.3px;line-height:1.5;color:var(--dim)}
+  .matchhint b{color:var(--mut)}
+  .board{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:9px;align-items:start}
+  .bcol{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .bcol h4{margin:0 0 1px;font:600 9.5px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+    display:flex;justify-content:space-between;gap:8px}
+  .mcard{position:relative;display:flex;align-items:center;gap:6px;width:100%;text-align:left;font-family:inherit;
+    font-size:12.2px;font-weight:500;line-height:1.45;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+    border-radius:11px;padding:9px 10px;cursor:pointer;min-height:42px;justify-content:flex-start;
+    transition:border-color .15s,background .15s,opacity .15s,transform .12s;overflow-wrap:anywhere}
+  .mcard:hover:not(:disabled){border-color:var(--line-hover)}
+  .mcard:disabled{cursor:default;opacity:1}
+  .mterm{font-weight:700;font-size:12.6px}
+  .mcard.sel{border-color:var(--acc);background:var(--acc-weak);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+  .mcard.matched{border-color:var(--acc-line);background:var(--acc-weak);color:var(--acc);cursor:default;opacity:.92}
+  .mdef.matched{color:var(--mut)}
+  .mdef.matched span::before{content:"\2713  ";color:var(--acc);font-weight:700}
+  .mterm.matched .mtick{display:inline}
+  .mtick{display:none;color:var(--acc);font-weight:800;margin-left:auto}
+  .mcard.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel));color:var(--bad);animation:shake .36s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+  /* ---------- order up ---------- */
+  .decks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .deck{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;text-align:left;font-family:inherit;
+    background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;cursor:pointer;color:var(--txt);
+    transition:transform .18s,border-color .18s,box-shadow .18s;min-height:150px;box-shadow:var(--shadow)}
+  .deck:hover{border-color:var(--line-hover);transform:translateY(-2px)}
+  .decktop{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .dnum{font:700 9.5px ui-monospace,monospace;letter-spacing:.04em;color:var(--warn);
+    background:color-mix(in srgb,var(--warn) 10%,var(--panel2));border:1px solid color-mix(in srgb,var(--warn) 36%,var(--line));
+    border-radius:99px;padding:3px 7px}
+  .dbest{font-size:10px;color:var(--dim);font-family:ui-monospace,monospace}
+  .deck b{font-size:15px;line-height:1.3;letter-spacing:-.01em}
+  .dsub{font-size:12px;line-height:1.5;color:var(--mut);flex:1}
+  .dplay{font-weight:700;font-size:12px;line-height:1.2;color:var(--acc);margin-top:2px}
+  .seqhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 11px}
+  .shtitle{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-right:auto;min-width:0;line-height:1.3}
+  .shtitle span{display:block;font-size:11.5px;font-weight:500;color:var(--dim);letter-spacing:0}
+  .timeline{list-style:none;margin:0 0 13px;padding:0;display:flex;flex-direction:column;gap:6px}
+  .tlstep{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;
+    background:var(--panel2);padding:9px 11px;animation:fbin .2s ease-out}
+  .tlstep > div{min-width:0}
+  .tlstep .tlno{flex:0 0 22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--acc-line);
+    background:var(--acc-weak);color:var(--acc);font:700 10px ui-monospace,monospace;margin-top:1px}
+  .tlstep b{display:block;font-size:13px;line-height:1.4}
+  .tlstep p{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--mut)}
+  .tlstep.next{border-style:dashed;background:transparent}
+  .tlstep.next .tlno{border-color:var(--line);background:transparent;color:var(--dim)}
+  .tlstep.next b{color:var(--dim);font-weight:600}
+  .poolh{margin:0 0 8px;font:600 10px ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+  .pool{display:flex;flex-direction:column;gap:7px;margin:0 0 10px}
+  .pstep{display:flex;align-items:center;justify-content:flex-start;gap:9px;text-align:left;width:100%;font-family:inherit;
+    font-size:13.2px;font-weight:600;line-height:1.4;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;cursor:pointer;min-height:44px;transition:border-color .15s,transform .12s}
+  .pstep:hover{border-color:var(--acc-line);background:var(--acc-weak)}
+  .pstep .pdot{flex:0 0 8px;height:8px;border-radius:50%;background:var(--line-hover)}
+  .pstep.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel));color:var(--bad);animation:shake .36s}
+  .pstep.wrong .pdot{background:var(--bad)}
+  .seqhint{margin:0 0 9px;font-size:12.3px;color:var(--bad);font-weight:600;line-height:1.45}
+  .whybox{margin:12px 0 0;padding:12px 13px;border-radius:12px;background:var(--acc-weak);border:1px solid var(--acc-line);text-align:left}
+  .whybox b{display:block;font:600 9.5px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+  .whybox p{margin:0;font-size:13.2px;line-height:1.6;color:var(--txt)}
+  .endsteps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+  .endsteps li{display:flex;gap:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 11px;font-size:12.4px;line-height:1.5}
+  .endsteps li i{font:700 10px ui-monospace,monospace;color:var(--acc);font-style:normal;flex:0 0 16px;padding-top:2px}
+  .endsteps b{display:block;font-size:12.8px;color:var(--txt)}
+  .endsteps span{color:var(--mut);font-size:12px}
+
+  /* ---------- shape builder (answer moves) ---------- */
+  .lmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 9px}
+  .lmark{font:700 10px ui-monospace,monospace;letter-spacing:.04em;color:var(--long);background:color-mix(in srgb,var(--long) 12%,var(--panel2));
+    border:1px solid color-mix(in srgb,var(--long) 38%,var(--line));border-radius:99px;padding:3px 8px;white-space:nowrap}
+  .lmark.m5{color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--panel2));border-color:color-mix(in srgb,var(--info) 32%,var(--line))}
+  .lhint{margin:9px 0 0;font-size:11.8px;color:var(--dim);line-height:1.5}
+  .lhint b{color:var(--mut)}
+  .lbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:11px 0 0}
+  .lcount{font:600 11.5px ui-monospace,monospace;color:var(--dim)}
+  .lcount b{color:var(--txt)}
+  .lcount.full b{color:var(--acc)}
+  .shapeol{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .shapeol li{display:flex;gap:8px;align-items:flex-start;font-size:12.6px;line-height:1.5;color:var(--txt)}
+  .shapeol li i{flex:0 0 19px;height:19px;border-radius:6px;display:grid;place-items:center;font:700 10px ui-monospace,monospace;font-style:normal;
+    border:1px solid var(--acc-line);color:var(--acc);background:var(--panel);margin-top:1px}
+  .shapeol li.missed{color:var(--mut)}
+  .shapeol li.missed i{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
+  .shapeol li em{font-style:normal;font:600 9px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;margin-left:5px;color:var(--dim)}
+  .lhow{margin:10px 0 0;font-size:12.2px;line-height:1.55;color:var(--mut)}
+  .lhow b{color:var(--acc)}
+  .llogic{margin:6px 0 0;font-size:12.2px;line-height:1.55;color:var(--mut)}
+  .llogic b{color:var(--info)}
+  .lmodel{margin:10px 0 0;border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden}
+  .lmodel summary{cursor:pointer;padding:9px 11px;font-size:12.4px;font-weight:600;color:var(--txt);list-style:none;
+    display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lmodel summary::-webkit-details-marker{display:none}
+  .lmodel summary::after{content:"Show \25be";font:600 9.5px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);flex:0 0 auto}
+  .lmodel[open] summary::after{content:"Hide \25b4"}
+  .lmodel pre{margin:0;padding:0 12px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12.4px/1.62 ui-sans-serif,system-ui,sans-serif;color:var(--mut)}
+  .lmodel pre b{color:var(--txt)}
+
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px 14px;flex-wrap:wrap;
+    align-items:center;font-size:12px;color:var(--dim)}
+  footer a{color:var(--mut)}
+  footer a:hover{color:var(--acc)}
+  footer .flinks{display:flex;gap:6px 12px;flex-wrap:wrap}
+  #reset{margin-left:auto}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:var(--acc);color:var(--on-acc);
+    font:700 12.5px ui-monospace,monospace;padding:9px 15px;border-radius:99px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 6px 22px rgba(0,0,0,.28);white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .games{grid-template-columns:1fr}
+    .decks{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .route ol{grid-template-columns:1fr}
+    .hud{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    body{padding:16px 13px 66px}
+    h1{font-size:24px}
+    .heroMain h2{font-size:27px}
+    .decks{grid-template-columns:1fr}
+    .opts{grid-template-columns:1fr}
+    .qcard{padding:13px 12px}
+    .qtext{font-size:14.5px}
+    .stat4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .endcard{padding:16px 13px}
+    .endcard h3{font-size:19px}
+    .mcard{font-size:11.6px;padding:8px 8px;border-radius:10px}
+    .mterm{font-size:12px}
+    .board{gap:7px}
+    .bcol{gap:6px}
+    .ministats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shapeol li{font-size:12.2px}
+    #reset{margin-left:0}
+    .xpPill{order:-1}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media print{
+    body{zoom:1;padding:0;background:#fff;color:#000}
+    .acts,.tabs,#reset,#toast{display:none!important}
+    .game,.deck,.qcard,.endcard{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">CSC379 &middot; Technical Writing &middot; cram arcade</p>
+      <h1>TW <span>Arcade</span></h1>
+    </div>
+    <div class="acts">
+      <span class="xpPill" id="xpPill"><span class="dot"></span><b>Lv 1</b> &middot; Fresher</span>
+      <button id="theme" type="button" aria-label="Toggle light and dark mode" title="Toggle light / dark">
+        <svg class="ico i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="ico i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="nav" aria-label="TW Arcade views">
+    <a class="tab" href="#home">Home</a>
+    <a class="tab" href="#boss">Paper Boss <em data-count="boss"></em></a>
+    <a class="tab" href="#match">Match Maker <em data-count="match"></em></a>
+    <a class="tab" href="#order">Order Up <em data-count="order"></em></a>
+    <a class="tab" href="#shape">Shape Builder <em data-count="shape"></em></a>
+  </nav>
+
+  <main id="stage"></main>
+
+  <footer>
+    <span>TW Arcade &middot; CSC379</span>
+    <span class="flinks">
+      <a href="./index.html">NCC Arcade</a>
+      <a href="../reader.html">Reader &middot; notes</a>
+      <a href="../index.html">Study home</a>
+    </span>
+    <button class="ghost tiny" id="reset" type="button">Reset progress</button>
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="./twdata.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var D = window.TW_DATA || {};
+  var BOSS = D.boss || [], TERMS = D.terms || [], DECKS = D.seq || [], SHAPE = D.shape || [], UNITS = D.units || {};
+  var UNIT_IDS = Object.keys(UNITS).map(Number).sort(function (a, b) { return a - b; });
+  var stage = document.getElementById("stage");
+
+  /* ---------------------------------------------------------
+     helpers
+     --------------------------------------------------------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function shuffle(a) {
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = r[i]; r[i] = r[j]; r[j] = t;
+    }
+    return r;
+  }
+  function fmtTime(ms) {
+    var s = Math.max(0, ms) / 1000;
+    if (s < 60) return s.toFixed(1) + "s";
+    var m = Math.floor(s / 60);
+    return m + "m " + Math.floor(s % 60) + "s";
+  }
+  function unitName(u) { return UNITS[u] || ("Unit " + u); }
+  function yearOf(y) {
+    var m = String(y || "").match(/(20\d\d|Model Set [IV]+)/i);
+    return m ? m[1] : "";
+  }
+
+  var BOSS_BY_UNIT = {};
+  UNIT_IDS.forEach(function (u) { BOSS_BY_UNIT[u] = BOSS.filter(function (q) { return q.u === u; }); });
+  var SHAPE_BY_MARKS = {
+    10: SHAPE.filter(function (q) { return q.marks === 10; }),
+    5: SHAPE.filter(function (q) { return q.marks === 5; })
+  };
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1400);
+  }
+
+  /* ---------------------------------------------------------
+     progress store
+     --------------------------------------------------------- */
+  var KEY = "csit6.twgame.v1";
+  function defaults() {
+    return {
+      xp: 0,
+      boss: { games: 0, wins: 0, bestStreak: 0, bestScore: 0, correct: 0, wrong: 0 },
+      match: { rounds: 0, bestTime: 0, totalCorrect: 0, totalWrong: 0 },
+      order: { plays: 0, done: {} },
+      shape: { rounds: 0, questions: 0, perfect: 0, moves: 0, total: 0, best: 0 },
+      learned: {}
+    };
+  }
+  function load() {
+    var d = defaults();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === "object") {
+          d.xp = Number(o.xp) || 0;
+          ["boss", "match", "order", "shape"].forEach(function (k) {
+            if (o[k] && typeof o[k] === "object") {
+              Object.keys(o[k]).forEach(function (x) { d[k][x] = o[k][x]; });
+            }
+          });
+          if (!d.order.done || typeof d.order.done !== "object") d.order.done = {};
+          if (o.learned && typeof o.learned === "object") d.learned = o.learned;
+        }
+      }
+    } catch (e) {}
+    return d;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+  }
+  var P = load();
+  var TITLES = [[0, "Fresher"], [60, "Drafter"], [140, "Formatter"], [240, "Shaper"], [360, "Exam ready"]];
+  function titleFor(xp) {
+    var t = TITLES[0][1];
+    TITLES.forEach(function (x) { if (xp >= x[0]) t = x[1]; });
+    return t;
+  }
+  function level() { return 1 + Math.floor(P.xp / 100); }
+  function awardXP(n) {
+    n = Number(n) || 0;
+    if (!n || n <= 0) return;
+    P.xp += n;
+    save();
+    syncXP();
+    toast("+" + n + " XP");
+  }
+  function syncXP() {
+    var pill = $("#xpPill");
+    if (pill) pill.innerHTML = '<span class="dot"></span><b>Lv ' + level() + '</b> &middot; ' + esc(titleFor(P.xp));
+  }
+
+  /* ---------------------------------------------------------
+     game state
+     --------------------------------------------------------- */
+  var currentView = "home";
+  var bossUnit = "all";
+  var B = null;
+  var M = null;
+  var matchTimer = null;
+  var O = null;
+  var orderTimer = null;
+  var shapeMode = "10";
+  var L = null;
+
+  function stopMatchTimer() { if (matchTimer) { clearInterval(matchTimer); matchTimer = null; } }
+  function stopOrderTimer() { if (orderTimer) { clearInterval(orderTimer); orderTimer = null; } }
+  function startMatchTimer() {
+    stopMatchTimer();
+    matchTimer = setInterval(function () {
+      var el = $("#matchTime");
+      if (el && M && !M.done) el.textContent = fmtTime(Date.now() - M.start);
+    }, 200);
+  }
+  function startOrderTimer() {
+    stopOrderTimer();
+    orderTimer = setInterval(function () {
+      var el = $("#orderTime");
+      if (el && O && !O.done) el.textContent = fmtTime(Date.now() - O.start);
+    }, 200);
+  }
+
+  /* =========================================================
+     HOME
+     ========================================================= */
+  var ICON_BOSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  var ICON_MATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 007.1 0l2.1-2.1a5 5 0 00-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 00-7.1 0l-2.1 2.1a5 5 0 007.1 7.1l1.1-1.1"/></svg>';
+  var ICON_ORDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>';
+  var ICON_SHAPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg>';
+
+  function viewHome() {
+    var doneDecks = DECKS.filter(function (d) { return P.order.done && P.order.done[d.id]; }).length;
+    var learned = Object.keys(P.learned || {}).length;
+    var lv = level(), pct = P.xp % 100;
+    var minSkel = Math.min.apply(null, SHAPE.map(function (q) { return q.skel.length; }));
+    var maxSkel = Math.max.apply(null, SHAPE.map(function (q) { return q.skel.length; }));
+    var n10 = SHAPE_BY_MARKS[10].length, n5 = SHAPE_BY_MARKS[5].length;
+    var bossPlay = P.boss.games
+      ? P.boss.correct + " correct &middot; " + P.boss.games + " run" + (P.boss.games === 1 ? "" : "s") + " &middot; Play &rarr;"
+      : "Start a run &rarr;";
+    var matchPlay = learned
+      ? learned + " / " + TERMS.length + " learned &middot; Play &rarr;"
+      : "Match 6 pairs &rarr;";
+    var orderPlay = doneDecks
+      ? doneDecks + " / " + DECKS.length + " decks cleared &middot; Play &rarr;"
+      : "Pick a deck &rarr;";
+    var shapePlay = P.shape.questions
+      ? P.shape.perfect + " clean &middot; " + P.shape.questions + " played &middot; Play &rarr;"
+      : "Build a 10-marker &rarr;";
+
+    stage.innerHTML =
+      '<section class="hero">' +
+        '<div class="heroMain">' +
+          '<p class="kicker">CSC379 &middot; Technical Writing</p>' +
+          '<h2>Four hours? <span>Write the shape</span> first.</h2>' +
+          '<p class="lede">A cram arcade for <b>Technical Writing</b> built from the <b>' + SHAPE.length + ' model answers</b>, ' + DECKS.length + ' format decks and the notes. Play the mechanism, miss safely, and read <b>why</b> after every answer. Works offline, progress stays in this browser.</p>' +
+          '<div class="cta"><a class="go big" href="#shape">Shape Builder &middot; 10 marks &rarr;</a><a class="ghost big" href="#boss">Paper Boss</a><a class="ghost big" href="#order">Order Up</a></div>' +
+        '</div>' +
+        '<aside class="levelcard" aria-label="Progress">' +
+          '<div class="lvhead"><div class="lvbadge">Lv ' + lv + '</div><div><b>' + esc(titleFor(P.xp)) + '</b><span>' + P.xp + ' XP &middot; ' + (100 - pct) + ' to next level</span></div></div>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<p class="lvhint"><b>If the exam is in 4 hours:</b> Shape Builder (10-mark) &rarr; Paper Boss (all units) &rarr; Order Up (memo, letter, news release, proposal, report) &rarr; handwrite one memo + one news release.</p>' +
+          '<div class="ministats">' +
+            '<div><b>' + P.boss.correct + '</b><span>boss hits</span></div>' +
+            '<div><b>' + P.shape.perfect + '</b><span>clean shapes</span></div>' +
+            '<div><b>' + doneDecks + '/' + DECKS.length + '</b><span>decks cleared</span></div>' +
+            '<div><b>' + learned + '/' + TERMS.length + '</b><span>terms learned</span></div>' +
+          '</div>' +
+        '</aside>' +
+      '</section>' +
+
+      '<h3 class="sechead">The games <span class="hint">tap a card &middot; all progress saved locally</span></h3>' +
+      '<div class="games">' +
+        '<a class="game g-boss" href="#boss">' +
+          '<span class="gicon">' + ICON_BOSS + '</span>' +
+          '<h4>Paper Boss</h4>' +
+          '<p>The ' + BOSS.length + ' facts most likely to be asked: characteristics, audience factors, the five-stage process, memo vs letter, CRAP, chart choice, résumé types, report structure, ethics. Three lives and a review of everything you miss.</p>' +
+          '<div class="gtags"><span>' + BOSS.length + ' questions</span><span>3 lives</span><span>all 12 units</span></div>' +
+          '<span class="gplay">' + bossPlay + '</span>' +
+        '</a>' +
+        '<a class="game g-shape" href="#shape">' +
+          '<span class="gicon">' + ICON_SHAPE + '</span>' +
+          '<h4>Shape Builder</h4>' +
+          '<p>Every one of the <b>' + SHAPE.length + ' model answers</b> (' + n10 + ' ten-mark, ' + n5 + ' five-mark). Each question shows 8 statements: pick the ' + minSkel + '&ndash;' + maxSkel + ' mark-scheme moves that belong &mdash; the rest are real moves from other questions &mdash; then read the full model answer.</p>' +
+          '<div class="gtags"><span>' + n10 + ' &times; 10-mark</span><span>' + n5 + ' &times; 5-mark</span><span>pick ' + minSkel + '&ndash;' + maxSkel + ' of 8</span></div>' +
+          '<span class="gplay">' + shapePlay + '</span>' +
+        '</a>' +
+        '<a class="game g-order" href="#order">' +
+          '<span class="gicon">' + ICON_ORDER + '</span>' +
+          '<h4>Order Up</h4>' +
+          '<p>The ' + DECKS.length + ' formats you are asked to <i>produce</i>: business letter parts, memo header, writing process, bad-news plan, AIDA, news release, progress report, résumé, cover letter, slides, recommendation report, formal proposal, ethics steps, flowchart symbols. Tap the steps in the right order.</p>' +
+          '<div class="gtags"><span>' + DECKS.length + ' decks</span><span>4&ndash;9 steps</span><span>' + doneDecks + ' / ' + DECKS.length + ' cleared</span></div>' +
+          '<span class="gplay">' + orderPlay + '</span>' +
+        '</a>' +
+        '<a class="game g-match" href="#match">' +
+          '<span class="gicon">' + ICON_MATCH + '</span>' +
+          '<h4>Match Maker</h4>' +
+          '<p>Six pairs a round: match each term to its meaning &mdash; abstract vs summary, direct vs indirect plan, chronological vs functional résumé, AIDA, 6&times;6, feasibility report, solicited proposal, whistleblowing. Matched pairs get a green tick and come back until learned.</p>' +
+          '<div class="gtags"><span>' + TERMS.length + ' terms</span><span>6 pairs / round</span><span>' + learned + ' learned</span></div>' +
+          '<span class="gplay">' + matchPlay + '</span>' +
+        '</a>' +
+      '</div>' +
+
+      '<h3 class="sechead">If the exam is in 4 hours <span class="hint">the honest route</span></h3>' +
+      '<div class="route">' +
+        '<h3>Game first, then pen.</h3>' +
+        '<p>The game is the warm-up; the paper asks you to <b>produce a document</b>. Play in this order, then write two by hand from memory.</p>' +
+        '<ol>' +
+          '<li><i>0:00</i><div><b>Shape Builder &middot; 10 marks</b><span>Do a round of three. After every question open the model answer and read the skeleton &mdash; that is the mark split.</span></div></li>' +
+          '<li><i>1:30</i><div><b>Paper Boss &middot; all units</b><span>One full run with 3 lives. Read the <b>why</b> even when you get it right &mdash; the reasons are the long-answer content.</span></div></li>' +
+          '<li><i>2:15</i><div><b>Order Up + Match Maker</b><span>Clear the memo, letter, news release, progress report, résumé, cover letter, recommendation report and proposal decks. Match 2 rounds for the glossary.</span></div></li>' +
+          '<li><i>3:00</i><div><b>Handwrite two documents</b><span>A memo shifting staff to a digital attendance system, and a news release launching a cloud student portal. Then a 10-mark audience analysis from Shape Builder.</span></div></li>' +
+          '<li class="rn"><i>Tip</i><span>In the exam: memo = TO/FROM/DATE/SUBJECT, no salutation; letter = 9 parts; news release = headline &rarr; dateline &rarr; lead &rarr; body &rarr; boilerplate &rarr; contact. Start every 10-marker with the definition, then the bullets.</span></li>' +
+        '</ol>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     PAPER BOSS (MCQ)
+     ========================================================= */
+  function startBoss(u) {
+    var pool = BOSS.filter(function (q) { return u === "all" || q.u === u; });
+    if (!pool.length) { u = "all"; pool = BOSS.slice(); }
+    bossUnit = u;
+    var len = Math.min(8, pool.length);
+    B = {
+      unit: u, qs: shuffle(pool).slice(0, len), idx: 0,
+      lives: 3, maxLives: 3, phase: "ask", picked: -1,
+      correct: 0, wrong: 0, streak: 0, bestStreak: 0, xp: 0, missed: []
+    };
+    renderBossArena();
+  }
+  function bossFiltersHtml() {
+    var h = '<div class="chips" role="group" aria-label="Boss unit filter">';
+    h += '<button class="chip" type="button" data-act="b-filter" data-val="all" aria-pressed="' + (bossUnit === "all") + '">All units <small>' + BOSS.length + '</small></button>';
+    UNIT_IDS.forEach(function (u) {
+      var n = BOSS_BY_UNIT[u].length;
+      if (!n) return;
+      h += '<button class="chip" type="button" data-act="b-filter" data-val="' + u + '" title="' + esc(unitName(u)) + '" aria-pressed="' + (bossUnit === u) + '">U' + u + ' <small>' + n + '</small></button>';
+    });
+    return h + '</div>';
+  }
+  function bossAnswer(i) {
+    if (!B || B.phase !== "ask") return;
+    var q = B.qs[B.idx];
+    if (!q || i < 0 || i >= q.opts.length) return;
+    B.picked = i;
+    B.phase = "fb";
+    if (i === q.a) {
+      B.correct++; B.streak++;
+      if (B.streak > B.bestStreak) B.bestStreak = B.streak;
+      B.xp += 10; P.boss.correct++;
+      awardXP(10);
+    } else {
+      B.wrong++; B.streak = 0; B.lives--;
+      P.boss.wrong++;
+      B.missed.push({ q: q.q, ans: q.opts[q.a], why: q.why, u: q.u });
+    }
+    save();
+    renderBossArena();
+  }
+  function bossNext() {
+    if (!B || B.phase !== "fb") return;
+    var last = B.lives <= 0 || B.idx + 1 >= B.qs.length;
+    if (!last) {
+      B.idx++; B.phase = "ask"; B.picked = -1;
+      renderBossArena();
+      return;
+    }
+    if (B.lives > 0) { B.xp += 20; P.boss.wins++; awardXP(20); }
+    P.boss.games++;
+    if (B.correct > P.boss.bestScore) P.boss.bestScore = B.correct;
+    if (B.bestStreak > P.boss.bestStreak) P.boss.bestStreak = B.bestStreak;
+    B.phase = "end";
+    save();
+    renderBossArena();
+  }
+  function bossHudHtml() {
+    var hearts = "";
+    for (var i = 0; i < B.maxLives; i++) hearts += '<span class="' + (i < B.lives ? "on" : "off") + '">\u2665</span>';
+    var shown = Math.min(B.phase === "fb" ? B.idx + 1 : B.idx + 1, B.qs.length);
+    return '<div class="hud">' +
+      '<div class="hudbox bosshp"><div class="hudlab"><span>Boss lives</span><b>' + B.lives + ' / ' + B.maxLives + '</b></div>' +
+        '<div class="hearts" aria-label="' + B.lives + ' lives left">' + hearts + '</div></div>' +
+      '<div class="hudbox"><div class="hudlab"><span>Run</span><b>' + shown + ' / ' + B.qs.length + '</b></div>' +
+        '<div class="hudminis"><span>Correct <b>' + B.correct + '</b></span><span>Streak <b>' + B.streak + '</b></span><span>XP <b>+' + B.xp + '</b></span></div></div>' +
+    '</div>';
+  }
+  function bossQInnerHtml() {
+    var q = B.qs[B.idx];
+    if (!q) return "";
+    var fb = B.phase === "fb";
+    var opts = q.opts.map(function (t, i) {
+      var cls = "opt", key = String(i + 1);
+      if (fb) {
+        if (i === q.a) cls += " right";
+        else if (i === B.picked) cls += " wrong";
+        else cls += " off";
+      }
+      return '<button class="' + cls + '" type="button" data-act="b-opt" data-val="' + i + '"' +
+        (fb ? " disabled" : "") + '><span class="key">' + key + '</span><span>' + esc(t) + '</span></button>';
+    }).join("");
+    var html = '<div class="qtop">' +
+        '<span class="utag">U' + q.u + ' &middot; ' + esc(unitName(q.u)) + '</span>' +
+        '<span class="qcount">Question ' + (B.idx + 1) + ' / ' + B.qs.length + '</span>' +
+      '</div>' +
+      '<p class="qtext">' + esc(q.q) + '</p>' +
+      '<div class="opts">' + opts + '</div>';
+    if (fb) {
+      var ok = B.picked === q.a;
+      var last = B.lives <= 0 || B.idx + 1 >= B.qs.length;
+      html += '<div class="fb ' + (ok ? "ok" : "bad") + '">' +
+        '<p class="fbhead"><b>' + (ok ? "Correct." : "Not quite &mdash; the right answer is highlighted.") + '</b><span class="fbxp">' + (ok ? "+10 XP" : "0 XP") + '</span></p>' +
+        '<p class="why">' + esc(q.why) + '</p>' +
+        '<div class="fbfoot"><span class="srcchip">U' + q.u + ' &middot; ' + esc(unitName(q.u)) + '</span>' +
+        '<button class="go" type="button" data-act="b-next">' + (last ? "See results &rarr;" : "Next question &rarr;") + '</button></div>' +
+      '</div>';
+    }
+    return html;
+  }
+  function bossEndHtml() {
+    var won = B.lives > 0;
+    var total = B.correct + B.wrong;
+    var pct = total ? Math.round(100 * B.correct / total) : 0;
+    var badge = won ? (B.correct === B.qs.length ? "FLAWLESS" : "BOSS DOWN") : "KNOCKED OUT";
+    var title = won
+      ? (B.correct + " / " + total + " questions cleared")
+      : ("Knocked out at question " + (B.idx + 1) + " / " + B.qs.length);
+    var missed = B.missed.length
+      ? '<div class="missed"><h4>Review what you missed</h4><ul>' + B.missed.map(function (m) {
+          return '<li><p class="mq">' + esc(m.q) + '</p><p class="ma">Answer: ' + esc(m.ans) + '</p><p class="mw">' + esc(m.why) + '</p></li>';
+        }).join("") + '</ul></div>'
+      : '<p class="perfect">Clean run &mdash; no misses. Try a unit filter or Shape Builder next.</p>';
+    return '<div class="endcard ' + (won ? "win" : "lose") + '">' +
+      '<div class="endbadge">' + badge + '</div>' +
+      '<h3>' + title + '</h3>' +
+      '<p class="endsub">' + B.qs.length + '-question round &middot; ' + (B.unit === "all" ? "All units" : "Unit " + B.unit + " &middot; " + esc(unitName(B.unit))) + ' &middot; ' + B.lives + ' of ' + B.maxLives + ' lives left.</p>' +
+      '<div class="stat4">' +
+        '<div class="sbox ok"><b>+' + B.xp + ' XP</b><span>earned</span></div>' +
+        '<div class="sbox"><b>' + B.correct + '/' + total + '</b><span>correct</span></div>' +
+        '<div class="sbox"><b>' + pct + '%</b><span>accuracy</span></div>' +
+        '<div class="sbox"><b>' + B.bestStreak + '</b><span>best streak</span></div>' +
+      '</div>' +
+      '<p class="earned">10 XP per correct answer, +20 for clearing the run. Best run: <b>' + P.boss.bestScore + '</b> correct.</p>' +
+      '<div class="endacts"><button class="go" type="button" data-act="b-again">Play again</button><a class="ghost" href="#shape">Shape Builder</a><a class="ghost" href="#home">Home</a></div>' +
+      missed +
+    '</div>';
+  }
+  function bossArenaHtml() {
+    var body = B.phase === "end" ? bossEndHtml() : bossHudHtml() + '<div class="qcard">' + bossQInnerHtml() + '</div>';
+    return bossFiltersHtml() + body;
+  }
+  function renderBossArena() {
+    var el = $("#bossArena");
+    if (!el || !B) return;
+    el.innerHTML = bossArenaHtml();
+  }
+  function viewBoss() {
+    stage.innerHTML = '<div class="vhead"><h2>Paper Boss</h2><p><b>' + BOSS.length + ' exam facts</b> from the Technical Writing notes. Four options, <b>3 lives</b>, and the <b>why</b> after every answer. Filter by unit or take all 12. Keys <b>1&ndash;4</b> answer, <b>Enter</b> advances.</p></div><div id="bossArena"></div>';
+    if (!B) startBoss(bossUnit); else renderBossArena();
+  }
+
+  /* =========================================================
+     MATCH MAKER
+     ========================================================= */
+  function viewMatch() {
+    stage.innerHTML = '<div class="vhead"><h2>Match Maker</h2><p><b>' + TERMS.length + ' terms</b> from the notes, six pairs a round. Tap a term, then its meaning. A green <b>&#10003;</b> means learned; wrong pairs shake and clear. Unlearned terms come first.</p></div><div id="matchArena"></div>';
+    if (!M) startMatch(); else renderMatch();
+  }
+  function startMatch() {
+    stopMatchTimer();
+    var un = shuffle(TERMS.filter(function (t) { return !P.learned[t.t]; }));
+    var lr = shuffle(TERMS.filter(function (t) { return P.learned[t.t]; }));
+    var picks = un.concat(lr).slice(0, Math.min(6, TERMS.length));
+    M = {
+      pairs: picks, defs: shuffle(picks), selT: -1, selD: -1,
+      matched: 0, ok: {}, wrong: 0, start: Date.now(), elapsed: 0,
+      xp: 0, done: false, flashT: -1, flashD: -1
+    };
+    startMatchTimer();
+    renderMatch();
+  }
+  function finishMatch() {
+    if (!M || M.done) return;
+    M.done = true;
+    M.elapsed = Math.max(1, Date.now() - M.start);
+    stopMatchTimer();
+    M.xp = M.pairs.length * 5 + (M.wrong === 0 ? 10 : 0);
+    P.match.rounds++;
+    P.match.totalCorrect += M.pairs.length;
+    if (!P.match.bestTime || M.elapsed < P.match.bestTime) P.match.bestTime = M.elapsed;
+    save();
+    awardXP(M.xp);
+  }
+  function pickMatch(kind, i) {
+    if (!M || M.done || M.flashT >= 0) return;
+    if (kind === "t") {
+      if (i < 0 || i >= M.pairs.length) return;
+      if (M.ok[M.pairs[i].t]) return;
+      M.selT = (M.selT === i ? -1 : i);
+    } else {
+      if (i < 0 || i >= M.defs.length) return;
+      if (M.ok[M.defs[i].t]) return;
+      M.selD = (M.selD === i ? -1 : i);
+    }
+    if (M.selT >= 0 && M.selD >= 0) {
+      var t = M.pairs[M.selT], d = M.defs[M.selD];
+      if (t.t === d.t) {
+        M.ok[t.t] = 1; M.matched++; P.learned[t.t] = 1;
+        M.selT = -1; M.selD = -1;
+        if (M.matched >= M.pairs.length) finishMatch();
+        save();
+        renderMatch();
+      } else {
+        M.flashT = M.selT; M.flashD = M.selD; M.wrong++; P.match.totalWrong++;
+        save();
+        var snap = M;
+        renderMatch();
+        setTimeout(function () {
+          if (M === snap) { M.flashT = -1; M.flashD = -1; M.selT = -1; M.selD = -1; renderMatch(); }
+        }, 520);
+      }
+      return;
+    }
+    renderMatch();
+  }
+  function matchHudHtml() {
+    var learned = Object.keys(P.learned || {}).length;
+    return '<div class="mhud">' +
+      '<span class="pill2">Round <b>' + (P.match.rounds + 1) + '</b></span>' +
+      '<span class="pill2">Time <b id="matchTime">' + fmtTime(M.done ? M.elapsed : (Date.now() - M.start)) + '</b></span>' +
+      '<span class="pill2">Matched <b>' + M.matched + ' / ' + M.pairs.length + '</b></span>' +
+      '<span class="pill2">Learned <b>' + learned + ' / ' + TERMS.length + '</b></span>' +
+      (M.done ? "" : '<button class="ghost tiny" type="button" data-act="m-new">New round</button>') +
+    '</div>';
+  }
+  function matchEndHtml() {
+    var learned = Object.keys(P.learned || {}).length;
+    var badge = M.wrong === 0 ? "CLEAN BOARD" : "ROUND CLEARED";
+    return '<div class="endcard win">' +
+      '<div class="endbadge">' + badge + '</div>' +
+      '<h3>All ' + M.pairs.length + ' pairs matched.</h3>' +
+      '<p class="endsub">' + fmtTime(M.elapsed) + ' &middot; ' + M.matched + ' matched &middot; ' + M.wrong + ' miss' + (M.wrong === 1 ? "" : "es") + '. Every pair you matched is ticked as learned (' + learned + ' / ' + TERMS.length + ').</p>' +
+      '<div class="stat4">' +
+        '<div class="sbox ok"><b>+' + M.xp + ' XP</b><span>earned</span></div>' +
+        '<div class="sbox"><b>' + fmtTime(M.elapsed) + '</b><span>round time</span></div>' +
+        '<div class="sbox"><b>' + M.matched + '/' + M.pairs.length + '</b><span>matched</span></div>' +
+        '<div class="sbox"><b>' + M.wrong + '</b><span>misses</span></div>' +
+      '</div>' +
+      '<p class="earned">5 XP per pair, +10 for a clean board. Best round: <b>' + fmtTime(P.match.bestTime || M.elapsed) + '</b>.</p>' +
+      '<div class="endacts"><button class="go" type="button" data-act="m-new">New round</button><a class="ghost" href="#shape">Shape Builder</a><a class="ghost" href="#home">Home</a></div>' +
+    '</div>';
+  }
+  function matchHtml() {
+    var hud = matchHudHtml();
+    if (M.done) return hud + matchEndHtml();
+    var left = M.pairs.map(function (t, i) {
+      var cls = "mcard mterm";
+      if (M.ok[t.t]) cls += " matched";
+      else if (i === M.flashT) cls += " wrong";
+      else if (i === M.selT) cls += " sel";
+      return '<button class="' + cls + '" type="button" data-act="m-term" data-val="' + i + '"' +
+        (M.ok[t.t] ? " disabled" : "") + '><span>' + esc(t.t) + '</span><span class="mtick">\u2713</span></button>';
+    }).join("");
+    var right = M.defs.map(function (t, i) {
+      var cls = "mcard mdef";
+      if (M.ok[t.t]) cls += " matched";
+      else if (i === M.flashD) cls += " wrong";
+      else if (i === M.selD) cls += " sel";
+      return '<button class="' + cls + '" type="button" data-act="m-def" data-val="' + i + '"' +
+        (M.ok[t.t] ? " disabled" : "") + '><span>' + esc(t.d) + '</span></button>';
+    }).join("");
+    return hud +
+      '<p class="matchhint"><b>Tap a term, then its meaning.</b> Green tick = learned. Wrong pairs shake and clear.</p>' +
+      '<div class="board">' +
+        '<div class="bcol"><h4><span>Term</span><span>' + M.matched + '/' + M.pairs.length + '</span></h4>' + left + '</div>' +
+        '<div class="bcol"><h4><span>Meaning</span></h4>' + right + '</div>' +
+      '</div>';
+  }
+  function renderMatch() {
+    var el = $("#matchArena");
+    if (!el || !M) return;
+    el.innerHTML = matchHtml();
+  }
+
+  /* =========================================================
+     ORDER UP (sequence decks)
+     ========================================================= */
+  function decksDoneCount() {
+    return DECKS.filter(function (d) { return P.order.done && P.order.done[d.id]; }).length;
+  }
+  function viewOrder() {
+    stage.innerHTML = '<div id="orderArena"></div>';
+    if (O && !O.done) renderOrderPlay(); else renderDeckList();
+  }
+  function renderDeckList() {
+    var el = $("#orderArena");
+    if (!el) return;
+    var cards = DECKS.map(function (d) {
+      var rec = P.order.done && P.order.done[d.id];
+      var info = rec
+        ? ("Done \u00b7 " + fmtTime(rec.best) + (rec.perfect ? " \u00b7 no misses" : ""))
+        : (d.steps.length + " steps");
+      return '<button class="deck" type="button" data-act="o-deck" data-val="' + esc(d.id) + '">' +
+        '<span class="decktop"><span class="dnum">U' + d.u + ' &middot; ' + esc(unitName(d.u)) + '</span><span class="dbest">' + info + '</span></span>' +
+        '<b>' + esc(d.title) + '</b>' +
+        '<span class="dsub">' + esc(d.sub) + '</span>' +
+        '<span class="dplay">' + (rec ? "Play again &rarr;" : "Start &rarr;") + '</span>' +
+      '</button>';
+    }).join("");
+    el.innerHTML = '<div class="vhead"><h2>Order Up</h2><p><b>' + DECKS.length + ' format decks</b> from the notes &mdash; memo header, business letter, news release, proposal, résumé, recommendation report, writing process, ethics steps and more. <b>' + decksDoneCount() + ' / ' + DECKS.length + '</b> cleared. Tap the steps in the right order; a wrong tap only costs a miss.</p></div><div class="decks">' + cards + '</div>';
+  }
+  function startOrder(id) {
+    var d = null;
+    DECKS.forEach(function (x) { if (x.id === id) d = x; });
+    if (!d) return;
+    stopOrderTimer();
+    O = {
+      deckId: id, deck: d, placed: [],
+      pool: shuffle(d.steps.map(function (s, i) { return { i: i, b: s.b, p: s.p }; })),
+      misses: 0, start: Date.now(), xp: 0, done: false, flash: -1, elapsed: 0
+    };
+    startOrderTimer();
+    renderOrderPlay();
+  }
+  function finishOrder() {
+    if (!O || O.done) return;
+    O.done = true;
+    O.elapsed = Math.max(1, Date.now() - O.start);
+    stopOrderTimer();
+    var n = O.deck.steps.length;
+    O.xp = n * 2 + 10 + (O.misses === 0 ? 5 : 0);
+    P.order.plays++;
+    var rec = P.order.done[O.deckId];
+    if (!rec) {
+      P.order.done[O.deckId] = { best: O.elapsed, perfect: O.misses === 0 };
+    } else {
+      if (O.elapsed < rec.best) rec.best = O.elapsed;
+      if (O.misses === 0) rec.perfect = true;
+    }
+    save();
+    awardXP(O.xp);
+  }
+  function orderPick(i) {
+    if (!O || O.done || O.flash >= 0) return;
+    if (i === O.placed.length) {
+      O.placed.push(i);
+      O.pool = O.pool.filter(function (s) { return s.i !== i; });
+      if (O.placed.length >= O.deck.steps.length) { finishOrder(); renderOrderPlay(); return; }
+      renderOrderPlay();
+    } else {
+      O.misses++;
+      O.flash = i;
+      var snap = O;
+      renderOrderPlay();
+      setTimeout(function () {
+        if (O === snap && O.flash === i) { O.flash = -1; renderOrderPlay(); }
+      }, 460);
+    }
+  }
+  function renderOrderPlay() {
+    var el = $("#orderArena");
+    if (!el || !O) return;
+    var d = O.deck, n = d.steps.length;
+    if (O.done) {
+      var perfect = O.misses === 0;
+      var rec = P.order.done[d.id];
+      var stepsHtml = d.steps.map(function (s, i) {
+        return '<li><i>' + (i + 1) + '</i><div><b>' + esc(s.b) + '</b><span>' + esc(s.p) + '</span></div></li>';
+      }).join("");
+      el.innerHTML = '<div class="endcard ' + (perfect ? "win" : "") + '">' +
+        '<div class="endbadge">' + (perfect ? "PERFECT ORDER" : "DECK CLEARED") + '</div>' +
+        '<h3>' + esc(d.title) + '</h3>' +
+        '<p class="endsub">U' + d.u + ' &middot; ' + esc(unitName(d.u)) + ' &middot; ' + n + ' steps in order. Best time: ' + fmtTime(rec ? rec.best : O.elapsed) + '.</p>' +
+        '<div class="stat4">' +
+          '<div class="sbox ok"><b>+' + O.xp + ' XP</b><span>earned</span></div>' +
+          '<div class="sbox"><b>' + fmtTime(O.elapsed) + '</b><span>time</span></div>' +
+          '<div class="sbox"><b>' + n + '/' + n + '</b><span>steps placed</span></div>' +
+          '<div class="sbox"><b>' + O.misses + '</b><span>misses</span></div>' +
+        '</div>' +
+        '<ol class="endsteps">' + stepsHtml + '</ol>' +
+        '<div class="whybox"><b>Why this counts</b><p>' + esc(d.why) + '</p></div>' +
+        '<div class="endacts" style="margin-top:12px"><button class="go" type="button" data-act="o-again">Play again</button><button class="ghost" type="button" data-act="o-back">All decks</button><a class="ghost" href="#home">Home</a></div>' +
+      '</div>';
+      return;
+    }
+    var placedHtml = O.placed.map(function (idx, k) {
+      var s = d.steps[idx];
+      return '<li class="tlstep"><span class="tlno">' + (k + 1) + '</span><div><b>' + esc(s.b) + '</b><p>' + esc(s.p) + '</p></div></li>';
+    }).join("");
+    var nextHtml = O.placed.length < n
+      ? '<li class="tlstep next"><span class="tlno">' + (O.placed.length + 1) + '</span><div><b>Next step&hellip;</b></div></li>'
+      : "";
+    var poolHtml = O.pool.map(function (s) {
+      return '<button class="pstep' + (O.flash === s.i ? " wrong" : "") + '" type="button" data-act="o-step" data-val="' + s.i + '"><span class="pdot"></span><span>' + esc(s.b) + '</span></button>';
+    }).join("");
+    el.innerHTML = '<div class="seqhead">' +
+        '<button class="ghost tiny" type="button" data-act="o-back">&larr; All decks</button>' +
+        '<span class="shtitle">' + esc(d.title) + '<span>U' + d.u + ' &middot; ' + esc(unitName(d.u)) + ' &middot; ' + n + ' steps</span></span>' +
+        '<span class="pill2">Time <b id="orderTime">' + fmtTime(Date.now() - O.start) + '</b></span>' +
+        '<span class="pill2">Placed <b>' + O.placed.length + ' / ' + n + '</b></span>' +
+      '</div>' +
+      (O.flash >= 0
+        ? '<p class="seqhint">Not the next step &mdash; check the order.</p>'
+        : '<p class="matchhint"><b>Tap the next step</b> from the list below. The order is the mark scheme.</p>') +
+      '<div class="qcard">' +
+        '<ol class="timeline">' + placedHtml + nextHtml + '</ol>' +
+        '<p class="poolh">Remaining steps &middot; tap the next one</p>' +
+        '<div class="pool">' + poolHtml + '</div>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     SHAPE BUILDER (answer moves, 10-mark and 5-mark)
+     ========================================================= */
+  function shapePool(mode) {
+    if (mode === "10") return SHAPE_BY_MARKS[10];
+    if (mode === "5") return SHAPE_BY_MARKS[5];
+    return SHAPE;
+  }
+  function startShape(mode) {
+    mode = String(mode);
+    if (!shapePool(mode).length) mode = "10";
+    shapeMode = mode;
+    var pool = shapePool(mode);
+    var len = Math.min(3, pool.length);
+    L = {
+      mode: mode, roundLen: len, idx: 0, qs: shuffle(pool).slice(0, len), phase: "ask",
+      opts: [], need: 0, curHits: 0, curWrong: 0, curClean: false, curXp: 0,
+      xp: 0, hits: 0, totalMoves: 0, clean: 0
+    };
+    loadShapeQuestion();
+    renderShapeArena();
+  }
+  function loadShapeQuestion() {
+    var q = L.qs[L.idx];
+    var all = q.skel.map(function (t, i) { return { t: t, ok: true, pos: i + 1, pick: false }; })
+      .concat(q.wrong.map(function (t) { return { t: t, ok: false, pos: 0, pick: false }; }));
+    L.opts = shuffle(all);
+    L.need = q.skel.length;
+    L.phase = "ask";
+    L.curHits = 0; L.curWrong = 0; L.curClean = false; L.curXp = 0;
+  }
+  function shapeSelected() {
+    var n = 0;
+    if (L) L.opts.forEach(function (o) { if (o.pick) n++; });
+    return n;
+  }
+  function shapeToggle(i) {
+    if (!L || L.phase !== "ask") return;
+    var o = L.opts[i];
+    if (!o) return;
+    o.pick = !o.pick;
+    renderShapeArena();
+  }
+  function shapeSubmit() {
+    if (!L || L.phase !== "ask") return;
+    var need = L.need, sel = shapeSelected();
+    if (sel !== need) return;
+    var hits = 0, wrong = 0;
+    L.opts.forEach(function (o) {
+      if (!o.pick) return;
+      if (o.ok) hits++; else wrong++;
+    });
+    var clean = hits === need && wrong === 0;
+    var xp = hits * 4 + (clean ? 10 : 0);
+    L.curHits = hits; L.curWrong = wrong; L.curClean = clean; L.curXp = xp;
+    L.phase = "fb";
+    L.xp += xp; L.hits += hits; L.totalMoves += need;
+    if (clean) L.clean++;
+    P.shape.questions = (P.shape.questions || 0) + 1;
+    P.shape.moves = (P.shape.moves || 0) + hits;
+    P.shape.total = (P.shape.total || 0) + need;
+    if (clean) P.shape.perfect = (P.shape.perfect || 0) + 1;
+    if (L.idx === 0) P.shape.rounds = (P.shape.rounds || 0) + 1;
+    save();
+    if (xp > 0) awardXP(xp);
+    renderShapeArena();
+  }
+  function shapeNext() {
+    if (!L || L.phase !== "fb") return;
+    if (L.idx + 1 >= L.roundLen) {
+      L.phase = "end";
+      if (L.clean > (P.shape.best || 0)) { P.shape.best = L.clean; save(); }
+      renderShapeArena();
+      return;
+    }
+    L.idx++;
+    loadShapeQuestion();
+    renderShapeArena();
+  }
+  function shapeFiltersHtml() {
+    var n10 = SHAPE_BY_MARKS[10].length, n5 = SHAPE_BY_MARKS[5].length, na = SHAPE.length;
+    function chip(mode, label, n) {
+      return '<button class="chip" type="button" data-act="s-filter" data-val="' + mode + '" aria-pressed="' + (shapeMode === mode) + '">' + label + ' <small>' + n + '</small></button>';
+    }
+    return '<div class="chips" role="group" aria-label="Shape question filter">' +
+      chip("all", "All answers", na) + chip("10", "10 marks", n10) + chip("5", "5 marks", n5) +
+    '</div>';
+  }
+  function shapeQInnerHtml() {
+    var q = L.qs[L.idx];
+    if (!q) return "";
+    var fb = L.phase === "fb";
+    var opts = L.opts.map(function (o, i) {
+      var cls = "opt", key = String(i + 1);
+      if (fb) {
+        if (o.ok) { cls += " right"; key = String(o.pos); }
+        else if (o.pick) { cls += " wrong"; key = "\u2715"; }
+        else { cls += " off"; key = "\u00b7"; }
+      } else if (o.pick) cls += " sel";
+      return '<button class="' + cls + '" type="button" data-act="s-opt" data-val="' + i + '"' +
+        (fb ? " disabled" : ' aria-pressed="' + (o.pick ? "true" : "false") + '"') + '>' +
+        '<span class="key">' + key + '</span><span>' + esc(o.t) + '</span></button>';
+    }).join("");
+    var yr = yearOf(q.y);
+    var html = '<div class="qtop">' +
+        '<span class="utag">U' + q.u + ' &middot; ' + esc(unitName(q.u)) + '</span>' +
+        '<span class="lmeta" style="margin:0">' +
+          '<span class="lmark' + (q.marks === 5 ? " m5" : "") + '">' + q.marks + ' marks</span>' +
+          (yr ? '<span class="qyear">' + esc(yr) + '</span>' : "") +
+          '<span class="qcount">Question ' + (L.idx + 1) + ' / ' + L.roundLen + '</span>' +
+        '</span>' +
+      '</div>' +
+      '<p class="qtext">' + esc(q.q) + '</p>';
+    if (!fb) {
+      html += '<p class="lhint" style="margin:-4px 0 10px">Pick all <b>' + L.need + '</b> mark-scheme moves for this answer. The other <b>' + (8 - L.need) + '</b> are real moves from other questions &mdash; traps for this one.</p>';
+    }
+    html += '<div class="opts">' + opts + '</div>';
+    if (!fb) {
+      var sel = shapeSelected();
+      html += '<div class="lbar"><span class="lcount' + (sel === L.need ? " full" : "") + '">Selected <b>' + sel + '</b> / ' + L.need + '</span>' +
+        '<button class="go" type="button" data-act="s-submit"' + (sel === L.need ? "" : " disabled") + '>Check my moves</button></div>';
+    } else {
+      html += shapeFbHtml(q);
+    }
+    return html;
+  }
+  function shapeFbHtml(q) {
+    var clean = L.curClean;
+    var head = clean
+      ? '<b>Clean shape &mdash; all ' + L.need + ' moves, no traps.</b>'
+      : '<b>' + L.curHits + ' of ' + L.need + ' moves' + (L.curWrong ? " &middot; " + L.curWrong + " trap" + (L.curWrong > 1 ? "s" : "") + " picked" : "") + '</b>';
+    var shape = '<ol class="shapeol">' + q.skel.map(function (t, i) {
+      var hit = false;
+      L.opts.forEach(function (o) { if (o.ok && o.pos === i + 1) hit = o.pick; });
+      return '<li class="' + (hit ? "hit" : "missed") + '"><i>' + (i + 1) + '</i><span>' + esc(t) +
+        '<em>' + (hit ? "hit" : "missed") + '</em></span></li>';
+    }).join("") + '</ol>';
+    var last = L.idx + 1 >= L.roundLen;
+    return '<div class="fb ' + (clean ? "ok" : "bad") + '">' +
+      '<p class="fbhead">' + head + '<span class="fbxp">+' + L.curXp + ' XP</span></p>' +
+      '<p class="why" style="margin:4px 0 0"><b>Shape in order:</b></p>' + shape +
+      '<p class="lhow"><b>How to score it:</b> ' + esc(q.how) + '</p>' +
+      (q.logic ? '<p class="llogic"><b>What it tests:</b> ' + esc(q.logic) + '</p>' : "") +
+      '<details class="lmodel"><summary><span>Full model answer &middot; ' + q.marks + ' marks</span></summary><pre>' + esc(q.ans) + '</pre></details>' +
+      '<div class="fbfoot"><span>' +
+        '<span class="srcchip" title="' + esc(q.y) + '">bank ref &middot; ' + esc(q.id) + (yearOf(q.y) ? " &middot; " + esc(yearOf(q.y)) : "") + '</span>' +
+      '</span><button class="go" type="button" data-act="s-next">' +
+        (last ? "Finish round &rarr;" : "Next question &rarr;") + '</button></div>' +
+    '</div>';
+  }
+  function shapeEndHtml() {
+    var pct = L.totalMoves ? Math.round(100 * L.hits / L.totalMoves) : 0;
+    var sweep = L.clean === L.roundLen;
+    var badge = sweep ? "CLEAN SWEEP" : pct >= 70 ? "STRONG SHAPE" : "KEEP BUILDING";
+    var cls = sweep ? "win" : (pct < 50 ? "lose" : "");
+    var title = sweep
+      ? (L.roundLen === 1 ? "Clean shape." : "Every shape clean.")
+      : L.hits + " of " + L.totalMoves + " moves found";
+    var modeLabel = L.mode === "10" ? "10-mark answers" : L.mode === "5" ? "5-mark answers" : "mixed answers";
+    return '<div class="endcard ' + cls + '">' +
+      '<div class="endbadge">' + badge + '</div>' +
+      '<h3>' + title + '</h3>' +
+      '<p class="endsub">' + L.roundLen + ' question' + (L.roundLen === 1 ? "" : "s") + ' &middot; ' + modeLabel + ' &middot; you checked the real moves against the mark scheme.</p>' +
+      '<div class="stat4">' +
+        '<div class="sbox ok"><b>+' + L.xp + ' XP</b><span>earned</span></div>' +
+        '<div class="sbox"><b>' + L.hits + '/' + L.totalMoves + '</b><span>moves hit</span></div>' +
+        '<div class="sbox"><b>' + L.clean + '/' + L.roundLen + '</b><span>clean shapes</span></div>' +
+        '<div class="sbox"><b>' + pct + '%</b><span>accuracy</span></div>' +
+      '</div>' +
+      '<p class="earned">Each real move pays 4 XP and a clean shape adds +10. Your best round: <b>' + (P.shape.best || 0) + '</b> clean shape' + ((P.shape.best || 0) === 1 ? "" : "s") + '. Now write one of them out from memory on paper &mdash; the skeleton is the mark split.</p>' +
+      '<div class="endacts" style="margin-top:12px">' +
+        '<button class="go" type="button" data-act="s-again">Play another round</button>' +
+        '<a class="ghost" href="#boss">Paper Boss</a>' +
+        '<a class="ghost" href="#home">Home</a>' +
+      '</div>' +
+    '</div>';
+  }
+  function shapeArenaHtml() {
+    var body = L.phase === "end" ? shapeEndHtml() : '<div class="qcard">' + shapeQInnerHtml() + '</div>';
+    return shapeFiltersHtml() + body;
+  }
+  function renderShapeArena() {
+    var el = $("#shapeArena");
+    if (!el || !L) return;
+    el.innerHTML = shapeArenaHtml();
+  }
+  function viewShape() {
+    var minSkel = Math.min.apply(null, SHAPE.map(function (q) { return q.skel.length; }));
+    var maxSkel = Math.max.apply(null, SHAPE.map(function (q) { return q.skel.length; }));
+    stage.innerHTML = '<div class="vhead"><h2>Shape Builder</h2><p>Every <b>' + SHAPE.length + ' model answer</b> in the bank: <b>' + SHAPE_BY_MARKS[10].length + ' ten-mark</b> and <b>' + SHAPE_BY_MARKS[5].length + ' five-mark</b>. Each question shows 8 statements &mdash; pick the <b>' + minSkel + '&ndash;' + maxSkel + ' mark-scheme moves</b> that belong, then read the shape in order and the <b>full model answer</b>. The other statements are real moves from other questions, so read the question first. Keys <b>1&ndash;8</b> toggle, <b>Enter</b> checks.</p></div><div id="shapeArena"></div>';
+    if (!L) startShape(shapeMode); else renderShapeArena();
+  }
+
+  /* =========================================================
+     routing + events
+     ========================================================= */
+  var VIEWS = ["home", "boss", "match", "order", "shape"];
+  function go(view) {
+    var cur = (location.hash || "").replace(/^#/, "");
+    if (cur === view) render(view);
+    else location.hash = view;
+  }
+  function render(view) {
+    if (VIEWS.indexOf(view) < 0) view = "home";
+    currentView = view;
+    if (view !== "order" && O && O.done) { O = null; stopOrderTimer(); }
+    if (view !== "match" && M && M.done) { M = null; stopMatchTimer(); }
+    $$("#nav .tab").forEach(function (a) {
+      if (a.getAttribute("href") === "#" + view) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    if (view === "home") viewHome();
+    else if (view === "boss") viewBoss();
+    else if (view === "match") viewMatch();
+    else if (view === "order") viewOrder();
+    else if (view === "shape") viewShape();
+    syncXP();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function route() {
+    var raw = (location.hash || "").replace(/^#/, "");
+    var v = raw.split("/")[0];
+    if (VIEWS.indexOf(v) < 0) v = "home";
+    render(v);
+  }
+  window.addEventListener("hashchange", route);
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    var val = b.getAttribute("data-val");
+    switch (act) {
+      case "b-filter":
+        startBoss(val === "all" ? "all" : parseInt(val, 10));
+        break;
+      case "b-opt":
+        bossAnswer(parseInt(val, 10));
+        break;
+      case "b-next":
+        bossNext();
+        break;
+      case "b-again":
+        startBoss(bossUnit);
+        break;
+      case "m-term":
+        pickMatch("t", parseInt(val, 10));
+        break;
+      case "m-def":
+        pickMatch("d", parseInt(val, 10));
+        break;
+      case "m-new":
+        startMatch();
+        break;
+      case "o-deck":
+        startOrder(val);
+        break;
+      case "o-step":
+        orderPick(parseInt(val, 10));
+        break;
+      case "o-back":
+        O = null; stopOrderTimer();
+        renderDeckList();
+        break;
+      case "o-again":
+        if (O) startOrder(O.deckId);
+        break;
+      case "s-filter":
+        startShape(val);
+        break;
+      case "s-opt":
+        shapeToggle(parseInt(val, 10));
+        break;
+      case "s-submit":
+        shapeSubmit();
+        break;
+      case "s-next":
+        shapeNext();
+        break;
+      case "s-again":
+        startShape(L ? L.mode : shapeMode);
+        break;
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = e.target && e.target.tagName ? e.target.tagName : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.target && e.target.closest && e.target.closest("summary")) return;
+
+    if (currentView === "shape" && L) {
+      if (L.phase === "ask") {
+        var k = String(e.key || ""), idx = "12345678".indexOf(k);
+        if (idx >= 0 && k.length === 1 && idx < L.opts.length) {
+          e.preventDefault();
+          shapeToggle(idx);
+        } else if (e.key === "Enter" && tag !== "BUTTON" && tag !== "A") {
+          if (shapeSelected() === L.need) { e.preventDefault(); shapeSubmit(); }
+        }
+      } else if (L.phase === "fb" && e.key === "Enter" && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault(); shapeNext();
+      } else if (L.phase === "end" && e.key === "Enter" && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault(); startShape(L.mode);
+      }
+      return;
+    }
+    if (currentView === "boss" && B) {
+      if (B.phase === "ask") {
+        var kb = String(e.key || ""), bi = "1234".indexOf(kb);
+        if (bi >= 0 && kb.length === 1) {
+          e.preventDefault();
+          bossAnswer(bi);
+        }
+      } else if (B.phase === "fb" && e.key === "Enter" && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault(); bossNext();
+      } else if (B.phase === "end" && e.key === "Enter" && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault(); startBoss(bossUnit);
+      }
+    }
+  });
+
+  /* ---------------------------------------------------------
+     header / footer controls
+     --------------------------------------------------------- */
+  document.getElementById("theme").addEventListener("click", function () {
+    var n = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", n);
+    try { localStorage.setItem("csit6.theme", n); } catch (e) {}
+  });
+
+  var resetTimer = null;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = this;
+    if (!b.dataset.armed) {
+      b.dataset.armed = "1";
+      b.textContent = "Tap again to erase progress";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        delete b.dataset.armed;
+        b.textContent = "Reset progress";
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    delete b.dataset.armed;
+    b.textContent = "Reset progress";
+    var was = currentView;
+    P = defaults();
+    save();
+    B = null; M = null; O = null; L = null;
+    bossUnit = "all"; shapeMode = "10";
+    stopMatchTimer(); stopOrderTimer();
+    render(was === "match" || was === "order" || was === "boss" || was === "shape" ? was : "home");
+    if (was === "match" || was === "order" || was === "boss" || was === "shape") render(was);
+    syncXP();
+    toast("Progress reset");
+  });
+
+  /* ---------------------------------------------------------
+     boot
+     --------------------------------------------------------- */
+  var cb = $('[data-count="boss"]'); if (cb) cb.textContent = BOSS.length + " Q";
+  var cm = $('[data-count="match"]'); if (cm) cm.textContent = TERMS.length + " terms";
+  var co = $('[data-count="order"]'); if (co) co.textContent = DECKS.length + " decks";
+  var cs = $('[data-count="shape"]'); if (cs) cs.textContent = SHAPE.length + " shapes";
+  syncXP();
+  route();
+})();
+</script>
+</body>
+</html>
