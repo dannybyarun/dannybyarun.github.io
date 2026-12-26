@@ -4,7 +4,7 @@
    deploy on the next visit. VERSION is rewritten by tools/deploy-site.mjs, so
    each deploy retires the previous cache. */
 
-const VERSION = "202612221903";
+const VERSION = "202612261751";
 const CACHE = "csit6-" + VERSION;
 
 const SHELL = [
@@ -26,6 +26,7 @@ const SHELL = [
   "./ncc-cram.html",
   "./ncc-visual.html",
   "./ncc-deep.html",
+  "./ecom-revision.html",
   "./dedicated/",
   "./dedicated/index.html",
   "./dedicated/quizdata.js",

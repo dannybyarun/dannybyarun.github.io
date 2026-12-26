@@ -1,0 +1,653 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<title>E-Commerce Revision + Game</title>
+<style>
+  html{color-scheme:light only}
+  html,body{background:#f6f7fb !important;color:#1b1f33 !important}
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --panel2:#eef1f8; --text:#1b1f33;
+    --muted:#5b6485; --accent:#3b5bdb; --good:#0f9d6b; --bad:#d6334a;
+    --warn:#b7791f; --border:#d8ddee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.55;
+  }
+  header{
+    position:sticky; top:0; z-index:10; background:rgba(246,247,251,.95);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--border);
+    padding:12px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  }
+  header h1{font-size:16px; margin:0; flex:1; min-width:180px}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap}
+  .tab{
+    background:var(--panel); color:var(--muted); border:1px solid var(--border);
+    padding:7px 14px; border-radius:999px; cursor:pointer; font-size:13px;
+  }
+  .tab.active{background:var(--accent); color:#fff; border-color:var(--accent)}
+  main{max-width:900px; margin:0 auto; padding:18px 16px 80px}
+  section{display:none}
+  section.active{display:block}
+  h2{font-size:20px; margin:26px 0 8px; color:var(--text)}
+  h3{font-size:15px; margin:18px 0 6px; color:var(--accent)}
+  p{margin:6px 0}
+  ul{margin:6px 0 10px; padding-left:20px}
+  li{margin:3px 0}
+  .card{
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px; margin:12px 0;
+  }
+  .tag{
+    display:inline-block; font-size:11px; letter-spacing:.5px; text-transform:uppercase;
+    color:var(--warn); border:1px solid rgba(255,200,87,.35); border-radius:999px;
+    padding:2px 8px; margin-bottom:6px;
+  }
+  .muted{color:var(--muted)}
+  .kv{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  @media(max-width:640px){.kv{grid-template-columns:1fr}}
+  .kv div{background:var(--panel2); border-radius:8px; padding:8px 10px; font-size:14px}
+  .kv b{color:var(--accent)}
+
+  /* Quiz */
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+  .score{font-size:14px; color:var(--muted)}
+  .score b{color:var(--text)}
+  .bar{height:8px; background:var(--panel2); border-radius:999px; overflow:hidden; margin:10px 0 16px}
+  .bar > i{display:block; height:100%; width:0; background:var(--accent); transition:width .25s}
+  .q{font-size:17px; font-weight:600; margin:6px 0 14px}
+  .opt{
+    display:block; width:100%; text-align:left; background:var(--panel2);
+    color:var(--text); border:1px solid var(--border); border-radius:10px;
+    padding:12px 14px; margin:8px 0; cursor:pointer; font-size:15px;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(61,220,151,.15); border-color:var(--good)}
+  .opt.wrong{background:rgba(255,93,115,.15); border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .feedback{margin-top:12px; font-size:14px; padding:10px 12px; border-radius:8px; display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:rgba(61,220,151,.12); border:1px solid rgba(61,220,151,.4)}
+  .feedback.no{background:rgba(255,93,115,.12); border:1px solid rgba(255,93,115,.4)}
+  .btn{
+    background:var(--accent); color:#fff; border:none; border-radius:10px;
+    padding:10px 18px; font-size:14px; cursor:pointer; font-weight:600;
+  }
+  .btn.ghost{background:var(--panel2); border:1px solid var(--border); color:var(--text)}
+  .btn:disabled{opacity:.45; cursor:default}
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+
+  /* Flashcards */
+  .flash-wrap{perspective:1200px; margin:16px 0}
+  .flash{
+    position:relative; width:100%; min-height:220px; cursor:pointer;
+    transform-style:preserve-3d; transition:transform .45s;
+  }
+  .flash.flipped{transform:rotateY(180deg)}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:24px; font-size:18px; font-weight:600;
+  }
+  .face.back{transform:rotateY(180deg); font-size:15px; font-weight:400; color:var(--muted); line-height:1.6}
+  .flash-meta{display:flex; justify-content:space-between; color:var(--muted); font-size:13px}
+
+  /* Match game */
+  .match-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+  .match-col{display:flex; flex-direction:column; gap:8px}
+  .m-item{
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:10px 12px; cursor:pointer; font-size:14px; text-align:left; color:var(--text);
+  }
+  .m-item.sel{border-color:var(--accent); background:rgba(108,140,255,.15)}
+  .m-item.done{opacity:.35; pointer-events:none; border-color:var(--good)}
+  .m-item.err{border-color:var(--bad); animation:shake .25s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px;
+    padding:10px 16px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>ðŸ“š E-Commerce â€” CSIT 6th Sem</h1>
+  <div class="tabs">
+    <button class="tab active" data-tab="notes">Notes</button>
+    <button class="tab" data-tab="quiz">Quiz Game</button>
+    <button class="tab" data-tab="flash">Flashcards</button>
+    <button class="tab" data-tab="match">Match Game</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= NOTES ================= -->
+  <section id="notes" class="active">
+    <div class="card">
+      <span class="tag">1 Â· Introduction</span>
+      <h2>Introduction to E-Commerce</h2>
+      <p><b>Definition:</b> E-commerce is the buying and selling of goods, services, and information over electronic networks (mainly the internet).</p>
+      <h3>Key features</h3>
+      <ul>
+        <li>Paperless transactions, 24/7 availability, global reach, low cost, faster transactions.</li>
+        <li>Uses EDI (Electronic Data Interchange), EFT (Electronic Funds Transfer), and online marketing.</li>
+      </ul>
+      <h3>Advantages</h3>
+      <ul>
+        <li>Wider market, lower operational cost, convenience, faster delivery of digital goods, better customer service, no geographical limits.</li>
+      </ul>
+      <h3>Disadvantages</h3>
+      <ul>
+        <li>Security/privacy risks, no physical inspection, dependence on internet, fraud, legal/jurisdiction issues, digital divide.</li>
+      </ul>
+      <h3>E-commerce vs Traditional commerce</h3>
+      <div class="kv">
+        <div><b>Traditional:</b> physical store, limited hours, face-to-face, cash/cheque, local reach, high overhead.</div>
+        <div><b>E-commerce:</b> virtual store, 24/7, online interaction, electronic payment, global reach, low overhead.</div>
+      </div>
+      <h3>E-commerce framework (5 layers)</h3>
+      <ul>
+        <li>1. Network infrastructure (internet, telecom)</li>
+        <li>2. Multimedia content &amp; publishing (HTML, web)</li>
+        <li>3. Messaging &amp; information distribution (email, EDI)</li>
+        <li>4. General business services (security, payment, directories)</li>
+        <li>5. Public policy &amp; technical standards (laws, protocols)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag">2 Â· Types</span>
+      <h2>Types of E-Commerce</h2>
+      <ul>
+        <li><b>B2B</b> (Business to Business): companies trade with companies. Example: Alibaba, wholesale suppliers.</li>
+        <li><b>B2C</b> (Business to Consumer): business sells directly to consumers. Example: Amazon, Daraz.</li>
+        <li><b>C2C</b> (Consumer to Consumer): consumers sell to consumers via a platform. Example: eBay, Hamrobazar.</li>
+        <li><b>B2G</b> (Business to Government): businesses supply goods/services to government.</li>
+        <li><b>G2C</b> (Government to Citizen): government services to citizens (tax filing, e-services).</li>
+        <li><b>C2B</b> (Consumer to Business): individuals offer services/products to companies (freelancing).</li>
+        <li><b>M-commerce</b>: transactions via mobile devices (mobile banking, wallets, apps).</li>
+        <li>Related models: e-government, e-learning, e-health.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag">3 Â· Business Models</span>
+      <h2>E-Commerce Business Models</h2>
+      <ul>
+        <li><b>E-shop / e-store:</b> online retail store.</li>
+        <li><b>E-marketplace:</b> platform where many sellers meet buyers.</li>
+        <li><b>E-procurement:</b> electronic purchasing by organizations.</li>
+        <li><b>E-auction:</b> bidding online.</li>
+        <li><b>Portal:</b> gateway to information/services.</li>
+        <li><b>Infomediary:</b> collects and sells information.</li>
+        <li><b>Brokerage:</b> brings buyers and sellers together for a fee.</li>
+        <li><b>Subscription model:</b> recurring fee for access.</li>
+        <li><b>Advertising model:</b> free content, revenue from ads.</li>
+        <li><b>Affiliate model:</b> commission for referring customers.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag">4 Â· Payments</span>
+      <h2>Electronic Payment Systems</h2>
+      <ul>
+        <li><b>E-cash:</b> digital money issued by a bank, stored electronically, used for small payments.</li>
+        <li><b>E-cheque:</b> electronic version of a paper cheque, digitally signed.</li>
+        <li><b>Credit/Debit cards:</b> credit = pay later; debit = direct from bank account.</li>
+        <li><b>Smart cards:</b> cards with embedded chip storing value/data.</li>
+        <li><b>E-wallets:</b> store card/bank details for quick payments (eSewa, Khalti, PayPal).</li>
+        <li><b>Micropayments:</b> very small online payments.</li>
+        <li><b>EFT:</b> money transfer between bank accounts electronically.</li>
+        <li><b>Payment gateway:</b> service that authorizes and processes online payments between merchant and bank.</li>
+      </ul>
+      <h3>Online payment steps</h3>
+      <ul>
+        <li>1. Customer selects product and proceeds to checkout.</li>
+        <li>2. Merchant sends payment request to payment gateway.</li>
+        <li>3. Gateway connects to customer's bank/card network.</li>
+        <li>4. Bank verifies and authorizes (or declines).</li>
+        <li>5. Gateway confirms to merchant.</li>
+        <li>6. Merchant confirms order; funds are settled to merchant account.</li>
+      </ul>
+      <h3>SET (Secure Electronic Transaction)</h3>
+      <p>Protocol designed for secure credit card transactions using digital certificates, dual signatures, and encryption. Separates order info from payment info. More secure than plain SSL for card payments but complex and rarely used today.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">5 Â· Security</span>
+      <h2>E-Commerce Security</h2>
+      <h3>Security goals</h3>
+      <p>Confidentiality, integrity, authentication, non-repudiation, availability.</p>
+      <h3>Common threats</h3>
+      <p>Phishing, spoofing, sniffing, man-in-the-middle, DoS/DDoS, malware (virus, worm, Trojan), keyloggers, identity theft, credit card fraud, SQL injection, session hijacking.</p>
+      <h3>Encryption</h3>
+      <ul>
+        <li><b>Symmetric:</b> same key for encrypt/decrypt. Fast. Examples: DES, 3DES, AES.</li>
+        <li><b>Asymmetric:</b> public key encrypts, private key decrypts. Slower. Example: RSA.</li>
+        <li><b>Hybrid:</b> asymmetric to exchange a symmetric session key, then symmetric for data (used in SSL/TLS).</li>
+      </ul>
+      <h3>Digital signature &amp; certificate</h3>
+      <ul>
+        <li><b>Digital signature:</b> hash of message encrypted with sender's private key. Ensures integrity, authentication, non-repudiation.</li>
+        <li><b>Digital certificate:</b> electronic document issued by a Certificate Authority (CA) binding a public key to an identity. Uses X.509 standard.</li>
+        <li><b>PKI:</b> CAs, registration authorities, certificates, and policies that manage keys.</li>
+      </ul>
+      <h3>SSL/TLS handshake (simplified)</h3>
+      <ul>
+        <li>1. Client sends "ClientHello" (supported versions, ciphers, random).</li>
+        <li>2. Server replies "ServerHello" + certificate + random.</li>
+        <li>3. Client verifies certificate, generates pre-master secret, encrypts with server's public key, sends it.</li>
+        <li>4. Both derive session keys.</li>
+        <li>5. Finished messages exchanged; secure encrypted channel begins.</li>
+      </ul>
+      <h3>Other defenses</h3>
+      <p>Firewall, IDS/IPS, VPN, antivirus, strong passwords, OTP/2FA, biometrics, access control, regular audits.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">6 Â· EDI</span>
+      <h2>EDI (Electronic Data Interchange)</h2>
+      <p><b>Definition:</b> Computer-to-computer exchange of business documents (orders, invoices, shipping notices) in a standardized electronic format between organizations.</p>
+      <h3>Components</h3>
+      <ul>
+        <li>EDI standards (ANSI X12, EDIFACT)</li>
+        <li>EDI translator (converts business documents to/from EDI format)</li>
+        <li>Communication network (VAN, internet)</li>
+        <li>Application software (ERP/accounting)</li>
+      </ul>
+      <h3>Benefits</h3>
+      <p>Faster processing, reduced errors, lower cost, better inventory/supply chain, paperless.</p>
+      <h3>Limitations</h3>
+      <p>High setup cost, standardization issues, training needs, security concerns, not suitable for small businesses.</p>
+      <p><b>EDI vs E-commerce:</b> EDI is a subset/older form of B2B electronic exchange using structured standards; e-commerce is broader (web, payments, marketing, etc.).</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">7 Â· Marketing</span>
+      <h2>E-Marketing &amp; Digital Marketing</h2>
+      <ul>
+        <li><b>SEO:</b> improving organic search ranking.</li>
+        <li><b>SEM:</b> paid search ads.</li>
+        <li><b>Social media marketing:</b> promotion via social platforms.</li>
+        <li><b>Email marketing:</b> newsletters, offers.</li>
+        <li><b>Affiliate marketing:</b> pay commission for referrals.</li>
+        <li><b>Viral marketing:</b> content shared organically.</li>
+        <li><b>Content marketing:</b> blogs, videos, infographics.</li>
+        <li><b>Web analytics:</b> tracking traffic and conversions (Google Analytics).</li>
+        <li><b>Online advertising:</b> banners, PPC, display ads, retargeting.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag">8 Â· SCM / CRM</span>
+      <h2>SCM, CRM &amp; E-Procurement</h2>
+      <ul>
+        <li><b>SCM:</b> managing flow of goods, information, and money from supplier to customer.</li>
+        <li><b>CRM:</b> managing customer interactions, sales, and service.</li>
+        <li><b>ERP:</b> integrated software for business functions.</li>
+        <li><b>E-procurement:</b> online purchasing by organizations (catalog, RFQ, auction).</li>
+        <li><b>Logistics:</b> warehousing, transportation, delivery, returns.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag">9 Â· Legal &amp; Ethics</span>
+      <h2>Legal &amp; Ethical Issues</h2>
+      <ul>
+        <li><b>Cyber law:</b> legal rules for electronic transactions, cybercrime, digital signatures. In Nepal: Electronic Transactions Act, 2063 (2008).</li>
+        <li><b>Privacy:</b> protection of personal data; consent, data minimization.</li>
+        <li><b>Consumer protection:</b> right to information, return/refund, dispute resolution.</li>
+        <li><b>Intellectual property:</b> copyright, trademark, patents, software piracy.</li>
+        <li><b>Taxation:</b> VAT, sales tax, cross-border tax issues.</li>
+        <li><b>Jurisdiction:</b> which country's law applies in cross-border transactions.</li>
+        <li><b>Digital signatures:</b> legal validity of electronic records and signatures.</li>
+        <li><b>Cybercrime:</b> hacking, fraud, identity theft, phishing, cyberstalking, child pornography.</li>
+        <li><b>Ethics:</b> honesty, transparency, respect for privacy, no deceptive marketing.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag">10 Â· Nepal</span>
+      <h2>E-Commerce in Nepal / Developing Countries</h2>
+      <h3>Opportunities</h3>
+      <p>Growing internet/mobile penetration, digital wallets (eSewa, Khalti, IME Pay), online marketplaces (Daraz, Hamrobazar), digital payments, e-government services.</p>
+      <h3>Challenges</h3>
+      <p>Poor infrastructure, low digital literacy, trust/security concerns, limited payment integration, logistics/delivery issues, weak legal enforcement, digital divide.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">Exam tips</span>
+      <h2>Quick Exam Tips</h2>
+      <ul>
+        <li>Always start with a definition, then 4â€“6 bullet points, then an example/diagram.</li>
+        <li>Draw diagrams for: SSL handshake, payment gateway flow, EDI structure, e-commerce framework layers.</li>
+        <li>Use Nepal examples where possible (eSewa, Khalti, Daraz, Hamrobazar, ETA 2063).</li>
+        <li>For "differentiate" questions, use a two-column table with 5 points.</li>
+        <li>For "explain" questions, give meaning + working + advantages + limitations.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quiz">
+    <div class="card">
+      <div class="quiz-top">
+        <div class="score">Score: <b id="q-score">0</b> / <b id="q-total">0</b> &nbsp;Â·&nbsp; Streak: <b id="q-streak">0</b> ðŸ”¥</div>
+        <div class="score">Question <b id="q-num">1</b> / <b id="q-len">0</b></div>
+      </div>
+      <div class="bar"><i id="q-bar"></i></div>
+      <div class="q" id="q-text">Loadingâ€¦</div>
+      <div id="q-opts"></div>
+      <div class="feedback" id="q-fb"></div>
+      <div class="row">
+        <button class="btn" id="q-next" disabled>Next â†’</button>
+        <button class="btn ghost" id="q-restart">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FLASHCARDS ================= -->
+  <section id="flash">
+    <div class="card">
+      <div class="flash-meta">
+        <span>Card <b id="f-num">1</b> / <b id="f-len">0</b></span>
+        <span class="muted">Click card to flip</span>
+      </div>
+      <div class="flash-wrap">
+        <div class="flash" id="f-card">
+          <div class="face" id="f-front">â€¦</div>
+          <div class="face back" id="f-back">â€¦</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="f-prev">â† Prev</button>
+        <button class="btn" id="f-next">Next â†’</button>
+        <button class="btn ghost" id="f-shuffle">Shuffle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MATCH ================= -->
+  <section id="match">
+    <div class="card">
+      <div class="quiz-top">
+        <div class="score">Matched: <b id="m-done">0</b> / <b id="m-total">0</b> &nbsp;Â·&nbsp; Mistakes: <b id="m-err">0</b></div>
+        <button class="btn ghost" id="m-restart">New round</button>
+      </div>
+      <p class="muted" style="margin-top:10px">Tap a term on the left, then its meaning on the right.</p>
+      <div class="match-grid">
+        <div class="match-col" id="m-left"></div>
+        <div class="match-col" id="m-right"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- Quiz data ---------- */
+const QUIZ = [
+  {q:"What is e-commerce?", o:["Buying and selling goods, services, and information over electronic networks","Only selling physical goods in a shop","A type of bank loan","A programming language"], a:0, e:"E-commerce = buying/selling goods, services, and information over electronic networks (mainly the internet)."},
+  {q:"Which of these is a disadvantage of e-commerce?", o:["Global reach","24/7 availability","Security and privacy risks","Lower operational cost"], a:2, e:"Security/privacy risks, no physical inspection, fraud, and jurisdiction issues are disadvantages."},
+  {q:"Which is an example of B2C e-commerce?", o:["Alibaba wholesale","Amazon / Daraz","Hamrobazar (C2C)","Government tax portal"], a:1, e:"B2C = business sells directly to consumers, e.g. Amazon, Daraz."},
+  {q:"Hamrobazar is an example of which type?", o:["B2B","B2C","C2C","B2G"], a:2, e:"C2C = consumers selling to consumers via a platform, e.g. eBay, Hamrobazar."},
+  {q:"What does B2G stand for?", o:["Business to Government","Buyer to Group","Business to Gateway","Bank to Government"], a:0, e:"B2G = businesses supply goods/services to government."},
+  {q:"Which layer of the e-commerce framework includes security, payment, and directories?", o:["Network infrastructure","Multimedia content & publishing","General business services","Public policy & technical standards"], a:2, e:"Layer 4 = general business services (security, payment, directories)."},
+  {q:"Which is the correct order of the e-commerce framework layers from bottom to top?", o:["Network â†’ Multimedia â†’ Messaging â†’ Business services â†’ Public policy","Public policy â†’ Network â†’ Messaging â†’ Multimedia â†’ Business services","Messaging â†’ Network â†’ Public policy â†’ Multimedia â†’ Business services","Multimedia â†’ Network â†’ Business services â†’ Messaging â†’ Public policy"], a:0, e:"1 Network, 2 Multimedia, 3 Messaging, 4 Business services, 5 Public policy & standards."},
+  {q:"An online platform where many sellers meet buyers is called:", o:["E-shop","E-marketplace","E-procurement","Infomediary"], a:1, e:"E-marketplace = platform where many sellers meet buyers."},
+  {q:"A business model that earns commission for referring customers is:", o:["Subscription model","Advertising model","Affiliate model","Brokerage model"], a:2, e:"Affiliate model = commission for referring customers."},
+  {q:"A model that collects and sells information is called:", o:["Portal","Infomediary","E-auction","E-procurement"], a:1, e:"Infomediary = collects and sells information."},
+  {q:"Which payment system is digital money issued by a bank and used for small payments?", o:["E-cash","E-cheque","Smart card","EFT"], a:0, e:"E-cash = digital money issued by a bank, stored electronically, used for small payments."},
+  {q:"What is a payment gateway?", o:["A physical bank branch","A service that authorizes and processes online payments between merchant and bank","A type of credit card","A firewall"], a:1, e:"Payment gateway authorizes and processes online payments between merchant and bank."},
+  {q:"In the online payment process, what happens right after the gateway connects to the customer's bank?", o:["Merchant confirms order","Bank verifies and authorizes or declines","Customer selects product","Funds are settled"], a:1, e:"Step 4: bank verifies and authorizes (or declines)."},
+  {q:"SET protocol is designed for:", o:["Secure credit card transactions using certificates and dual signatures","Email encryption","File compression","Network routing"], a:0, e:"SET = Secure Electronic Transaction, for secure card payments with certificates, dual signatures, encryption."},
+  {q:"Which of these is NOT a security goal of e-commerce?", o:["Confidentiality","Integrity","Non-repudiation","Profitability"], a:3, e:"Security goals: confidentiality, integrity, authentication, non-repudiation, availability."},
+  {q:"Symmetric encryption uses:", o:["Same key for encrypt and decrypt","Public key to encrypt, private key to decrypt","No key","Only a hash"], a:0, e:"Symmetric = same key for both; fast; e.g. DES, 3DES, AES."},
+  {q:"Which is an example of asymmetric encryption?", o:["AES","DES","RSA","3DES"], a:2, e:"RSA is asymmetric: public key encrypts, private key decrypts."},
+  {q:"SSL/TLS uses which approach?", o:["Only symmetric","Only asymmetric","Hybrid: asymmetric to exchange a symmetric session key, then symmetric for data","No encryption"], a:2, e:"Hybrid: asymmetric key exchange, then symmetric for data."},
+  {q:"A digital signature is created by:", o:["Encrypting the message hash with the sender's private key","Encrypting the whole message with the receiver's public key","Hashing the message with a shared password","Compressing the message"], a:0, e:"Digital signature = hash encrypted with sender's private key â†’ integrity, authentication, non-repudiation."},
+  {q:"A digital certificate is issued by:", o:["The merchant","A Certificate Authority (CA)","The customer","The payment gateway"], a:1, e:"A CA issues certificates binding a public key to an identity (X.509)."},
+  {q:"In the SSL handshake, what does the client send first?", o:["ServerHello","ClientHello","Finished","Pre-master secret"], a:1, e:"Client sends ClientHello with supported versions, ciphers, and a random value."},
+  {q:"In the SSL handshake, the pre-master secret is encrypted with:", o:["The client's private key","The server's public key","A shared password","The CA's private key"], a:1, e:"Client encrypts the pre-master secret with the server's public key."},
+  {q:"EDI stands for:", o:["Electronic Data Interchange","Electronic Digital Interface","E-Commerce Data Integration","Electronic Document Internet"], a:0, e:"EDI = Electronic Data Interchange."},
+  {q:"Which is an EDI standard?", o:["ANSI X12 / EDIFACT","AES","RSA","HTML"], a:0, e:"EDI standards include ANSI X12 and EDIFACT."},
+  {q:"What does an EDI translator do?", o:["Encrypts emails","Converts business documents to/from EDI format","Routes network packets","Stores customer data"], a:1, e:"EDI translator converts business documents to/from EDI format."},
+  {q:"Which is a limitation of EDI?", o:["Faster processing","Reduced errors","High setup cost","Paperless"], a:2, e:"Limitations: high setup cost, standardization issues, training, security, not for small businesses."},
+  {q:"SEO stands for:", o:["Search Engine Optimization","Social Engagement Online","Secure Electronic Order","Sales Engine Optimization"], a:0, e:"SEO = improving organic search ranking."},
+  {q:"SEM refers to:", o:["Paid search ads","Organic search ranking","Email newsletters","Viral content"], a:0, e:"SEM = paid search ads."},
+  {q:"SCM is about:", o:["Managing customer interactions","Managing flow of goods, information, and money from supplier to customer","Tracking website traffic","Issuing digital certificates"], a:1, e:"SCM = supply chain management."},
+  {q:"CRM is about:", o:["Managing customer interactions, sales, and service","Managing suppliers","Encrypting payments","Routing packets"], a:0, e:"CRM = customer relationship management."},
+  {q:"Which Nepali law covers electronic transactions and cybercrime?", o:["Electronic Transactions Act, 2063 (2008)","Companies Act, 2063","Income Tax Act, 2058","Consumer Protection Act, 2075"], a:0, e:"Nepal: Electronic Transactions Act, 2063 (2008)."},
+  {q:"Which is a challenge of e-commerce in Nepal?", o:["High internet penetration","Strong logistics network","Poor infrastructure and low digital literacy","Universal digital payment"], a:2, e:"Challenges: poor infrastructure, low digital literacy, trust issues, logistics, weak legal enforcement."},
+  {q:"Which is a Nepali digital wallet?", o:["eSewa / Khalti","PayPal","Alipay","Stripe"], a:0, e:"eSewa, Khalti, IME Pay are Nepali digital wallets."},
+  {q:"Which of these is a cybercrime?", o:["Phishing","Using SEO","E-procurement","Affiliate marketing"], a:0, e:"Cybercrime includes hacking, fraud, identity theft, phishing, cyberstalking."},
+  {q:"What is the legal issue of 'which country's law applies in cross-border transactions' called?", o:["Taxation","Jurisdiction","Privacy","Copyright"], a:1, e:"Jurisdiction = which country's law applies."},
+  {q:"Which is an example of a DoS/DDoS attack?", o:["Overwhelming a server with traffic so it becomes unavailable","Sending a newsletter","Using a smart card","Filing taxes online"], a:0, e:"DoS/DDoS floods a service to make it unavailable."}
+];
+
+/* ---------- Quiz logic ---------- */
+let qOrder = [], qIdx = 0, qScore = 0, qStreak = 0, qAnswered = false;
+const $ = id => document.getElementById(id);
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startQuiz(){
+  qOrder = shuffle([...QUIZ.keys()]);
+  qIdx = 0; qScore = 0; qStreak = 0; qAnswered = false;
+  $('q-score').textContent = 0;
+  $('q-total').textContent = 0;
+  $('q-streak').textContent = 0;
+  $('q-len').textContent = qOrder.length;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  qAnswered = false;
+  const item = QUIZ[qOrder[qIdx]];
+  $('q-num').textContent = qIdx + 1;
+  $('q-text').textContent = item.q;
+  $('q-bar').style.width = ((qIdx) / qOrder.length * 100) + '%';
+  $('q-fb').className = 'feedback';
+  $('q-fb').textContent = '';
+  $('q-next').disabled = true;
+  $('q-next').textContent = qIdx === qOrder.length - 1 ? 'See result ðŸ' : 'Next â†’';
+
+  const box = $('q-opts');
+  box.innerHTML = '';
+  const opts = item.o.map((text, i) => ({text, i}));
+  shuffle(opts);
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o.text;
+    b.addEventListener('click', () => answerQuiz(o.i, b, item));
+    box.appendChild(b);
+  });
+}
+
+function answerQuiz(chosen, btn, item){
+  if(qAnswered) return;
+  qAnswered = true;
+  const buttons = [...$('q-opts').children];
+  buttons.forEach(b => b.disabled = true);
+  const correct = chosen === item.a;
+  if(correct){
+    qScore++; qStreak++;
+    btn.classList.add('correct');
+    $('q-fb').className = 'feedback show ok';
+    $('q-fb').textContent = 'âœ… Correct! ' + item.e;
+  } else {
+    qStreak = 0;
+    btn.classList.add('wrong');
+    // highlight correct
+    buttons.forEach(b => { if(b.textContent === item.o[item.a]) b.classList.add('correct'); });
+    $('q-fb').className = 'feedback show no';
+    $('q-fb').textContent = 'âŒ Not quite. ' + item.e;
+  }
+  $('q-score').textContent = qScore;
+  $('q-total').textContent = qIdx + 1;
+  $('q-streak').textContent = qStreak;
+  $('q-next').disabled = false;
+}
+
+$('q-next').addEventListener('click', () => {
+  if(qIdx < qOrder.length - 1){
+    qIdx++;
+    renderQuiz();
+  } else {
+    $('q-bar').style.width = '100%';
+    $('q-text').textContent = `ðŸ Done! You scored ${qScore} / ${qOrder.length}.`;
+    $('q-opts').innerHTML = '';
+    $('q-fb').className = 'feedback show ok';
+    $('q-fb').textContent = qScore === qOrder.length ? 'Perfect score â€” you are exam ready! ðŸŽ‰' :
+      qScore >= qOrder.length * 0.8 ? 'Strong! Review the ones you missed and you are set.' :
+      qScore >= qOrder.length * 0.5 ? 'Decent base â€” reread the Notes tab and try again.' :
+      'Go through the Notes tab once, then replay the quiz.';
+    $('q-next').disabled = true;
+  }
+});
+$('q-restart').addEventListener('click', startQuiz);
+startQuiz();
+
+/* ---------- Flashcards ---------- */
+const FLASH = [
+  ["E-commerce", "Buying and selling of goods, services, and information over electronic networks (mainly the internet)."],
+  ["B2B", "Business to Business â€” companies trade with companies (e.g. Alibaba, wholesale suppliers)."],
+  ["B2C", "Business to Consumer â€” business sells directly to consumers (e.g. Amazon, Daraz)."],
+  ["C2C", "Consumer to Consumer â€” consumers sell to consumers via a platform (e.g. eBay, Hamrobazar)."],
+  ["B2G / G2C", "B2G: businesses supply to government. G2C: government services to citizens."],
+  ["M-commerce", "Transactions via mobile devices (mobile banking, wallets, apps)."],
+  ["E-marketplace", "Platform where many sellers meet buyers."],
+  ["Infomediary", "Business model that collects and sells information."],
+  ["Affiliate model", "Earns commission for referring customers."],
+  ["E-cash", "Digital money issued by a bank, stored electronically, used for small payments."],
+  ["Payment gateway", "Service that authorizes and processes online payments between merchant and bank."],
+  ["SET protocol", "Secure Electronic Transaction â€” secure card payments using digital certificates, dual signatures, encryption. Separates order info from payment info."],
+  ["Security goals", "Confidentiality, integrity, authentication, non-repudiation, availability."],
+  ["Symmetric encryption", "Same key for encrypt/decrypt; fast; e.g. DES, 3DES, AES."],
+  ["Asymmetric encryption", "Public key encrypts, private key decrypts; slower; e.g. RSA."],
+  ["Hybrid encryption", "Asymmetric to exchange a symmetric session key, then symmetric for data (used in SSL/TLS)."],
+  ["Digital signature", "Hash of message encrypted with sender's private key â†’ integrity, authentication, non-repudiation."],
+  ["Digital certificate", "Document issued by a CA binding a public key to an identity (X.509)."],
+  ["PKI", "Public Key Infrastructure â€” CAs, registration authorities, certificates, policies that manage keys."],
+  ["SSL/TLS handshake", "ClientHello â†’ ServerHello + certificate â†’ client sends pre-master secret encrypted with server's public key â†’ both derive session keys â†’ Finished."],
+  ["EDI", "Computer-to-computer exchange of business documents in a standardized electronic format between organizations."],
+  ["EDI components", "Standards (ANSI X12, EDIFACT), translator, communication network (VAN/internet), application software."],
+  ["EDI limitations", "High setup cost, standardization issues, training needs, security concerns, not for small businesses."],
+  ["SEO vs SEM", "SEO = organic search ranking. SEM = paid search ads."],
+  ["SCM", "Supply Chain Management â€” flow of goods, information, and money from supplier to customer."],
+  ["CRM", "Customer Relationship Management â€” customer interactions, sales, and service."],
+  ["ERP", "Enterprise Resource Planning â€” integrated software for business functions."],
+  ["Nepal cyber law", "Electronic Transactions Act, 2063 (2008)."],
+  ["Jurisdiction", "Which country's law applies in cross-border transactions."],
+  ["Nepal e-commerce challenges", "Poor infrastructure, low digital literacy, trust/security concerns, limited payment integration, logistics, weak legal enforcement, digital divide."]
+];
+let fOrder = [...FLASH.keys()], fIdx = 0;
+$('f-len').textContent = FLASH.length;
+function renderFlash(){
+  const [front, back] = FLASH[fOrder[fIdx]];
+  $('f-card').classList.remove('flipped');
+  $('f-front').textContent = front;
+  $('f-back').textContent = back;
+  $('f-num').textContent = fIdx + 1;
+}
+$('f-card').addEventListener('click', () => $('f-card').classList.toggle('flipped'));
+$('f-next').addEventListener('click', () => { fIdx = (fIdx + 1) % fOrder.length; renderFlash(); });
+$('f-prev').addEventListener('click', () => { fIdx = (fIdx - 1 + fOrder.length) % fOrder.length; renderFlash(); });
+$('f-shuffle').addEventListener('click', () => { shuffle(fOrder); fIdx = 0; renderFlash(); });
+renderFlash();
+
+/* ---------- Match game ---------- */
+const PAIRS = [
+  ["B2C", "Business sells directly to consumers"],
+  ["C2C", "Consumers sell to consumers via a platform"],
+  ["E-cash", "Digital money issued by a bank for small payments"],
+  ["Payment gateway", "Authorizes and processes online payments"],
+  ["Symmetric encryption", "Same key for encrypt and decrypt"],
+  ["Asymmetric encryption", "Public key encrypts, private key decrypts"],
+  ["Digital signature", "Hash encrypted with sender's private key"],
+  ["Digital certificate", "Issued by a CA, binds public key to identity"],
+  ["EDI", "Standardized computer-to-computer business documents"],
+  ["SEO", "Improving organic search ranking"],
+  ["SCM", "Flow of goods, info, money from supplier to customer"],
+  ["CRM", "Managing customer interactions and service"],
+  ["SET", "Secure card payment protocol with dual signatures"],
+  ["Jurisdiction", "Which country's law applies cross-border"],
+  ["Infomediary", "Collects and sells information"],
+  ["Affiliate model", "Commission for referring customers"]
+];
+let mSel = null, mDone = 0, mErr = 0, mRound = [];
+function startMatch(){
+  mSel = null; mDone = 0; mErr = 0;
+  mRound = shuffle([...PAIRS]).slice(0, 8);
+  $('m-total').textContent = mRound.length;
+  $('m-done').textContent = 0;
+  $('m-err').textContent = 0;
+  const left = $('m-left'), right = $('m-right');
+  left.innerHTML = ''; right.innerHTML = '';
+  shuffle(mRound.map((p, i) => i)).forEach(i => {
+    const b = document.createElement('button');
+    b.className = 'm-item'; b.textContent = mRound[i][0]; b.dataset.id = i;
+    b.addEventListener('click', () => selectLeft(b));
+    left.appendChild(b);
+  });
+  shuffle(mRound.map((p, i) => i)).forEach(i => {
+    const b = document.createElement('button');
+    b.className = 'm-item'; b.textContent = mRound[i][1]; b.dataset.id = i;
+    b.addEventListener('click', () => selectRight(b));
+    right.appendChild(b);
+  });
+}
+function selectLeft(b){
+  document.querySelectorAll('#m-left .m-item').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+  mSel = b;
+}
+function selectRight(b){
+  if(!mSel) return;
+  if(mSel.dataset.id === b.dataset.id){
+    mSel.classList.add('done'); b.classList.add('done');
+    mSel.classList.remove('sel');
+    mSel = null; mDone++;
+    $('m-done').textContent = mDone;
+    if(mDone === mRound.length) toast('ðŸŽ‰ All matched! Mistakes: ' + mErr);
+  } else {
+    b.classList.add('err');
+    setTimeout(() => b.classList.remove('err'), 300);
+    mErr++; $('m-err').textContent = mErr;
+  }
+}
+$('m-restart').addEventListener('click', startMatch);
+startMatch();
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
